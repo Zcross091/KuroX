@@ -9,6 +9,7 @@ import 'package:shonenx/core/updates/models/github_release.dart';
 import 'package:shonenx/core/updates/ui/android_update_widget.dart';
 import 'package:shonenx/core/updates/ui/app_update_downloader_widget.dart';
 import 'package:shonenx/core/updates/ui/linux_update_widget.dart';
+import 'package:shonenx/core/updates/ui/windows_update_widget.dart';
 import 'package:shonenx/shared/widgets/app_bottom_sheet.dart';
 
 class UpdateUI {
@@ -177,6 +178,20 @@ class UpdateUI {
                   },
                   icon: const Icon(Icons.terminal_rounded, size: 18),
                   label: const Text('Terminal Install'),
+                ),
+              if (Platform.isWindows)
+                OutlinedButton.icon(
+                  onPressed: () {
+                    onDownload?.call();
+                    context.pop();
+                    WindowsUpdateWidget.show(
+                      context,
+                      release: release,
+                      onDownloadStarted: onDownload,
+                    );
+                  },
+                  icon: const Icon(Icons.desktop_windows_rounded, size: 18),
+                  label: const Text('Windows Update'),
                 ),
               FilledButton.icon(
                 onPressed: () {
