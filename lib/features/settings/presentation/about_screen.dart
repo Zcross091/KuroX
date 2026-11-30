@@ -160,6 +160,12 @@ class AboutScreen extends ConsumerWidget {
                   mode: LaunchMode.externalApplication,
                 ),
               ),
+              SettingsActionTile(
+                icon: Icons.privacy_tip_outlined,
+                title: 'Privacy Policy',
+                subtitle: 'What is stored locally and which services are used',
+                onTap: () => context.pushSettingsPrivacy(),
+              ),
             ],
           ),
           SettingsSection(

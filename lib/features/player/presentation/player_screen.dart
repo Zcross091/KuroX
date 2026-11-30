@@ -585,6 +585,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
                     onRightClick: _toggleEpisodePanel,
                     onSeek: engine.seekRelative,
                     onSetSpeed: engine.setSpeed,
+                    baseSpeed: playerState.playbackSpeed,
                   ),
                 ),
                 const FloatingReactionsOverlay(),

@@ -50,7 +50,18 @@ class _PlayerGestureOverlayState extends ConsumerState<PlayerGestureOverlay> {
   @override
   void initState() {
     super.initState();
+    _currentSpeed = widget.baseSpeed;
     _initializeSystemLevels();
+  }
+
+  @override
+  void didUpdateWidget(covariant PlayerGestureOverlay oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Keep the displayed speed in sync with the user's chosen playback speed
+    // while the hold-to-scrub gesture is not active.
+    if (!_isSpeedScrubbing && oldWidget.baseSpeed != widget.baseSpeed) {
+      _currentSpeed = widget.baseSpeed;
+    }
   }
 
   Future<void> _initializeSystemLevels() async {
@@ -264,6 +275,7 @@ class _PlayerGestureOverlayState extends ConsumerState<PlayerGestureOverlay> {
                     : (details) {
                         setState(() {
                           _isSpeedScrubbing = false;
+                          _currentSpeed = widget.baseSpeed;
                         });
                         widget.onSetSpeed(widget.baseSpeed);
                       },
