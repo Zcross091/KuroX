@@ -73,7 +73,8 @@ class AnymeXRuntimeBridge {
   /// Setup the AnymeX Runtime Bridge (Android APK or Desktop JRE/JAR).
   /// This handles downloading, tracking progress, and initialization.
   /// Set [force] to true to re-download the Bridge JAR/APK (useful for updates).
-  /// Note: The JRE is only downloaded if missing, regardless of [force].
+  /// The JRE is only downloaded when no bundled *or* system Java runtime is
+  /// usable, so an existing JDK is reused and a broken `jre` folder is repaired.
   static Future<void> setupRuntime(
       {String? customDownloadUrl,
       bool force = false,
@@ -124,8 +125,12 @@ class AnymeXRuntimeBridge {
     bool exists = await bridgeFile.exists();
 
     if (!Platform.isAndroid) {
-      final jreDir = await paths.jreDir;
-      exists = exists && await jreDir.exists();
+      // A `jre` folder alone is not proof of a usable runtime: interrupted
+      // downloads and failed extractions leave empty folders behind. Require a
+      // runnable java (bundled or system-wide) so a broken install is reported
+      // instead of being silently marked ready.
+      paths.clearJavaCache();
+      exists = exists && await paths.javaRuntime != null;
     }
 
     if (exists) {
@@ -374,8 +379,19 @@ class AnymeXRuntimeBridge {
     if (!bridgeFile.existsSync()) return false;
 
     if (!Platform.isAndroid && _cachedJreDirPath != null) {
+      // The folder alone is not enough: an interrupted download leaves an
+      // empty `jre` directory behind, which used to be reported as installed.
       final jreDir = Directory(_cachedJreDirPath!);
-      if (!jreDir.existsSync()) return false;
+      final exe = Platform.isWindows ? 'java.exe' : 'java';
+      final hasJava = File(p.join(jreDir.path, 'bin', exe)).existsSync() ||
+          File(p.join(
+            jreDir.path,
+            'Contents',
+            'Home',
+            'bin',
+            exe,
+          )).existsSync();
+      if (!hasJava) return false;
     }
 
     if (_cachedToolsDirPath != null) {
