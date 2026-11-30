@@ -1,0 +1,89 @@
+name: Tests
+
+on:
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality-gate:
+    name: Analyze + Unit Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Init submodules
+        run: git submodule update --init --recursive packages/commentum_client || true
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.35.7
+          channel: stable
+          cache: true
+
+      - name: Get Dependencies
+        run: |
+          for i in 1 2 3 4 5; do
+            flutter pub get && break || (echo "pub get failed, retrying in 10s..." && sleep 10)
+          done
+
+      - name: Static Analysis (errors are blocking)
+        id: analyze
+        run: |
+          set +e
+          flutter analyze --no-fatal-infos --no-fatal-warnings > analyze_output.txt 2>&1
+          ANALYZE_EXIT=$?
+          set -e
+          cat analyze_output.txt
+          ERRORS=$(grep -cE '^[[:space:]]*error • ' analyze_output.txt || true)
+          echo "errors=$ERRORS" >> "$GITHUB_OUTPUT"
+          if [ "$ANALYZE_EXIT" -ne 0 ]; then
+            echo "::error::flutter analyze reported blocking errors ($ERRORS)"
+            exit 1
+          fi
+
+      - name: Run Unit Tests
+        run: |
+          flutter test --reporter json > test_report.json 2> test_stderr.txt || true
+          tail -n 40 test_stderr.txt || true
+
+      - name: Summarize Results
+        if: always()
+        run: |
+          python3 scripts/ci_summary.py \
+            --json test_report.json \
+            --analyze analyze_output.txt \
+            --out test_results.json \
+            --commit "${GITHUB_SHA:0:8}" \
+            --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+
+      - name: Enforce Test Results
+        run: |
+          python3 - <<'PY'
+          import json, sys
+          data = json.load(open('test_results.json'))
+          if data['tests_failed'] > 0:
+              print(f"::error::{data['tests_failed']} test(s) failed")
+              sys.exit(1)
+          print(f"{data['tests_passed']}/{data['tests_total']} tests passed")
+          PY
+
+      - name: Upload Test Artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: |
+            test_results.json
+            test_report.json
+            analyze_output.txt
+          if-no-files-found: warn

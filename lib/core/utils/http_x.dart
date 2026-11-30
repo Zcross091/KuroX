@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:shonenx/core/network/http_client.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 extension HttpX on HTTP {
   Future<bool> isHLS(String url, {Map<String, String>? headers}) async {
@@ -15,7 +16,9 @@ extension HttpX on HTTP {
       if (contentType != null && contentType.contains('mpegurl')) {
         return true;
       }
-    } catch (_) {}
+    } catch (e, st) {
+      logSwallowedError(e, st);
+    }
 
     return false;
   }

@@ -16,6 +16,7 @@ import 'package:shonenx/shared/providers/content_prefs_provider.dart';
 import 'package:shonenx/shared/providers/database_provider.dart';
 import 'package:shonenx/shared/providers/storage_provider.dart';
 import 'package:shonenx/source_engine/source_engine_provider.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 //  Liked Anime Repository & Notifier (Explicit User Likes)
@@ -161,7 +162,9 @@ final userTasteProfileProvider = FutureProvider<UserTasteProfile>((ref) async {
         }
       }
     }
-  } catch (_) {}
+  } catch (e, st) {
+    logSwallowedError(e, st);
+  }
 
   // ── Signal 3: Implicit Watch History Analysis ──────────────────────────
   //
@@ -279,7 +282,9 @@ final userTasteProfileProvider = FutureProvider<UserTasteProfile>((ref) async {
         excludedIds.add(animeId);
       }
     }
-  } catch (_) {}
+  } catch (e, st) {
+    logSwallowedError(e, st);
+  }
 
   return UserTasteProfile(
     genreAffinities: genreAffinities,
@@ -381,7 +386,9 @@ final recommendedAnimeFeedProvider =
               candidates.add(item);
             }
           }
-        } catch (_) {}
+        } catch (e, st) {
+          logSwallowedError(e, st);
+        }
       }
 
       // ── 3. Top Rated Quality Padding ───────────────────────────────
@@ -397,7 +404,9 @@ final recommendedAnimeFeedProvider =
             candidates.add(item);
           }
         }
-      } catch (_) {}
+      } catch (e, st) {
+        logSwallowedError(e, st);
+      }
 
       // ── 4. Trending Items for Diversity ────────────────────────────
       // Mix in some trending items to prevent the feed from becoming stale
@@ -413,7 +422,9 @@ final recommendedAnimeFeedProvider =
             candidates.add(item);
           }
         }
-      } catch (_) {}
+      } catch (e, st) {
+        logSwallowedError(e, st);
+      }
 
       // ── 5. Rank, deduplicate, and assign reasons ───────────────────
       final ranked = engine.rankCandidates(

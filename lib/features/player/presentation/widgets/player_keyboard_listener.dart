@@ -6,6 +6,7 @@ import 'package:shonenx/features/player/engine/video_engine.dart';
 import 'package:shonenx/features/player/providers/player_controller.dart';
 import 'package:shonenx/features/player/providers/video_engine_provider.dart';
 import 'package:shonenx/shared/providers/ui_prefs_provider.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 class PlayerKeyboardListener extends ConsumerStatefulWidget {
   final Widget child;
@@ -43,7 +44,9 @@ class _PlayerKeyboardListenerState
       final current = await VolumeController.instance.getVolume();
       final newVal = (current + delta).clamp(0.0, 1.0);
       VolumeController.instance.setVolume(newVal);
-    } catch (_) {}
+    } catch (e, st) {
+      logSwallowedError(e, st);
+    }
   }
 
   KeyEventResult _handleKeyEvent(FocusNode node, KeyEvent event) {

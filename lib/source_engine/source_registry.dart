@@ -10,6 +10,7 @@ import 'package:anymex_extension_runtime_bridge/anymex_extension_runtime_bridge.
 import 'package:shonenx/source_engine/models/source_info.dart';
 import 'package:shonenx/source_engine/providers/inbuilt_sources_provider.dart';
 import 'package:shonenx/shared/models/unified_media.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 final extensionManagerProvider =
     NotifierProvider<ExtensionManagerNotifier, bridge.Extension>(
@@ -199,7 +200,9 @@ final availableAnimeSourcesProvider = FutureProvider<List<SourceInfo>>(
             return indexA.compareTo(indexB);
           });
         }
-      } catch (_) {}
+      } catch (e, st) {
+        logSwallowedError(e, st);
+      }
       return allSources;
     } catch (e) {
       return inbuilt;
@@ -273,7 +276,9 @@ final availableMangaSourcesProvider = FutureProvider<List<SourceInfo>>(
             return indexA.compareTo(indexB);
           });
         }
-      } catch (_) {}
+      } catch (e, st) {
+        logSwallowedError(e, st);
+      }
       return allSources;
     } catch (e) {
       return inbuilt;
@@ -336,7 +341,9 @@ final availableNovelSourcesProvider = FutureProvider<List<SourceInfo>>(
             return indexA.compareTo(indexB);
           });
         }
-      } catch (_) {}
+      } catch (e, st) {
+        logSwallowedError(e, st);
+      }
       return allSources;
     } catch (e) {
       return inbuilt;

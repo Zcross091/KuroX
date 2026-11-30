@@ -4,6 +4,7 @@ import 'package:shonenx/core/network/session_manager.dart';
 import 'package:anymex_extension_runtime_bridge/anymex_extension_runtime_bridge.dart'
     as bridge;
 import 'package:shonenx/shared/widgets/app_scaffold.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 class CloudflareWebView extends StatefulWidget {
   final String url;
@@ -62,11 +63,15 @@ class _CloudflareWebViewState extends State<CloudflareWebView> {
       await _controller?.evaluateJavascript(
         source: 'localStorage.clear(); sessionStorage.clear();',
       );
-    } catch (_) {}
+    } catch (e, st) {
+      logSwallowedError(e, st);
+    }
 
     try {
       await webview.InAppWebViewController.clearAllCache();
-    } catch (_) {}
+    } catch (e, st) {
+      logSwallowedError(e, st);
+    }
 
     _reload();
   }

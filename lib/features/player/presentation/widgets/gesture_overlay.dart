@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:screen_brightness/screen_brightness.dart';
 import 'package:volume_controller/volume_controller.dart';
 import 'package:shonenx/features/player/providers/player_prefs_provider.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 class PlayerGestureOverlay extends ConsumerStatefulWidget {
   final VoidCallback onToggleControls;
@@ -59,7 +60,9 @@ class _PlayerGestureOverlayState extends ConsumerState<PlayerGestureOverlay> {
       _volume = await VolumeController.instance.getVolume();
       _initialVolume = _volume;
       if (mounted) setState(() {});
-    } catch (_) {}
+    } catch (e, st) {
+      logSwallowedError(e, st);
+    }
   }
 
   void _triggerSeek(int seconds) {
@@ -86,7 +89,9 @@ class _PlayerGestureOverlayState extends ConsumerState<PlayerGestureOverlay> {
         ScreenBrightness.instance.resetApplicationScreenBrightness();
       }
       VolumeController.instance.setVolume(_initialVolume);
-    } catch (_) {}
+    } catch (e, st) {
+      logSwallowedError(e, st);
+    }
     super.dispose();
   }
 

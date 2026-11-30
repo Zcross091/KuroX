@@ -17,6 +17,7 @@ import 'package:shonenx/shared/widgets/app_bottom_sheet.dart';
 import 'package:shonenx/shared/widgets/app_dialog.dart';
 import 'package:shonenx/shared/widgets/tracker_avatar.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 class TrackerProfileSheet extends ConsumerStatefulWidget {
   final TrackerType trackerType;
@@ -73,7 +74,9 @@ class _TrackerProfileSheetState extends ConsumerState<TrackerProfileSheet> {
             .read(trackerProfileProvider.notifier)
             .saveProfile(widget.trackerType, freshProfile);
         _initData();
-      } catch (_) {}
+      } catch (e, st) {
+        logSwallowedError(e, st);
+      }
       if (mounted) setState(() => _isSyncing = false);
     }
   }

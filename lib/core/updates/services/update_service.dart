@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shonenx/core/updates/models/github_release.dart';
+import 'package:shonenx/core/updates/version_compare.dart';
 import 'package:shonenx/core/utils/app_logger.dart';
 import 'package:shonenx/core/utils/env.dart';
 import 'package:shonenx/shared/providers/storage_provider.dart';
@@ -142,7 +143,7 @@ class UpdateService {
       _log.i('Current version: $currentVersion, Latest release tag: ${latestRelease.tagName} (id: ${latestRelease.id})');
 
       // Compare versions
-      final cmp = _compareVersions(latestRelease.tagName, currentVersion);
+      final cmp = compareVersions(latestRelease.tagName, currentVersion);
       if (cmp > 0) {
         // Tag version is strictly newer than current installed version
         if (!force && latestRelease.id == prefs.lastDismissedReleaseId) {
@@ -163,73 +164,6 @@ class UpdateService {
     }
 
     return null;
-  }
-
-  int _compareVersions(String tag, String currentVersion) {
-    final cleanTag = tag.trim().replaceFirst(RegExp(r'^v', caseSensitive: false), '');
-    final cleanCurrent = currentVersion.trim().replaceFirst(RegExp(r'^v', caseSensitive: false), '');
-
-    // Extract build numbers (+number) if present
-    final tagBuildIndex = cleanTag.indexOf('+');
-    final currentBuildIndex = cleanCurrent.indexOf('+');
-
-    final tagNoBuild = tagBuildIndex != -1 ? cleanTag.substring(0, tagBuildIndex) : cleanTag;
-    final currentNoBuild = currentBuildIndex != -1 ? cleanCurrent.substring(0, currentBuildIndex) : cleanCurrent;
-
-    final tagBuildStr = tagBuildIndex != -1 ? cleanTag.substring(tagBuildIndex + 1) : '';
-    final currentBuildStr = currentBuildIndex != -1 ? cleanCurrent.substring(currentBuildIndex + 1) : '';
-
-    final tagParts = tagNoBuild.split('-');
-    final currentParts = currentNoBuild.split('-');
-
-    final tagNums = tagParts[0].split('.').map((e) => int.tryParse(e) ?? 0).toList();
-    final currentNums = currentParts[0].split('.').map((e) => int.tryParse(e) ?? 0).toList();
-
-    for (var i = 0; i < 3; i++) {
-      final a = i < tagNums.length ? tagNums[i] : 0;
-      final b = i < currentNums.length ? currentNums[i] : 0;
-      if (a > b) return 1;
-      if (a < b) return -1;
-    }
-
-    // Main major.minor.patch versions are equal. Check pre-release identifiers.
-    final tagPre = tagParts.length > 1 ? tagParts.sublist(1).join('-') : '';
-    final currentPre = currentParts.length > 1 ? currentParts.sublist(1).join('-') : '';
-
-    // If one is pre-release and one is final:
-    // If the remote release is NOT pre-release and local IS pre-release of the same version:
-    // e.g. local is 2.1.5-alpha.1 and remote is 2.1.5 -> remote is final release, so remote is newer (1)
-    if (tagPre.isEmpty && currentPre.isNotEmpty) return 1;
-    // If remote is pre-release but local is final:
-    // e.g. local is 2.1.5 and remote is 2.1.5-alpha.1 -> local is newer (-1)
-    if (tagPre.isNotEmpty && currentPre.isEmpty) return -1;
-
-    if (tagPre.isNotEmpty && currentPre.isNotEmpty) {
-      final tagSegments = tagPre.split('.');
-      final currentSegments = currentPre.split('.');
-      final len = tagSegments.length > currentSegments.length ? tagSegments.length : currentSegments.length;
-      for (var i = 0; i < len; i++) {
-        final segA = i < tagSegments.length ? tagSegments[i] : '';
-        final segB = i < currentSegments.length ? currentSegments[i] : '';
-        final numA = int.tryParse(segA);
-        final numB = int.tryParse(segB);
-        if (numA != null && numB != null) {
-          if (numA > numB) return 1;
-          if (numA < numB) return -1;
-        } else {
-          final cmp = segA.compareTo(segB);
-          if (cmp != 0) return cmp;
-        }
-      }
-    }
-
-    // Check build number (+number) if versions and pre-releases are identical
-    final tagBuild = int.tryParse(tagBuildStr) ?? 0;
-    final currentBuild = int.tryParse(currentBuildStr) ?? 0;
-    if (tagBuild > currentBuild) return 1;
-    if (tagBuild < currentBuild) return -1;
-
-    return 0;
   }
 
   Future<List<GitHubRelease>> fetchAllReleases() async {

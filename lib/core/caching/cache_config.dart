@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shonenx/shared/providers/storage_provider.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 class CacheConfig {
   final int maxCacheSize;
@@ -60,7 +61,9 @@ class CacheConfigNotifier extends Notifier<CacheConfig> {
     if (json != null) {
       try {
         return CacheConfig.fromJson(jsonDecode(json));
-      } catch (_) {}
+      } catch (e, st) {
+        logSwallowedError(e, st);
+      }
     }
     return const CacheConfig();
   }

@@ -9,6 +9,7 @@ import 'package:shonenx/shared/providers/content_prefs_provider.dart';
 import 'package:shonenx/source_engine/models/paginated_result.dart';
 import 'package:shonenx/source_engine/source_engine_provider.dart';
 import 'package:shonenx/source_engine/utils/media_type_extensions.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 @immutable
 class SearchArgs {
@@ -209,7 +210,9 @@ class SearchNotifier extends AsyncNotifier<PaginatedResult<UnifiedMedia>?> {
           List<UnifiedMedia> items = [];
           try {
             items = await source.getTrending(page: page);
-          } catch (_) {}
+          } catch (e, st) {
+            logSwallowedError(e, st);
+          }
           if (items.isEmpty) {
             items = await source.search('', arg.type, page: page);
           }
@@ -279,7 +282,9 @@ class SearchNotifier extends AsyncNotifier<PaginatedResult<UnifiedMedia>?> {
         List<UnifiedMedia> items = [];
         try {
           items = await source.getTrending(page: page);
-        } catch (_) {}
+        } catch (e, st) {
+          logSwallowedError(e, st);
+        }
         if (items.isEmpty) {
           items = await source.search('', arg.type, page: page);
         }

@@ -6,6 +6,7 @@ import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anymex_extension_runtime_bridge/anymex_extension_runtime_bridge.dart' as bridge;
 import 'package:shonenx/source_engine/models/source_info.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 class CFClient {
   static final CFClient instance = CFClient._internal();
@@ -76,13 +77,17 @@ class CFClient {
         'cf_domain_cookies_map',
         json.encode(_domainCookies),
       );
-    } catch (_) {}
+    } catch (e, st) {
+      logSwallowedError(e, st);
+    }
 
     // Synchronize directly with AnymeXRuntimeBridge so all plugins receive clearance
     try {
       final targetUrl = url ?? (cleanHost.startsWith('http') ? cleanHost : 'https://$cleanHost');
       await bridge.AnymeXRuntimeBridge.setCookies(targetUrl, cookieString);
-    } catch (_) {}
+    } catch (e, st) {
+      logSwallowedError(e, st);
+    }
   }
 
   void updateSystemUserAgent(String ua, {String? domain}) async {
@@ -91,7 +96,9 @@ class CFClient {
       try {
         final prefs = await SharedPreferences.getInstance();
         await prefs.setString('cf_synced_user_agent', ua);
-      } catch (_) {}
+      } catch (e, st) {
+        logSwallowedError(e, st);
+      }
 
       try {
         if (domain != null && domain.isNotEmpty) {
@@ -99,7 +106,9 @@ class CFClient {
           await bridge.AnymeXRuntimeBridge.setUserAgent('https://$cleanHost', ua);
         }
         await bridge.AnymeXRuntimeBridge.setUserAgent('https://anymex.default', ua);
-      } catch (_) {}
+      } catch (e, st) {
+        logSwallowedError(e, st);
+      }
     }
   }
 
@@ -129,7 +138,9 @@ class CFClient {
       );
       await bridge.AnymeXRuntimeBridge.setCookies('https://$cleanHost', '');
       await CookieManager.instance().deleteCookies(url: WebUri('https://$cleanHost'));
-    } catch (_) {}
+    } catch (e, st) {
+      logSwallowedError(e, st);
+    }
   }
 
   static Future<bool> solveForUrl(
@@ -495,7 +506,9 @@ class _CfSolverScreenState extends State<CfSolverScreen> {
           if (ua != null && ua.toString().isNotEmpty) {
             userAgent = ua.toString();
           }
-        } catch (_) {}
+        } catch (e, st) {
+          logSwallowedError(e, st);
+        }
 
         final domain = targetUri.host.isNotEmpty
             ? targetUri.host
@@ -534,6 +547,8 @@ class _CfSolverScreenState extends State<CfSolverScreen> {
           }
         }
       }
-    } catch (_) {}
+    } catch (e, st) {
+      logSwallowedError(e, st);
+    }
   }
 }

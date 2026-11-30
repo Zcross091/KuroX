@@ -9,6 +9,7 @@ import 'package:shonenx/shared/models/video_stream.dart';
 import 'package:shonenx/source_engine/models/chapter_page.dart';
 import 'package:shonenx/source_engine/providers/anime_source.dart';
 import 'package:shonenx/source_engine/providers/manga_source.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 class PrecacheData {
   final List<VideoServer> servers;
@@ -105,7 +106,9 @@ class PrecacheService {
                 CachedNetworkImageProvider(page.url, headers: page.headers),
                 context,
               );
-            } catch (_) {}
+            } catch (e, st) {
+              logSwallowedError(e, st);
+            }
           }
           _log.i('Primed image cache for first 5 pages of next chapter');
         }

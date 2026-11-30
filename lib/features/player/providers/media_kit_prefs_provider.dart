@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shonenx/shared/providers/storage_provider.dart';
 import 'package:shonenx/features/player/domain/media_kit_prefs.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 class MediaKitPrefsNotifier extends Notifier<MediaKitPrefs> {
   static const _key = 'media_kit_prefs';
@@ -18,7 +19,9 @@ class MediaKitPrefsNotifier extends Notifier<MediaKitPrefs> {
     String defaultHwdec = 'auto-copy';
     try {
       if (Platform.isAndroid || Platform.isIOS) defaultHwdec = 'auto-safe';
-    } catch (_) {}
+    } catch (e, st) {
+      logSwallowedError(e, st);
+    }
     return MediaKitPrefs(hwdec: defaultHwdec);
   }
 

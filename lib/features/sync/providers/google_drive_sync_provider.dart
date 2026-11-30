@@ -13,6 +13,7 @@ import 'package:shonenx/features/sync/domain/models/google_drive_folder.dart';
 import 'package:shonenx/features/sync/services/google_drive_service.dart';
 import 'package:shonenx/shared/providers/backup_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 class GoogleDriveSyncState {
   final GoogleDriveAccount account;
@@ -266,7 +267,9 @@ class GoogleDriveSyncNotifier extends Notifier<GoogleDriveSyncState> {
       if (state.account.accessToken.isNotEmpty) {
         await GoogleDriveService.revokeToken(state.account.accessToken);
       }
-    } catch (_) {}
+    } catch (e, st) {
+      logSwallowedError(e, st);
+    }
 
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_prefKey);

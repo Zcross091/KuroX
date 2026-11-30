@@ -15,6 +15,7 @@ import 'package:shonenx/features/tracking/providers/tracking_prefs_provider.dart
 import 'package:shonenx/shared/models/unified_media.dart';
 import 'package:shonenx/source_engine/models/tracker_search_result.dart';
 import 'mal_metadata.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 class MalTracker extends BaseTracker with MalMetadata implements RemoteTracker {
   final Ref ref;
@@ -367,7 +368,9 @@ class MalTracker extends BaseTracker with MalMetadata implements RemoteTracker {
         try {
           final resBody = response.json as Map?;
           detail = resBody?['message'] ?? resBody?['error'] ?? detail;
-        } catch (_) {}
+        } catch (e, st) {
+          logSwallowedError(e, st);
+        }
         throw Exception('MAL Error ${response.statusCode}: $detail');
       }
     });

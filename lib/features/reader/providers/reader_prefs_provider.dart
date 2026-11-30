@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shonenx/shared/providers/storage_provider.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 enum ReaderDirection {
   webtoon,
@@ -155,7 +156,9 @@ class ReaderPrefsNotifier extends Notifier<ReaderPrefState> {
     if (json != null) {
       try {
         return ReaderPrefState.fromJson(jsonDecode(json));
-      } catch (_) {}
+      } catch (e, st) {
+        logSwallowedError(e, st);
+      }
     }
     return const ReaderPrefState();
   }

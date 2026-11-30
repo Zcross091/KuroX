@@ -32,7 +32,6 @@ class _HeaderButton extends StatelessWidget {
   final String tooltip;
   final bool active;
   final Color? iconColor;
-  final Color? backgroundColor;
 
   const _HeaderButton({
     required this.icon,
@@ -41,7 +40,6 @@ class _HeaderButton extends StatelessWidget {
     required this.tooltip,
     this.active = false,
     this.iconColor,
-    this.backgroundColor,
   });
 
   @override
@@ -50,11 +48,9 @@ class _HeaderButton extends StatelessWidget {
     return Tooltip(
       message: tooltip,
       child: Material(
-        color: backgroundColor ??
-            (active
-                ? theme.colorScheme.primaryContainer
-                : theme.colorScheme.surfaceContainerHighest
-                    .withValues(alpha: 0.5)),
+        color: active
+            ? theme.colorScheme.primaryContainer
+            : theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
         borderRadius: BorderRadius.circular(12),
         child: InkWell(
           onTap: onTap,

@@ -37,6 +37,7 @@ import 'package:shonenx/features/debrid/providers/debrid_provider.dart';
 import 'package:shonenx/core/services/precache_service.dart';
 import 'package:shonenx/core/network/stream_server/stream_server.dart';
 import 'package:shonenx/core/network/stream_server/hls/hls_stream.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 // Sentinel object for copyWith error handling.
 // Needed because null is a valid error value (to clear error state).
@@ -336,7 +337,9 @@ class PlayerController extends Notifier<PlayerState> {
             }
           }
         }
-      } catch (_) {}
+      } catch (e, st) {
+        logSwallowedError(e, st);
+      }
 
       final playerPrefs = ref.read(playerPrefsProvider);
       final prefLang = playerPrefs.defaultSubtitleLang.toLowerCase();
@@ -414,7 +417,9 @@ class PlayerController extends Notifier<PlayerState> {
             .read(offlineProgressRepositoryProvider)
             .saveProgress(path, pos, dur);
       }
-    } catch (_) {}
+    } catch (e, st) {
+      logSwallowedError(e, st);
+    }
   }
 
   /// Allows picking an external subtitle file (.vtt, .srt, .ass) from device storage
@@ -442,7 +447,9 @@ class PlayerController extends Notifier<PlayerState> {
         await ref.read(videoEngineProvider).setSubtitle(newTrack);
         _applyNativeSubtitle(newTrack);
       }
-    } catch (_) {}
+    } catch (e, st) {
+      logSwallowedError(e, st);
+    }
   }
 
   Future<void> _loadData(
@@ -544,7 +551,9 @@ class PlayerController extends Notifier<PlayerState> {
             effectiveStartPosition =
                 Duration(milliseconds: existing.positionInMilliseconds);
           }
-        } catch (_) {}
+        } catch (e, st) {
+          logSwallowedError(e, st);
+        }
       }
 
       // Step 8: Initialize video engine with selected quality and subtitle track
@@ -1014,7 +1023,9 @@ class PlayerController extends Notifier<PlayerState> {
     try {
       final engine = ref.read(videoEngineProvider);
       engine.pause();
-    } catch (_) {}
+    } catch (e, st) {
+      logSwallowedError(e, st);
+    }
     WakelockPlus.disable();
     unawaited(_progressTracker.flushProgress(skipCapture: true));
   }
@@ -1028,7 +1039,9 @@ class PlayerController extends Notifier<PlayerState> {
       } else {
         WakelockPlus.disable();
       }
-    } catch (_) {}
+    } catch (e, st) {
+      logSwallowedError(e, st);
+    }
   }
 
   void _updateDiscordRpc() {

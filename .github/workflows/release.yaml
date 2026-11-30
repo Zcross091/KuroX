@@ -136,6 +136,88 @@ jobs:
           echo "clean_version=$clean_ver" >> "$GITHUB_OUTPUT"
           echo "is_prerelease=$prerelease" >> "$GITHUB_OUTPUT"
 
+  quality-gate:
+    name: Quality Gate (Analyze + Tests)
+    needs: resolve-release-tag
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    outputs:
+      tests_total: ${{ steps.summary.outputs.tests_total }}
+      tests_passed: ${{ steps.summary.outputs.tests_passed }}
+      tests_failed: ${{ steps.summary.outputs.tests_failed }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Init submodules
+        run: git submodule update --init --recursive packages/commentum_client || true
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.35.7
+          channel: stable
+          cache: true
+
+      - name: Get Dependencies
+        run: |
+          for i in 1 2 3 4 5; do
+            flutter pub get && break || (echo "pub get failed, retrying in 10s..." && sleep 10)
+          done
+
+      - name: Static Analysis (errors are blocking)
+        id: analyze
+        run: |
+          set +e
+          flutter analyze --no-fatal-infos --no-fatal-warnings > analyze_output.txt 2>&1
+          ANALYZE_EXIT=$?
+          set -e
+          cat analyze_output.txt
+          ERRORS=$(grep -cE '^[[:space:]]*error • ' analyze_output.txt || true)
+          echo "errors=$ERRORS" >> "$GITHUB_OUTPUT"
+          if [ "$ANALYZE_EXIT" -ne 0 ]; then
+            echo "::error::flutter analyze reported blocking errors ($ERRORS)"
+            exit 1
+          fi
+
+      - name: Run Unit Tests
+        id: tests
+        run: |
+          flutter test --reporter json > test_report.json 2> test_stderr.txt || true
+          tail -n 40 test_stderr.txt || true
+
+      - name: Summarize Results
+        id: summary
+        if: always()
+        run: |
+          python3 scripts/ci_summary.py \
+            --json test_report.json \
+            --analyze analyze_output.txt \
+            --out test_results.json \
+            --commit "${GITHUB_SHA:0:8}" \
+            --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
+            --github-output "$GITHUB_OUTPUT"
+
+      - name: Enforce Test Results
+        run: |
+          python3 - <<'PY'
+          import json, sys
+          data = json.load(open('test_results.json'))
+          if data['tests_failed'] > 0:
+              print(f"::error::{data['tests_failed']} test(s) failed")
+              sys.exit(1)
+          print(f"{data['tests_passed']}/{data['tests_total']} tests passed")
+          PY
+
+      - name: Upload Test Artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: |
+            test_results.json
+            test_report.json
+            analyze_output.txt
+          if-no-files-found: warn
+
   build-android:
     needs: resolve-release-tag
     if: github.event_name == 'push' || github.event.inputs.build_android == 'true'
@@ -507,7 +589,7 @@ jobs:
           path: output-windows/*
 
   create-release:
-    needs: [resolve-release-tag, build-android, build-linux, build-windows]
+    needs: [resolve-release-tag, quality-gate, build-android, build-linux, build-windows]
     runs-on: ubuntu-latest
     if: always() && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')
 
@@ -515,6 +597,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
+      - name: Download test results
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: test-results
+          path: test-artifacts
 
       - name: Download all finalized artifacts
         uses: actions/download-artifact@v4
@@ -588,6 +677,29 @@ jobs:
           fi
 
           echo -e "$NOTES" > release_notes.md
+
+      - name: Publish test benchmark to README
+        run: |
+          set -uo pipefail
+          RESULTS="test-artifacts/test_results.json"
+          if [ -f "$RESULTS" ]; then
+            python3 scripts/test_benchmark.py --readme README.md --results "$RESULTS"
+          else
+            echo "::warning::No test_results.json artifact found; refreshing README with defaults."
+            python3 scripts/test_benchmark.py --readme README.md
+          fi
+
+          if git diff --quiet -- README.md; then
+            echo "README benchmark is already current."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          git commit -m "chore(docs): refresh automated test benchmark [skip ci]"
+          git pull --rebase --autostash origin main || true
+          git push origin HEAD:main || echo "::warning::Could not push README benchmark update"
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2

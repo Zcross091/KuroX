@@ -8,6 +8,7 @@ import 'package:shonenx/source_engine/source_engine_provider.dart';
 import 'package:shonenx/core/services/precache_service.dart';
 import 'package:shonenx/features/discovery/domain/media_args.dart';
 import 'package:shonenx/features/discovery/providers/episodes_provider.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 class ReaderState {
   final ReaderModeOnline mode;
@@ -133,7 +134,9 @@ class ReaderNotifier extends Notifier<ReaderState> {
           chapterId: nextChapter.id,
         );
       }
-    } catch (_) {}
+    } catch (e, st) {
+      logSwallowedError(e, st);
+    }
   }
 
   void toggleOverlay() {

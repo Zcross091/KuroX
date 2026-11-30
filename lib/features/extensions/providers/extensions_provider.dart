@@ -12,6 +12,7 @@ import 'package:shonenx/shared/widgets/confirmation_bottom_sheet.dart';
 import 'package:shonenx/source_engine/models/source_info.dart';
 import 'package:shonenx/source_engine/source_registry.dart';
 import 'package:shonenx/source_engine/utils/source_invalidation.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 final extensionsControllerProvider =
     NotifierProvider<ExtensionsController, Set<String>>(
@@ -33,7 +34,9 @@ class ExtensionsController extends Notifier<Set<String>> {
         final bridgeManager = Get.find<bridge.ExtensionManager>();
         await bridgeManager.refreshExtensions(refreshAvailableSource: true);
         ref.invalidateAllSources();
-      } catch (_) {}
+      } catch (e, st) {
+        logSwallowedError(e, st);
+      }
     });
   }
 
@@ -111,7 +114,8 @@ class ExtensionsController extends Notifier<Set<String>> {
               ),
             );
           }
-        } catch (_) {
+        } catch (e, st) {
+          logSwallowedError(e, st);
         } finally {
           state = {...state}
             ..removeAll(ids)
@@ -158,7 +162,8 @@ class ExtensionsController extends Notifier<Set<String>> {
               ),
             );
           }
-        } catch (_) {
+        } catch (e, st) {
+          logSwallowedError(e, st);
         } finally {
           state = {...state}..remove(source.id);
         }
@@ -182,7 +187,9 @@ class ExtensionsController extends Notifier<Set<String>> {
           _ => bridgeManager.installedAnimeExtensions,
         };
         extSource = installed.firstWhereOrNull((e) => e.id == source.id);
-      } catch (_) {}
+      } catch (e, st) {
+        logSwallowedError(e, st);
+      }
     }
     if (extSource == null) return;
     state = {...state, source.id};
@@ -368,7 +375,9 @@ class ExtensionsService {
       ]) {
         if (e.lang != null) langs.add(e.lang!);
       }
-    } catch (_) {}
+    } catch (e, st) {
+      logSwallowedError(e, st);
+    }
     return langs.toList()..sort();
   }
 

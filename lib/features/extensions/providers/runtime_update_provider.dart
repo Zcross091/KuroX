@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:anymex_extension_runtime_bridge/anymex_extension_runtime_bridge.dart'
     as bridge;
 import 'package:shonenx/core/network/http_client.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 final runtimeUpdateProvider = FutureProvider.autoDispose<String?>((ref) async {
   if (!bridge.AnymeXRuntimeBridge.controller.isReady.value) return null;
@@ -23,7 +24,9 @@ final runtimeUpdateProvider = FutureProvider.autoDispose<String?>((ref) async {
     if (latestVersion != null && latestVersion != currentVersion) {
       return latestVersion;
     }
-  } catch (_) {}
+  } catch (e, st) {
+    logSwallowedError(e, st);
+  }
 
   return null;
 });

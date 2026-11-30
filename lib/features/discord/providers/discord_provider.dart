@@ -6,6 +6,7 @@ import 'package:shonenx/core/network/secure_storage.dart';
 import 'package:shonenx/core/utils/app_logger.dart';
 import 'package:shonenx/features/discord/models/discord_user.dart';
 import 'package:shonenx/features/discord/services/discord_api_service.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 class DiscordState {
   final bool isLoading;
@@ -69,7 +70,9 @@ class DiscordNotifier extends Notifier<DiscordState> {
       if (userJson != null && userJson.isNotEmpty) {
         try {
           user = DiscordUser.fromJson(jsonDecode(userJson));
-        } catch (_) {}
+        } catch (e, st) {
+          logSwallowedError(e, st);
+        }
       }
 
       state = DiscordState(isLoading: false, token: token, user: user);

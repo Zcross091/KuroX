@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 class TrackerAvatarWidget extends StatelessWidget {
   final String? imageUrl;
@@ -42,7 +43,9 @@ class TrackerAvatarWidget extends StatelessWidget {
           errorBuilder: (_, __, ___) => _fallback(theme),
         );
       }
-    } catch (_) {}
+    } catch (e, st) {
+      logSwallowedError(e, st);
+    }
 
     return _fallback(theme);
   }

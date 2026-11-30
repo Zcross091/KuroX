@@ -4,6 +4,7 @@ import 'package:shonenx/shared/models/unified_media.dart';
 import 'package:shonenx/shared/providers/content_prefs_provider.dart';
 import 'package:shonenx/source_engine/models/source_info.dart';
 import 'package:shonenx/source_engine/source_engine_provider.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 /// Provides a random selection of genres for the discovery feed
 final discoveryFeedGenresProvider = FutureProvider.autoDispose<List<String>>((
@@ -56,7 +57,9 @@ final sourceDiscoverFeedProvider = FutureProvider.autoDispose
       try {
         final trending = await source.getTrending();
         if (trending.isNotEmpty) return trending;
-      } catch (_) {}
+      } catch (e, st) {
+        logSwallowedError(e, st);
+      }
 
       return await source.search('', arg.type, page: 1);
     });

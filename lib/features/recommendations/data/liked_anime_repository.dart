@@ -1,6 +1,7 @@
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shonenx/features/recommendations/domain/models/liked_anime.dart';
 import 'package:shonenx/shared/models/unified_media.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 class LikedAnimeRepository {
   static const String _storageKey = 'kurox_liked_anime_v1';
@@ -21,7 +22,9 @@ class LikedAnimeRepository {
         if (item.id.isNotEmpty) {
           result[item.id] = item;
         }
-      } catch (_) {}
+      } catch (e, st) {
+        logSwallowedError(e, st);
+      }
     }
     return result;
   }

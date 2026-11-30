@@ -6,6 +6,7 @@ import 'package:shonenx/core/network/http_client.dart';
 import 'package:shonenx/core/utils/app_logger.dart';
 
 import 'proxy_stream.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 class StreamServer {
   final HTTP _httpClient;
@@ -97,7 +98,9 @@ class StreamServer {
       try {
         request.response.statusCode = HttpStatus.internalServerError;
         await request.response.close();
-      } catch (_) {}
+      } catch (e, st) {
+        logSwallowedError(e, st);
+      }
     }
   }
 }

@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:palette_generator/palette_generator.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 class WallpaperPaletteSeed {
   final String label;
@@ -32,7 +33,9 @@ class WallpaperProcessor {
       if (file is File && file.path.contains('original_wallpaper_')) {
         try {
           await file.delete();
-        } catch (_) {}
+        } catch (e, st) {
+          logSwallowedError(e, st);
+        }
       }
     }
 
@@ -71,7 +74,9 @@ class WallpaperProcessor {
       if (file is File && file.path.contains('blurred_wallpaper_')) {
         try {
           await file.delete();
-        } catch (_) {}
+        } catch (e, st) {
+          logSwallowedError(e, st);
+        }
       }
     }
 

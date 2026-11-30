@@ -25,6 +25,7 @@ import 'steps/choose_preference_step.dart';
 import 'steps/failed_recovery_step.dart';
 import 'steps/queueing_step.dart';
 import 'steps/select_episodes_step.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 enum BatchStep {
   selectEpisodes,
@@ -212,7 +213,9 @@ class BatchDownloadSheetState extends ConsumerState<BatchDownloadSheet> {
               ),
             );
           }
-        } catch (_) {}
+        } catch (e, st) {
+          logSwallowedError(e, st);
+        }
       }
 
       if (mounted) {
@@ -354,7 +357,9 @@ class BatchDownloadSheetState extends ConsumerState<BatchDownloadSheet> {
                 ),
               );
             }
-          } catch (_) {}
+          } catch (e, st) {
+            logSwallowedError(e, st);
+          }
         }
 
         VideoStream? matchedStream =

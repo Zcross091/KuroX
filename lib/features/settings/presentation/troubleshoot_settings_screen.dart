@@ -11,6 +11,7 @@ import 'package:shonenx/features/settings/presentation/widgets/settings_ui_compo
 import 'package:shonenx/features/tracking/domain/isar_tracker_link.dart';
 import 'package:shonenx/shared/widgets/app_bottom_sheet.dart';
 import 'package:shonenx/shared/widgets/app_scaffold.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 class _CleanupItem {
   final String id;
@@ -141,7 +142,9 @@ class _TroubleshootSettingsScreenState
           }
         }
       }
-    } catch (_) {}
+    } catch (e, st) {
+      logSwallowedError(e, st);
+    }
 
     if (!mounted) return;
     if (items.isEmpty) {
@@ -245,7 +248,9 @@ class _TroubleshootSettingsScreenState
                                         await item.entity!.delete(
                                           recursive: true,
                                         );
-                                      } catch (_) {}
+                                      } catch (e, st) {
+                                        logSwallowedError(e, st);
+                                      }
                                     }
                                   }
                                   await _loadCounts();
@@ -395,7 +400,9 @@ class _TroubleshootSettingsScreenState
           content: Text('Tracker bridges cleared.'),
         ),
       );
-    } catch (_) {}
+    } catch (e, st) {
+      logSwallowedError(e, st);
+    }
   }
 
   @override

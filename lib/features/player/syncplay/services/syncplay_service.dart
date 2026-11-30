@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:math';
 import 'package:shonenx/core/utils/app_logger.dart';
 import 'package:shonenx/features/player/syncplay/domain/models/syncplay_message.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 class SyncPlayService {
   static final _log = AppLogger.scope('SyncPlayService');
@@ -163,7 +164,9 @@ class SyncPlayService {
   void _sendRaw(Socket socket, SyncPlayMessage msg) {
     try {
       socket.write('${msg.toJson()}\n');
-    } catch (_) {}
+    } catch (e, st) {
+      logSwallowedError(e, st);
+    }
   }
 
   /// Sends a quick emoji reaction to the room.
@@ -201,7 +204,9 @@ class SyncPlayService {
 
       await _serverSocket?.close();
       _serverSocket = null;
-    } catch (_) {}
+    } catch (e, st) {
+      logSwallowedError(e, st);
+    }
   }
 
   void dispose() {

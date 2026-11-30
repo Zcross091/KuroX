@@ -6,6 +6,7 @@ import 'package:open_file/open_file.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shonenx/core/updates/models/github_release.dart';
 import 'package:shonenx/shared/widgets/app_bottom_sheet.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 /// Windows focused in-app update sheet.
 ///
@@ -98,13 +99,17 @@ class _WindowsUpdateWidgetState extends State<WindowsUpdateWidget> {
     try {
       await _currentSink?.flush();
       await _currentSink?.close();
-    } catch (_) {}
+    } catch (e, st) {
+      logSwallowedError(e, st);
+    }
     _currentSink = null;
 
     if (_currentFile != null && await _currentFile!.exists()) {
       try {
         await _currentFile!.delete();
-      } catch (_) {}
+      } catch (e, st) {
+        logSwallowedError(e, st);
+      }
     }
     _currentFile = null;
 
@@ -139,7 +144,9 @@ class _WindowsUpdateWidgetState extends State<WindowsUpdateWidget> {
       if (await file.exists()) {
         try {
           await file.delete();
-        } catch (_) {}
+        } catch (e, st) {
+          logSwallowedError(e, st);
+        }
       }
 
       final request = http.Request('GET', Uri.parse(_bestAsset!.downloadUrl));

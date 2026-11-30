@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:shonenx/main.dart';
 import 'package:shonenx/shared/widgets/app_scaffold.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 class DiscordLoginPage extends StatefulWidget {
   final Function(String) onTokenExtracted;
@@ -123,7 +124,9 @@ class _DiscordLoginPageState extends State<DiscordLoginPage> {
   Future<void> _initPlatform() async {
     try {
       await CookieManager.instance().deleteAllCookies();
-    } catch (_) {}
+    } catch (e, st) {
+      logSwallowedError(e, st);
+    }
     if (mounted) {
       setState(() => _ready = true);
     }

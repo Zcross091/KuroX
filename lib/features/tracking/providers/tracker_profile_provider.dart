@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shonenx/shared/providers/storage_provider.dart';
 import 'package:shonenx/features/tracking/domain/models/tracker_profile.dart';
 import 'package:shonenx/features/tracking/domain/models/tracker_type.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 final trackerProfileProvider =
     NotifierProvider<TrackerProfileProvider, Map<TrackerType, TrackerProfile>>(
@@ -27,7 +28,9 @@ class TrackerProfileProvider
           (key, value) =>
               MapEntry(TrackerType.fromId(key), TrackerProfile.fromMap(value)),
         );
-      } catch (_) {}
+      } catch (e, st) {
+        logSwallowedError(e, st);
+      }
     }
 
     return {};

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shonenx/core/network/doh/doh_provider.dart';
 import 'package:shonenx/core/network/doh/doh_resolver.dart';
 import 'package:shonenx/shared/providers/storage_provider.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 class DohPrefs {
   final DohProvider provider;
@@ -39,7 +40,9 @@ class DohPrefsNotifier extends Notifier<DohPrefs> {
     if (jsonStr != null) {
       try {
         prefs = DohPrefs.fromJson(jsonDecode(jsonStr));
-      } catch (_) {}
+      } catch (e, st) {
+        logSwallowedError(e, st);
+      }
     }
 
     DohResolver.instance.setProvider(prefs.provider);

@@ -6,6 +6,7 @@ import 'package:shonenx/shared/models/built_in_presets.dart';
 import 'package:shonenx/shared/providers/storage_provider.dart';
 import 'package:shonenx/shared/providers/theme_prefs_provider.dart';
 import 'package:shonenx/shared/providers/ui_prefs_provider.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 class PresetState {
   final List<AppThemePreset> customPresets;
@@ -57,7 +58,9 @@ class PresetNotifier extends Notifier<PresetState> {
         loaded = list
             .map((item) => AppThemePreset.fromMap(item as Map<String, dynamic>))
             .toList();
-      } catch (_) {}
+      } catch (e, st) {
+        logSwallowedError(e, st);
+      }
     }
 
     return PresetState(customPresets: loaded, activePresetId: null);

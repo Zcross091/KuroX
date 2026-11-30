@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shonenx/shared/providers/storage_provider.dart';
 import 'package:shonenx/features/discovery/presentation/widgets/episodes_panel/episode_tiles.dart';
 import 'package:shonenx/shared/models/ui_style_enums.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 export 'package:shonenx/shared/models/ui_style_enums.dart';
 
@@ -195,7 +196,9 @@ class UiPrefsNotifier extends Notifier<UiPrefState> {
     if (json != null) {
       try {
         return UiPrefState.fromJson(jsonDecode(json));
-      } catch (_) {}
+      } catch (e, st) {
+        logSwallowedError(e, st);
+      }
     }
     return const UiPrefState();
   }

@@ -15,6 +15,7 @@ import 'package:shonenx/features/downloads/engine/direct_download_engine.dart';
 import 'package:shonenx/features/downloads/engine/download_engine.dart';
 import 'package:shonenx/features/downloads/engine/m3u8_download_engine.dart';
 import 'package:shonenx/features/downloads/providers/download_prefs_provider.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 final downloadRepositoryProvider = Provider<DownloadRepository>((ref) {
   return DownloadRepository(ref.watch(databaseProvider));
@@ -175,7 +176,9 @@ class DownloadManagerNotifier extends AsyncNotifier<DownloadManagerNotifier> {
     if (engine != null) {
       try {
         await engine.cancel();
-      } catch (_) {}
+      } catch (e, st) {
+        logSwallowedError(e, st);
+      }
     }
     await NotificationService.instance.cancelDownloadNotification(taskId);
 
@@ -190,7 +193,9 @@ class DownloadManagerNotifier extends AsyncNotifier<DownloadManagerNotifier> {
           '${p.dirname(task.savePath)}/.temp_${task.id}',
         );
         if (await tempDir.exists()) await tempDir.delete(recursive: true);
-      } catch (_) {}
+      } catch (e, st) {
+        logSwallowedError(e, st);
+      }
       await repo.deleteTask(taskId);
     } else {
       await repo.deleteTask(taskId);
@@ -376,7 +381,9 @@ class DownloadManagerNotifier extends AsyncNotifier<DownloadManagerNotifier> {
             } else if (parsedPath.endsWith('.ass')) {
               ext = '.ass';
             }
-          } catch (_) {}
+          } catch (e, st) {
+            logSwallowedError(e, st);
+          }
 
           final langClean = sub.language
               .replaceAll(RegExp(r'[\\/:*?"<>|]'), '_')

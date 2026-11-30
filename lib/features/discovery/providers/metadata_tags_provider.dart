@@ -4,6 +4,7 @@ import 'package:shonenx/features/tracking/domain/models/tracker_filter_options.d
 import 'package:shonenx/shared/models/unified_media.dart';
 import 'package:shonenx/source_engine/source_engine_provider.dart';
 import 'package:shonenx/source_engine/utils/media_type_extensions.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 class MetadataTagsState {
   final TrackerFilterOptions options;
@@ -54,7 +55,9 @@ final discoveryFiltersProvider = FutureProvider.autoDispose
             final tags = await source.getFilterTags();
             allGenres.addAll(genres);
             allTags.addAll(tags);
-          } catch (_) {}
+          } catch (e, st) {
+            logSwallowedError(e, st);
+          }
         }
 
         return MetadataTagsState(

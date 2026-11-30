@@ -5,6 +5,7 @@ import 'package:shonenx/core/network/http_client.dart';
 import 'package:shonenx/core/utils/app_logger.dart';
 
 import 'hls_stream.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 class HlsPlaylist {
   static final _log = AppLogger.scope(HlsPlaylist);
@@ -116,7 +117,9 @@ class HlsPlaylist {
       try {
         response.statusCode = HttpStatus.internalServerError;
         await response.close();
-      } catch (_) {}
+      } catch (e, st) {
+        logSwallowedError(e, st);
+      }
     }
   }
 

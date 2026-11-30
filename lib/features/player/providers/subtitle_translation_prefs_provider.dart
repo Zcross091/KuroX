@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shonenx/features/player/domain/subtitle_translation_models.dart';
 import 'package:shonenx/shared/providers/storage_provider.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 class SubtitleTranslationPrefsNotifier
     extends Notifier<SubtitleTranslationConfig> {
@@ -16,7 +17,9 @@ class SubtitleTranslationPrefsNotifier
     if (jsonStr != null) {
       try {
         return SubtitleTranslationConfig.fromMap(jsonDecode(jsonStr));
-      } catch (_) {}
+      } catch (e, st) {
+        logSwallowedError(e, st);
+      }
     }
     return const SubtitleTranslationConfig();
   }

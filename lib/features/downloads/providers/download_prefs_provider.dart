@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shonenx/shared/providers/storage_provider.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 enum FileNameFormat {
   titleAndEpisode,
@@ -300,7 +301,9 @@ class DownloadPrefsNotifier extends AsyncNotifier<DownloadPrefs> {
                   await entity.copy(targetFilePath);
                   await entity.delete();
                   movedCount++;
-                } catch (_) {}
+                } catch (e, st) {
+                  logSwallowedError(e, st);
+                }
               }
             }
           }
@@ -340,7 +343,9 @@ class DownloadPrefsNotifier extends AsyncNotifier<DownloadPrefs> {
           }
         }
       }
-    } catch (_) {}
+    } catch (e, st) {
+      logSwallowedError(e, st);
+    }
     return files;
   }
 
@@ -384,7 +389,9 @@ class DownloadPrefsNotifier extends AsyncNotifier<DownloadPrefs> {
             await entity.copy(targetFilePath);
             await entity.delete();
             movedCount++;
-          } catch (_) {}
+          } catch (e, st) {
+            logSwallowedError(e, st);
+          }
         }
       }
     }

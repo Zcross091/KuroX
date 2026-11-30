@@ -3,6 +3,7 @@ import 'package:shonenx/core/utils/http_x.dart';
 import 'package:shonenx/core/network/http_client.dart';
 import 'package:shonenx/shared/models/video_server.dart';
 import 'package:shonenx/shared/models/video_stream.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 const Map<String, List<String>> _languageAliases = {
   'en': [
@@ -166,7 +167,9 @@ class SelectionResolver {
           ),
         );
       }
-    } catch (_) {}
+    } catch (e, st) {
+      logSwallowedError(e, st);
+    }
 
     // Pick the preferred quality from the parsed list
     VideoStream activeQuality = qualitiesList.first;

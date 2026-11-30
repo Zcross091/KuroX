@@ -5,6 +5,7 @@ import 'package:shonenx/core/utils/app_logger.dart';
 import 'package:shonenx/features/player/providers/video_engine_provider.dart';
 import 'package:shonenx/features/player/syncplay/domain/models/syncplay_message.dart';
 import 'package:shonenx/features/player/syncplay/services/syncplay_service.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 final syncPlayServiceProvider = Provider<SyncPlayService>((ref) {
   final service = SyncPlayService();
@@ -276,7 +277,9 @@ class SyncPlayNotifier extends Notifier<SyncPlayRoomState> {
           if (!addr.isLoopback) return addr.address;
         }
       }
-    } catch (_) {}
+    } catch (e, st) {
+      logSwallowedError(e, st);
+    }
     return '127.0.0.1';
   }
 

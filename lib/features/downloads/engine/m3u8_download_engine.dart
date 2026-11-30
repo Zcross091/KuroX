@@ -10,6 +10,7 @@ import 'package:path/path.dart' as p;
 import 'package:shonenx/features/downloads/domain/models/download_task.dart';
 import 'package:shonenx/features/downloads/engine/download_engine.dart';
 import 'package:shonenx/features/downloads/providers/download_prefs_provider.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 class M3U8DownloadEngine implements DownloadEngine {
   final DownloadTask task;
@@ -121,14 +122,18 @@ class M3U8DownloadEngine implements DownloadEngine {
     if (await file.exists()) {
       try {
         await file.delete();
-      } catch (_) {}
+      } catch (e, st) {
+        logSwallowedError(e, st);
+      }
     }
 
     final tempDir = Directory('${p.dirname(task.savePath)}/.temp_${task.id}');
     if (await tempDir.exists()) {
       try {
         await tempDir.delete(recursive: true);
-      } catch (_) {}
+      } catch (e, st) {
+        logSwallowedError(e, st);
+      }
     }
 
     onStatus(DownloadStatus.canceled);
