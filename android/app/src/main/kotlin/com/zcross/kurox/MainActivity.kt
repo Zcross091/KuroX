@@ -7,7 +7,6 @@ import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
-import io.flutter.plugin.common.MethodResult
 import java.io.File
 
 class MainActivity : FlutterActivity() {
@@ -37,12 +36,19 @@ class MainActivity : FlutterActivity() {
                                     FileProvider.getUriForFile(context, "${context.packageName}.fileProvider", file)
                                 val intent = Intent(Intent.ACTION_INSTALL_PACKAGE).apply {
                                     data = contentUri
+                                    // Required so the system installer can read the APK
+                                    // exposed by our FileProvider.
+                                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                                 }
                                 context.startActivity(intent)
                                 result.success(true)
                             } catch (e: Exception) {
-                                result.error("INSTALL_FAILED", e.message ?: "Failed to launch installer", e)
+                                result.error(
+                                    "INSTALL_FAILED",
+                                    e.message ?: "Failed to launch installer",
+                                    null,
+                                )
                             }
                         }
                     }
