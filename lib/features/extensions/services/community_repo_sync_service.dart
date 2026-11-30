@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shonenx/core/utils/app_logger.dart';
 import 'package:shonenx/features/extensions/providers/extension_service_provider.dart';
 import 'package:shonenx/shared/providers/storage_provider.dart';
+import 'package:shonenx/source_engine/source_registry.dart';
 import 'package:shonenx/core/utils/swallowed_error.dart';
 
 class CommunityRepoSyncService {

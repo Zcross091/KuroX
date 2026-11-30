@@ -137,7 +137,7 @@ class UpdateService {
       // Normalize version: strip any existing build suffix (e.g. "2.1.37+1")
       // before appending the build number, so we never end up with "2.1.37+1+1".
       final versionCore = packageInfo.version.trim().split('+').first.trim();
-      final buildNumberStr = packageInfo.buildNumber?.toString() ?? '';
+      final buildNumberStr = packageInfo.buildNumber;
       final currentVersion = '${versionCore}+$buildNumberStr';
 
       _log.i('Current version: $currentVersion, Latest release tag: ${latestRelease.tagName} (id: ${latestRelease.id})');
