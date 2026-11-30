@@ -97,8 +97,12 @@ void main() {
     });
 
     test('includes days for a future date', () {
-      final result = formatCountdown(DateTime.now().add(const Duration(days: 2)));
-      expect(result, contains('2D'));
+      // A small buffer avoids a midnight-style boundary where the elapsed
+      // microseconds between the two DateTime.now() calls drop the day count.
+      final result = formatCountdown(
+        DateTime.now().add(const Duration(days: 2, hours: 6)),
+      );
+      expect(result, startsWith('2D'));
     });
   });
 }
