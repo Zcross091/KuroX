@@ -112,12 +112,12 @@ Check out all available downloads on the **[GitHub Releases Page](https://github
 
 | Field | Value |
 | :--- | :--- |
-| **Automated tests** | no automated run recorded yet |
+| **Automated tests** | 45/45 passed · 0 failed |
 | **Static analysis (errors)** | 0 |
-| **Release gate** | ⏳ Awaiting first automated run |
-| **Last checked** | pending first automated run |
-| **Commit** | `—` |
-| **Details** | — |
+| **Release gate** | ✅ PASS |
+| **Last checked** | 2026-11-30 10:17 UTC |
+| **Commit** | `50ee3f1f` |
+| **Details** | [workflow run](https://github.com/Zcross091/KuroX/actions/runs/46398353959) |
 
 ```text
 ┌─────────────────────────────────────────────────────────────────────────┐
