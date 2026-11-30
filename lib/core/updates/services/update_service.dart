@@ -101,13 +101,15 @@ class UpdateService {
     _log.i('Checking for updates from $apiUrl (includePrerelease: ${prefs.includePrerelease})...');
 
     try {
-      final response = await http.get(
-        Uri.parse(apiUrl),
-        headers: {
-          'Accept': 'application/vnd.github.v3+json',
-          'User-Agent': 'KuroX-App',
-        },
-      );
+      final response = await http
+          .get(
+            Uri.parse(apiUrl),
+            headers: {
+              'Accept': 'application/vnd.github.v3+json',
+              'User-Agent': 'KuroX-App',
+            },
+          )
+          .timeout(const Duration(seconds: 20));
 
       if (response.statusCode != 200) {
         _log.w('Failed to fetch releases. Status code: ${response.statusCode}');
@@ -131,7 +133,11 @@ class UpdateService {
       final latestRelease = releases.first;
 
       final packageInfo = await PackageInfo.fromPlatform();
-      final currentVersion = '${packageInfo.version}+${packageInfo.buildNumber}';
+      // Normalize version: strip any existing build suffix (e.g. "2.1.37+1")
+      // before appending the build number, so we never end up with "2.1.37+1+1".
+      final versionCore = packageInfo.version.trim().split('+').first.trim();
+      final buildNumberStr = packageInfo.buildNumber?.toString() ?? '';
+      final currentVersion = '${versionCore}+$buildNumberStr';
 
       _log.i('Current version: $currentVersion, Latest release tag: ${latestRelease.tagName} (id: ${latestRelease.id})');
 
@@ -231,13 +237,16 @@ class UpdateService {
     if (repo.isEmpty) return [];
     final apiUrl = 'https://api.github.com/repos/$repo/releases';
     try {
-      final response = await http.get(
-        Uri.parse(apiUrl),
-        headers: {
-          'Accept': 'application/vnd.github.v3+json',
-          'User-Agent': 'ShonenX-App',
-        },
-      );
+      final response = await http
+          .get(
+            Uri.parse(apiUrl),
+            headers: {
+              'Accept': 'application/vnd.github.v3+json',
+              'User-Agent': 'ShonenX-App',
+            },
+          )
+          .timeout(const Duration(seconds: 20));
+
       if (response.statusCode != 200) return [];
       final List<dynamic> data = jsonDecode(response.body);
       final releases = data

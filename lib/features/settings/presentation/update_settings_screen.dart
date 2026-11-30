@@ -45,6 +45,12 @@ class _UpdateSettingsScreenState extends ConsumerState<UpdateSettingsScreen> {
           const SnackBar(content: Text('You are using the latest version!')),
         );
       }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Update check failed: $e')),
+        );
+      }
     } finally {
       if (mounted) setState(() => _isChecking = false);
     }
