@@ -115,9 +115,9 @@ Check out all available downloads on the **[GitHub Releases Page](https://github
 | **Automated tests** | 49/49 passed · 0 failed |
 | **Static analysis (errors)** | 0 |
 | **Release gate** | ✅ PASS |
-| **Last checked** | 2026-11-30 11:15 UTC |
-| **Commit** | `15dda0e8` |
-| **Details** | [workflow run](https://github.com/Zcross091/KuroX/actions/runs/46407311335) |
+| **Last checked** | 2026-11-30 12:31 UTC |
+| **Commit** | `6f96f1c6` |
+| **Details** | [workflow run](https://github.com/Zcross091/KuroX/actions/runs/46419097190) |
 
 ```text
 ┌─────────────────────────────────────────────────────────────────────────┐
