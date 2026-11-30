@@ -363,15 +363,17 @@ class AnymeXRuntimeBridge {
 
 
 
-  static String get installedVersion {
-    if (!isPluginInstalled) return '';
-    return _cachedVersion;
-  }
+  /// The version recorded by the last successful setup.
+  ///
+  /// Do not gate this on [isPluginInstalled]: that check only accepts the JRE
+  /// downloaded by the app, while `checkAndInitialize()` also accepts a system
+  /// Java installation. Returning `''` for a perfectly usable system-Java setup
+  /// made every startup update check compare `''` against the latest release
+  /// and show the setup sheet again even though the runtime was up to date.
+  static String get installedVersion => _cachedVersion;
 
-  static String get installedReleaseTitle {
-    if (!isPluginInstalled) return '';
-    return _cachedReleaseTitle;
-  }
+  /// See [installedVersion] for why this is not gated on [isPluginInstalled].
+  static String get installedReleaseTitle => _cachedReleaseTitle;
 
   static bool get isPluginInstalled {
     if (_cachedBridgePath == null) return false;

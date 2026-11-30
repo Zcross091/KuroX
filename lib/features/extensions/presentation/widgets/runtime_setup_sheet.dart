@@ -157,8 +157,11 @@ class _RuntimeSetupSheetState extends ConsumerState<RuntimeSetupSheet> {
       );
       if (controller.isReady.value) {
         try {
+          // Record the version that was just installed. This must not depend
+          // on runtimeUpdateProvider: on a first install the installed version
+          // is unknown, so that provider correctly reports no update at all.
           final latest =
-              version ?? await ref.read(runtimeUpdateProvider.future);
+              version ?? await ref.read(latestRuntimeVersionProvider.future);
           if (latest != null) {
             bridge.AnymeXRuntimeBridge.setInstalledRelease(latest, 'v$latest');
           }
