@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:open_file/open_file.dart';
 import 'package:path_provider/path_provider.dart';
@@ -55,6 +56,8 @@ class _AppUpdateDownloaderWidgetState extends State<AppUpdateDownloaderWidget> {
   double _progress = 0.0;
   String _statusMessage = 'Matching compatible build asset...';
   File? _downloadedFile;
+
+  static const MethodChannel _installerChannel = MethodChannel('kurox/installer');
 
   @override
   void initState() {
@@ -176,6 +179,20 @@ class _AppUpdateDownloaderWidgetState extends State<AppUpdateDownloaderWidget> {
             return;
           }
         }
+
+        final bool? launched = await _installerChannel
+            .invokeMethod<bool>('installPackage', file.path)
+            .timeout(const Duration(seconds: 30));
+        if (mounted) {
+          setState(() {
+            _isDownloading = false;
+            _progress = 1.0;
+            _statusMessage = launched == true
+                ? 'Install session launched! Please complete the update installer.'
+                : 'Could not launch installer. Please open the file manually: ${file.path}';
+          });
+        }
+        return;
       }
 
       if (Platform.isWindows && file.path.endsWith('.exe')) {
