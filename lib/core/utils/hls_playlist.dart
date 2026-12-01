@@ -127,6 +127,15 @@ class HlsMasterPlaylist {
     }
     return candidates.first;
   }
+
+  /// Whether a selectable variant needs an audio playlist outside the video
+  /// stream.
+  ///
+  /// A `#EXT-X-MEDIA` tag without a `URI` means the rendition is carried in the
+  /// variant itself, so it must not be treated as separate audio. This is used
+  /// by playback quality extraction: reducing such a master to its video
+  /// variants would produce silent playback.
+  bool hasSeparateAudio() => variants.any((v) => audioRenditionFor(v) != null);
 }
 
 /// Parses [content] as an HLS master playlist.

@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:shonenx/core/network/http_client.dart';
+import 'package:shonenx/core/utils/hls_playlist.dart';
 import 'package:shonenx/core/utils/swallowed_error.dart';
 
 extension HttpX on HTTP {
@@ -40,6 +41,17 @@ extension HttpX on HTTP {
       final body = response.body;
       final lines = LineSplitter.split(body).toList();
       if (!lines.any((l) => l.contains('#EXT-X-STREAM-INF'))) {
+        return [];
+      }
+
+      // A master playlist whose audio lives in a separate EXT-X-MEDIA rendition
+      // cannot be reduced to its video variants: picking one would play silent
+      // video. Leave the master as-is so the engine can handle audio itself.
+      final master = parseHlsMasterPlaylist(
+        body,
+        Uri.tryParse(url) ?? Uri.base,
+      );
+      if (master == null || master.hasSeparateAudio()) {
         return [];
       }
 

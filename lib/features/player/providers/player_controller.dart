@@ -30,6 +30,7 @@ import 'package:shonenx/shared/models/unified_episode.dart';
 import 'package:shonenx/shared/models/unified_media.dart';
 import 'package:shonenx/shared/models/video_server.dart';
 import 'package:shonenx/shared/models/video_stream.dart';
+import 'package:shonenx/shared/utils/season_resolver.dart';
 import 'package:shonenx/source_engine/providers/anime_source.dart';
 import 'package:shonenx/source_engine/source_engine_provider.dart';
 import 'package:shonenx/features/debrid/domain/models/torrent_release.dart';
@@ -922,10 +923,14 @@ class PlayerController extends Notifier<PlayerState> {
 
     _isSkipping = true;
     try {
-      final episodes = await ref.read(
+      final allEpisodes = await ref.read(
         episodesListProvider(
           MediaArgs.fromMedia(_media!),
         ).selectAsync((s) => s.episodes),
+      );
+      final episodes = filterEpisodesBySeason(
+        allEpisodes,
+        state.activeEpisode!.season,
       );
 
       final currentIndex = _findEpisodeIndex(episodes, state.activeEpisode!);
@@ -943,8 +948,12 @@ class PlayerController extends Notifier<PlayerState> {
   bool get hasNextEpisode {
     if (_media == null || state.activeEpisode == null) return false;
 
-    final episodes = _getEpisodesList();
-    if (episodes != null) {
+    final allEpisodes = _getEpisodesList();
+    if (allEpisodes != null) {
+      final episodes = filterEpisodesBySeason(
+        allEpisodes,
+        state.activeEpisode!.season,
+      );
       final idx = _findEpisodeIndex(episodes, state.activeEpisode!);
       if (idx != -1) return idx < episodes.length - 1;
     }
@@ -959,8 +968,12 @@ class PlayerController extends Notifier<PlayerState> {
   bool get hasPrevEpisode {
     if (_media == null || state.activeEpisode == null) return false;
 
-    final episodes = _getEpisodesList();
-    if (episodes != null) {
+    final allEpisodes = _getEpisodesList();
+    if (allEpisodes != null) {
+      final episodes = filterEpisodesBySeason(
+        allEpisodes,
+        state.activeEpisode!.season,
+      );
       final idx = _findEpisodeIndex(episodes, state.activeEpisode!);
       if (idx != -1) return idx > 0;
     }
@@ -987,11 +1000,15 @@ class PlayerController extends Notifier<PlayerState> {
   }
 
   UnifiedEpisode? _getNextEpisode() {
-    final list = _getEpisodesList();
-    if (list != null && state.activeEpisode != null) {
-      final idx = _findEpisodeIndex(list, state.activeEpisode!);
-      if (idx != -1 && idx < list.length - 1) {
-        return list[idx + 1];
+    final allEpisodes = _getEpisodesList();
+    if (allEpisodes != null && state.activeEpisode != null) {
+      final episodes = filterEpisodesBySeason(
+        allEpisodes,
+        state.activeEpisode!.season,
+      );
+      final idx = _findEpisodeIndex(episodes, state.activeEpisode!);
+      if (idx != -1 && idx < episodes.length - 1) {
+        return episodes[idx + 1];
       }
     }
     return null;

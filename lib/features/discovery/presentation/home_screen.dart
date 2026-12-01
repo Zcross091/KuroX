@@ -19,6 +19,7 @@ import 'package:shonenx/shared/providers/theme_prefs_provider.dart';
 import 'package:shonenx/shared/providers/ui_prefs_provider.dart';
 import 'package:shonenx/shared/widgets/app_scaffold.dart';
 import 'package:shonenx/shared/widgets/tracker_avatar.dart';
+import 'package:shonenx/source_engine/source_registry.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:shonenx/features/discovery/presentation/widgets/sheets/star_repo_sheet.dart';
 import 'package:shonenx/features/recommendations/domain/models/recommended_anime.dart';
@@ -128,10 +129,68 @@ class HomeScreen extends ConsumerWidget {
             ),
 
             if (activeSections.isEmpty)
-              const SliverToBoxAdapter(
-                child: Padding(
-                  padding: EdgeInsets.symmetric(vertical: 40),
-                  child: Center(child: Text('No active sections or sources')),
+              SliverToBoxAdapter(
+                child: Consumer(
+                  builder: (context, emptyRef, _) {
+                    final prefs = emptyRef.watch(discoveryPrefsProvider);
+                    if (prefs.mode != MetadataMode.source) {
+                      return const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 40),
+                        child: Center(
+                          child: Text('No active sections or sources'),
+                        ),
+                      );
+                    }
+
+                    final animeSources = emptyRef.watch(
+                      availableAnimeSourcesProvider,
+                    );
+                    final mangaSources = emptyRef.watch(
+                      availableMangaSourcesProvider,
+                    );
+                    if (animeSources.isLoading || mangaSources.isLoading) {
+                      return const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 48),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            CircularProgressIndicator(strokeWidth: 2),
+                            SizedBox(height: 12),
+                            Text('Loading sources...'),
+                          ],
+                        ),
+                      );
+                    }
+
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 48,
+                        horizontal: 24,
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            prefs.activeSources.isEmpty
+                                ? 'No discovery sources selected.'
+                                : 'No sources available for your selection yet.',
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: 12),
+                          FilledButton.tonal(
+                            onPressed: () => showModalBottomSheet(
+                              context: context,
+                              isScrollControlled: true,
+                              useSafeArea: true,
+                              useRootNavigator: true,
+                              builder: (_) => const DiscoveryModeSheet(),
+                            ),
+                            child: const Text('Select Sources'),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
                 ),
               )
             else

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shonenx/features/downloads/engine/hls_playlist.dart';
+import 'package:shonenx/core/utils/hls_playlist.dart';
 
 const _base = 'https://example.test/show/index.m3u8';
 
@@ -227,6 +227,49 @@ void main() {
       final playlist = parseWithRenditions();
       const muxed = HlsVariant(uri: 'https://example.test/show/muxed.m3u8');
       expect(playlist.audioRenditionFor(muxed), isNull);
+    });
+  });
+
+  group('hasSeparateAudio', () {
+    test('detects a variant referencing an external audio playlist', () {
+      final playlist = parseHlsMasterPlaylist(
+        _master(
+          '#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="aud",NAME="English",'
+          'DEFAULT=YES,URI="audio/en.m3u8"\n'
+          '#EXT-X-STREAM-INF:BANDWIDTH=1000,RESOLUTION=640x360,AUDIO="aud"\n'
+          '360.m3u8\n',
+        ),
+        Uri.parse(_base),
+      );
+
+      expect(playlist!.hasSeparateAudio(), isTrue);
+    });
+
+    test('ignores an audio group delivered inside the variant', () {
+      final playlist = parseHlsMasterPlaylist(
+        _master(
+          '#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="aud",NAME="English",DEFAULT=YES\n'
+          '#EXT-X-STREAM-INF:BANDWIDTH=1000,RESOLUTION=640x360,AUDIO="aud"\n'
+          '360.m3u8\n',
+        ),
+        Uri.parse(_base),
+      );
+
+      expect(playlist!.hasSeparateAudio(), isFalse);
+    });
+
+    test('ignores renditions no variant refers to', () {
+      final playlist = parseHlsMasterPlaylist(
+        _master(
+          '#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="subs",NAME="English",'
+          'DEFAULT=YES,URI="audio/en.m3u8"\n'
+          '#EXT-X-STREAM-INF:BANDWIDTH=1000,RESOLUTION=640x360\n'
+          '360.m3u8\n',
+        ),
+        Uri.parse(_base),
+      );
+
+      expect(playlist!.hasSeparateAudio(), isFalse);
     });
   });
 

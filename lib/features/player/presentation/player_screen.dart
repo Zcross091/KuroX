@@ -346,7 +346,9 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
   }
 
   Widget _buildVideoLayer(VideoEngine engine, PlayerState playerState) {
-    return Center(
+    // Give the video the full available area: loose constraints from a Center
+    // make BoxFit.cover/fill behave like contain.
+    return SizedBox.expand(
       child: Offstage(
         offstage: playerState.isLoading,
         child: Screenshot(
