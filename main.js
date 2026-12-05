@@ -91,12 +91,22 @@ async function fetchGitHubMetadata() {
     if (repoRes.ok) {
       const repoData = await repoRes.json();
       const stars = repoData.stargazers_count;
+      if (typeof stars === 'number') {
+        document.querySelectorAll('.github-star-count').forEach(el => {
+          el.textContent = stars.toLocaleString();
+        });
+      }
+    } else if (repoRes.status === 403 || repoRes.status === 429) {
+      // GitHub API rate-limited: hide the count pill instead of leaving "...".
       document.querySelectorAll('.github-star-count').forEach(el => {
-        el.textContent = stars !== undefined ? stars : '★ Star';
+        el.remove();
       });
     }
   } catch (e) {
     console.warn('GitHub star fetch fallback:', e);
+    document.querySelectorAll('.github-star-count').forEach(el => {
+      el.remove();
+    });
   }
 
   try {
@@ -265,11 +275,11 @@ function showDownloadToast(fileName, fileSize, osType) {
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
         Download Started!
       </div>
-      <button class="toast-close" onclick="closeDownloadToast()">✕</button>
+      <button class="toast-close" aria-label="Close download notification" onclick="closeDownloadToast()">✕</button>
     </div>
     <div class="toast-desc">
       Downloading <strong>${fileName}</strong> (${fileSize}) for ${osType}.<br>
-      <span style="color: #64748b; font-size: 0.8rem;">Your browser is downloading this file directly from the secure KuroX release pipeline.</span>
+      <span style="color: rgba(247, 243, 236, 0.75); font-size: 0.8rem;">Your browser is downloading this file directly from the secure KuroX release pipeline.</span>
     </div>
   `;
 
@@ -402,8 +412,3 @@ function initScrollReveal() {
 
   document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
 }
-
-/**
- * FAQ Accordion handler
- */
-function initFaqAccordion() {
