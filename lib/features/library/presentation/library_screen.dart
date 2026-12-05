@@ -11,6 +11,7 @@ import 'package:shonenx/shared/providers/navbar_action_provider.dart';
 import 'package:shonenx/shared/models/unified_media.dart';
 import 'package:shonenx/shared/widgets/app_scaffold.dart';
 import 'package:shonenx/shared/widgets/media_switcher_overlay.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 class LibraryScreen extends ConsumerStatefulWidget {
   const LibraryScreen({super.key});
@@ -58,7 +59,9 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
               ),
               branchIndex: 2,
             );
-      } catch (_) {}
+      } catch (e, st) {
+        logSwallowedError(e, st);
+      }
     });
   }
 
@@ -81,7 +84,9 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
     Future.microtask(() {
       try {
         ref.read(navBarProvider.notifier).clearTop(branchIndex: 2);
-      } catch (_) {}
+      } catch (e, st) {
+        logSwallowedError(e, st);
+      }
     });
     _tabController.removeListener(_handleTabChange);
     _tabController.dispose();

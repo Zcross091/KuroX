@@ -859,7 +859,7 @@ class _DownloadedFilesTabState extends ConsumerState<_DownloadedFilesTab> {
                     children: [
                       Icon(Icons.delete_outline_rounded,
                           size: 20, color: Colors.redAccent),
-                      const SizedBox(width: 12),
+                      SizedBox(width: 12),
                       Text('Delete',
                           style: TextStyle(color: Colors.redAccent)),
                     ],

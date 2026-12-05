@@ -28,6 +28,7 @@ import 'package:shonenx/features/comments/presentation/widgets/comments_tab.dart
 import 'package:shonenx/features/discord/providers/discord_rpc_provider.dart';
 import 'package:shonenx/shared/widgets/app_bottom_sheet.dart';
 import 'package:shonenx/features/player/syncplay/presentation/floating_reactions_overlay.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 // Main video player screen.
 class PlayerScreen extends ConsumerStatefulWidget {
@@ -80,7 +81,9 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
     WidgetsBinding.instance.addObserver(this);
     try {
       WakelockPlus.enable();
-    } catch (_) {}
+    } catch (e, st) {
+      logSwallowedError(e, st);
+    }
     _initSystemUI();
     _initDesktopWindowState();
 
@@ -119,13 +122,17 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
     WidgetsBinding.instance.removeObserver(this);
     try {
       WakelockPlus.disable();
-    } catch (_) {}
+    } catch (e, st) {
+      logSwallowedError(e, st);
+    }
     _controlsTimer?.cancel();
     _disposeSystemUI();
 
     try {
       ref.read(videoEngineProvider).dispose();
-    } catch (_) {}
+    } catch (e, st) {
+      logSwallowedError(e, st);
+    }
 
     try {
       if (widget.mode is PlayerModeOnline) {
@@ -135,7 +142,9 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
       } else {
         ref.read(discordRpcProvider.notifier).updateBrowsingPresence();
       }
-    } catch (_) {}
+    } catch (e, st) {
+      logSwallowedError(e, st);
+    }
 
     super.dispose();
   }
@@ -323,17 +332,23 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
     _isExiting = true;
     try {
       await engine.pause();
-    } catch (_) {}
+    } catch (e, st) {
+      logSwallowedError(e, st);
+    }
     try {
       await controller.captureExitThumbnail();
-    } catch (_) {}
+    } catch (e, st) {
+      logSwallowedError(e, st);
+    }
     if (mounted) {
       context.pop();
     }
   }
 
   Widget _buildVideoLayer(VideoEngine engine, PlayerState playerState) {
-    return Center(
+    // Give the video the full available area: loose constraints from a Center
+    // make BoxFit.cover/fill behave like contain.
+    return SizedBox.expand(
       child: Offstage(
         offstage: playerState.isLoading,
         child: Screenshot(
@@ -572,6 +587,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
                     onRightClick: _toggleEpisodePanel,
                     onSeek: engine.seekRelative,
                     onSetSpeed: engine.setSpeed,
+                    baseSpeed: playerState.playbackSpeed,
                   ),
                 ),
                 const FloatingReactionsOverlay(),

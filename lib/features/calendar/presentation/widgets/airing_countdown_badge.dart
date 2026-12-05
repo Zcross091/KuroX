@@ -2,9 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shonenx/core/services/notification_service.dart';
 import 'package:shonenx/features/calendar/domain/models/calendar_entry.dart';
-import 'package:shonenx/features/notifications/domain/models/notification_subscription.dart';
 import 'package:shonenx/features/notifications/providers/notification_subscriptions_provider.dart';
 
 /// Interactive live-updating countdown badge with 1-tap notification subscription toggle.

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shonenx/features/calendar/domain/models/calendar_source.dart';
 import 'package:shonenx/shared/models/unified_media.dart';
 import 'package:shonenx/shared/providers/storage_provider.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 class CalendarPrefsState {
   final CalendarSource source;
@@ -51,7 +52,9 @@ class CalendarPrefsNotifier extends Notifier<CalendarPrefsState> {
     if (mediaTypeName != null) {
       try {
         mediaType = MediaType.values.firstWhere((t) => t.name == mediaTypeName);
-      } catch (_) {}
+      } catch (e, st) {
+        logSwallowedError(e, st);
+      }
     }
     if (!source.supportedMediaTypes.contains(mediaType)) {
       mediaType = source.supportedMediaTypes.first;

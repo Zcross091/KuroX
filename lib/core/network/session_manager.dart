@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anymex_extension_runtime_bridge/anymex_extension_runtime_bridge.dart'
     as bridge;
 import 'package:flutter_inappwebview/flutter_inappwebview.dart' as webview;
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 final sessionManagerProvider = Provider<SessionManager>(
   (ref) => SessionManager(),
@@ -109,7 +110,9 @@ class SessionManager {
           'cloudflare_bypass_sessions',
           jsonEncode(_sessions.map((k, v) => MapEntry(k, v.toJson()))),
         );
-      } catch (_) {}
+      } catch (e, st) {
+        logSwallowedError(e, st);
+      }
     }
   }
 
@@ -158,7 +161,9 @@ class SessionManager {
       if (uaResult != null) {
         userAgent = uaResult.toString().replaceAll('"', '');
       }
-    } catch (_) {}
+    } catch (e, st) {
+      logSwallowedError(e, st);
+    }
 
     // 3. Save Both
     if (cookieString.isNotEmpty || userAgent.isNotEmpty) {
@@ -172,7 +177,9 @@ class SessionManager {
       if (uri != null && uri.hasAuthority) {
         return uri.host;
       }
-    } catch (_) {}
+    } catch (e, st) {
+      logSwallowedError(e, st);
+    }
     return urlOrDomain;
   }
 
@@ -182,7 +189,9 @@ class SessionManager {
       if (uri != null && uri.hasScheme && uri.hasAuthority) {
         return '${uri.scheme}://${uri.host}';
       }
-    } catch (_) {}
+    } catch (e, st) {
+      logSwallowedError(e, st);
+    }
     return urlOrDomain;
   }
 }

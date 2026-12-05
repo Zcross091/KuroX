@@ -7,6 +7,7 @@ import 'package:shonenx/core/utils/app_logger.dart';
 import '../proxy_stream.dart';
 import 'hls_crypto.dart';
 import 'hls_playlist.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 class HlsStream extends ProxyStream {
   final Map<String, List<int>> _keyCache = {};
@@ -105,7 +106,9 @@ class HlsStream extends ProxyStream {
       try {
         response.statusCode = HttpStatus.internalServerError;
         await response.close();
-      } catch (_) {}
+      } catch (e, st) {
+        logSwallowedError(e, st);
+      }
     }
   }
 }

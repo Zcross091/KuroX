@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:shonenx/core/network/doh/doh_provider.dart';
 import 'package:shonenx/core/network/doh/doh_resolver.dart';
 import 'package:shonenx/features/security/domain/security_prefs.dart';

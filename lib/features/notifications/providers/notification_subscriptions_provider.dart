@@ -12,6 +12,7 @@ import 'package:shonenx/features/library/domain/models/library_entry.dart';
 import 'package:shonenx/features/tracking/engine/remote_tracker.dart';
 import 'package:shonenx/features/tracking/providers/tracker_registry.dart';
 import 'package:shonenx/shared/models/unified_media.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 final notificationSubscriptionsProvider =
     NotifierProvider<
@@ -225,7 +226,9 @@ class NotificationSubscriptionsNotifier
                 'Auto-matched ID for ${subscription.title}: ${subscription.referenceId} -> $targetId on ${targetTrackerType.displayName}',
               );
             }
-          } catch (_) {}
+          } catch (e, st) {
+            logSwallowedError(e, st);
+          }
         }
       }
 

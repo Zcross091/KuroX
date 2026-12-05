@@ -6,6 +6,7 @@ import 'package:shonenx/features/player/engine/video_engine.dart';
 import 'package:shonenx/features/player/providers/player_controller.dart';
 import 'package:shonenx/features/player/providers/video_engine_provider.dart';
 import 'package:shonenx/shared/providers/ui_prefs_provider.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 class PlayerKeyboardListener extends ConsumerStatefulWidget {
   final Widget child;
@@ -36,14 +37,14 @@ class PlayerKeyboardListener extends ConsumerStatefulWidget {
 
 class _PlayerKeyboardListenerState
     extends ConsumerState<PlayerKeyboardListener> {
-  double _currentPlaybackSpeed = 1.0;
-
   Future<void> _adjustVolume(double delta) async {
     try {
       final current = await VolumeController.instance.getVolume();
       final newVal = (current + delta).clamp(0.0, 1.0);
       VolumeController.instance.setVolume(newVal);
-    } catch (_) {}
+    } catch (e, st) {
+      logSwallowedError(e, st);
+    }
   }
 
   KeyEventResult _handleKeyEvent(FocusNode node, KeyEvent event) {
@@ -137,22 +138,27 @@ class _PlayerKeyboardListenerState
       return KeyEventResult.handled;
     } else if (key == LogicalKeyboardKey.bracketRight) {
       if (event is KeyDownEvent) {
-        _currentPlaybackSpeed = (_currentPlaybackSpeed + 0.25).clamp(0.25, 3.0);
-        widget.engine.setSpeed(_currentPlaybackSpeed);
+        final next =
+            (ref.read(playerControllerProvider).playbackSpeed + 0.25)
+                .clamp(0.25, 3.0)
+                .toDouble();
+        widget.controller.changeSpeed(next);
         widget.onUserInteraction();
       }
       return KeyEventResult.handled;
     } else if (key == LogicalKeyboardKey.bracketLeft) {
       if (event is KeyDownEvent) {
-        _currentPlaybackSpeed = (_currentPlaybackSpeed - 0.25).clamp(0.25, 3.0);
-        widget.engine.setSpeed(_currentPlaybackSpeed);
+        final next =
+            (ref.read(playerControllerProvider).playbackSpeed - 0.25)
+                .clamp(0.25, 3.0)
+                .toDouble();
+        widget.controller.changeSpeed(next);
         widget.onUserInteraction();
       }
       return KeyEventResult.handled;
     } else if (key == LogicalKeyboardKey.backspace) {
       if (event is KeyDownEvent) {
-        _currentPlaybackSpeed = 1.0;
-        widget.engine.setSpeed(1.0);
+        widget.controller.changeSpeed(1.0);
         widget.onUserInteraction();
       }
       return KeyEventResult.handled;

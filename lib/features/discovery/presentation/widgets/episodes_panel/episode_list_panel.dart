@@ -12,6 +12,7 @@ import 'package:shonenx/features/reader/providers/preferred_scanlator_provider.d
 import 'package:shonenx/shared/models/unified_episode.dart';
 import 'package:shonenx/shared/models/unified_media.dart';
 import 'package:shonenx/shared/providers/ui_prefs_provider.dart';
+import 'package:shonenx/shared/utils/season_resolver.dart';
 import 'package:shonenx/shared/widgets/app_bottom_sheet.dart';
 import 'package:shonenx/shared/widgets/source_selector_list.dart';
 import 'package:shonenx/shared/widgets/staggered_fade_in.dart';
@@ -86,6 +87,7 @@ class _EpisodeListPanelState extends ConsumerState<EpisodeListPanel> {
   bool _descending = false;
   int _chunkIndex = 0;
   int? _selectedSeason;
+  bool _hasInitializedSeason = false;
   final ScrollController _scrollController = ScrollController();
   bool _hasAutoScrolled = false;
   bool _isRetrying = false;
@@ -100,6 +102,10 @@ class _EpisodeListPanelState extends ConsumerState<EpisodeListPanel> {
       _hasAutoScrolled = false;
       _lastAutoChunkEpisode = null;
       _hasInitializedSort = false;
+    }
+    if (oldWidget.media.id != widget.media.id) {
+      _hasInitializedSeason = false;
+      _selectedSeason = null;
     }
   }
 
@@ -481,6 +487,19 @@ class _EpisodeListPanelState extends ConsumerState<EpisodeListPanel> {
           if (b == null) return -1;
           return a.compareTo(b);
         });
+
+        if (!_hasInitializedSeason && uniqueSeasons.isNotEmpty) {
+          _hasInitializedSeason = true;
+          final inferred = inferSeasonFromTitles([
+            widget.media.title.english,
+            widget.media.title.romaji,
+            widget.media.title.native,
+          ]);
+          _selectedSeason =
+              inferred != null && uniqueSeasons.contains(inferred)
+                  ? inferred
+                  : uniqueSeasons.firstOrNull;
+        }
 
         // 2. Resolve Active Season (Fallback to the first available season if not set)
         int? activeSeason = _selectedSeason;

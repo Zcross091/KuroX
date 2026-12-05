@@ -8,6 +8,7 @@ import 'package:shonenx/core/utils/app_logger.dart';
 import 'package:shonenx/features/extensions/providers/extension_service_provider.dart';
 import 'package:shonenx/shared/providers/storage_provider.dart';
 import 'package:shonenx/source_engine/source_registry.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 class CommunityRepoSyncService {
   static const String _primaryUrl =
@@ -111,7 +112,9 @@ class CommunityRepoSyncService {
         try {
           manifest = jsonDecode(cached) as Map<String, dynamic>?;
           log.i('Using cached community repository manifest');
-        } catch (_) {}
+        } catch (e, st) {
+          logSwallowedError(e, st);
+        }
       }
     }
 

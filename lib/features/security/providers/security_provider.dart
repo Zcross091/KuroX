@@ -1,11 +1,11 @@
 import 'dart:convert';
-import 'dart:typed_data';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shonenx/core/network/secure_storage.dart';
 import 'package:shonenx/features/security/domain/security_prefs.dart';
 import 'package:shonenx/shared/providers/storage_provider.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 final securityPrefsProvider =
     NotifierProvider<SecurityPrefsNotifier, SecurityPrefs>(
@@ -25,7 +25,9 @@ class SecurityPrefsNotifier extends Notifier<SecurityPrefs> {
     if (jsonStr != null) {
       try {
         return SecurityPrefs.fromJson(jsonStr);
-      } catch (_) {}
+      } catch (e, st) {
+        logSwallowedError(e, st);
+      }
     }
     return const SecurityPrefs();
   }

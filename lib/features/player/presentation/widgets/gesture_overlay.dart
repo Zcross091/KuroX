@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:screen_brightness/screen_brightness.dart';
 import 'package:volume_controller/volume_controller.dart';
 import 'package:shonenx/features/player/providers/player_prefs_provider.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 class PlayerGestureOverlay extends ConsumerStatefulWidget {
   final VoidCallback onToggleControls;
@@ -49,7 +50,18 @@ class _PlayerGestureOverlayState extends ConsumerState<PlayerGestureOverlay> {
   @override
   void initState() {
     super.initState();
+    _currentSpeed = widget.baseSpeed;
     _initializeSystemLevels();
+  }
+
+  @override
+  void didUpdateWidget(covariant PlayerGestureOverlay oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Keep the displayed speed in sync with the user's chosen playback speed
+    // while the hold-to-scrub gesture is not active.
+    if (!_isSpeedScrubbing && oldWidget.baseSpeed != widget.baseSpeed) {
+      _currentSpeed = widget.baseSpeed;
+    }
   }
 
   Future<void> _initializeSystemLevels() async {
@@ -59,7 +71,9 @@ class _PlayerGestureOverlayState extends ConsumerState<PlayerGestureOverlay> {
       _volume = await VolumeController.instance.getVolume();
       _initialVolume = _volume;
       if (mounted) setState(() {});
-    } catch (_) {}
+    } catch (e, st) {
+      logSwallowedError(e, st);
+    }
   }
 
   void _triggerSeek(int seconds) {
@@ -86,7 +100,9 @@ class _PlayerGestureOverlayState extends ConsumerState<PlayerGestureOverlay> {
         ScreenBrightness.instance.resetApplicationScreenBrightness();
       }
       VolumeController.instance.setVolume(_initialVolume);
-    } catch (_) {}
+    } catch (e, st) {
+      logSwallowedError(e, st);
+    }
     super.dispose();
   }
 
@@ -259,6 +275,7 @@ class _PlayerGestureOverlayState extends ConsumerState<PlayerGestureOverlay> {
                     : (details) {
                         setState(() {
                           _isSpeedScrubbing = false;
+                          _currentSpeed = widget.baseSpeed;
                         });
                         widget.onSetSpeed(widget.baseSpeed);
                       },

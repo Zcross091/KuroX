@@ -14,6 +14,7 @@ import 'package:shonenx/core/utils/app_logger.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shonenx/features/player/providers/video_engine_provider.dart';
 import 'package:shonenx/features/player/providers/subtitle_prefs_provider.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 class MediaKitEngine implements VideoEngine {
   static final _log = AppLogger.scope('MediaKitEngine');
@@ -50,7 +51,9 @@ class MediaKitEngine implements VideoEngine {
 
     try {
       await _player.setVolume(prefs.boostVolume ? 140 : 100);
-    } catch (_) {}
+    } catch (e, st) {
+      logSwallowedError(e, st);
+    }
 
     if (prefs.audioNormalizePreset != MediaKitAudioNormalizePreset.none) {
       await setPropSafe('af', prefs.audioNormalizePreset.filter);
@@ -210,7 +213,9 @@ class MediaKitEngine implements VideoEngine {
         _positionSubscription = null;
         try {
           await onReady();
-        } catch (_) {}
+        } catch (e, st) {
+          logSwallowedError(e, st);
+        }
       }
     }
   }
@@ -255,7 +260,9 @@ class MediaKitEngine implements VideoEngine {
         _log.w('Position is $currentPos, retrying seek to $target');
         try {
           await _player.seek(target);
-        } catch (_) {}
+        } catch (e, st) {
+          logSwallowedError(e, st);
+        }
       }
     }
   }

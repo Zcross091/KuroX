@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:isar_community/isar.dart';
 import 'package:shonenx/shared/models/unified_media.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 part 'watch_history_entry.g.dart';
 
@@ -37,7 +38,9 @@ class WatchHistoryEntry {
       try {
         final decoded = jsonDecode(externalIdsJson!) as Map<String, dynamic>;
         return MediaExternalIds.fromMap(decoded);
-      } catch (_) {}
+      } catch (e, st) {
+        logSwallowedError(e, st);
+      }
     }
     if (animeIdMal != null && animeIdMal!.isNotEmpty) {
       return MediaExternalIds(mal: animeIdMal);

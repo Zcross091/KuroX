@@ -160,6 +160,12 @@ class SettingsScreen extends ConsumerWidget {
                 subtitle: 'Version, developer, and links',
                 onTap: () => context.pushSettingsAbout(),
               ),
+              SettingsNavTile(
+                icon: Icons.privacy_tip_outlined,
+                title: 'Privacy Policy',
+                subtitle: 'What is stored locally and which services are used',
+                onTap: () => context.pushSettingsPrivacy(),
+              ),
             ],
           ),
 

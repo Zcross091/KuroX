@@ -12,6 +12,7 @@ import 'package:shonenx/shared/models/unified_episode.dart';
 import 'package:shonenx/shared/models/unified_media.dart';
 import 'package:shonenx/shared/models/video_server.dart';
 import 'package:shonenx/source_engine/models/source_info.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 
 // Holds current media info passed to ProgressTracker on each save tick.
@@ -210,7 +211,9 @@ class ProgressTracker {
         _cachedThumbnail = base64Encode(image);
         _lastThumbnailTime = DateTime.now();
       }
-    } catch (_) {}
+    } catch (e, st) {
+      logSwallowedError(e, st);
+    }
     return _cachedThumbnail;
   }
 }

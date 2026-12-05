@@ -11,6 +11,7 @@ import 'package:shonenx/shared/models/video_stream.dart';
 import 'package:shonenx/source_engine/models/source_info.dart';
 import 'package:shonenx/source_engine/models/source_setting.dart';
 import 'package:shonenx/source_engine/providers/anime_source.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 class HiAnimeSource implements AnimeSource {
   static const String defaultBaseUrl = 'https://hianime.at';
@@ -332,7 +333,9 @@ class HiAnimeSource implements AnimeSource {
             response = res;
             break;
           }
-        } catch (_) {}
+        } catch (e, st) {
+          logSwallowedError(e, st);
+        }
       }
 
       if (response == null || response.statusCode != 200) return [];
@@ -409,7 +412,9 @@ class HiAnimeSource implements AnimeSource {
             response = res;
             break;
           }
-        } catch (_) {}
+        } catch (e, st) {
+          logSwallowedError(e, st);
+        }
       }
 
       if (response == null || response.statusCode != 200) return [];

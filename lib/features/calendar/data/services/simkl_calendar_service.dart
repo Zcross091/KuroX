@@ -5,6 +5,7 @@ import 'package:shonenx/features/calendar/domain/models/calendar_entry.dart';
 import 'package:shonenx/features/calendar/domain/models/calendar_source.dart';
 import 'package:shonenx/features/calendar/domain/services/calendar_service.dart';
 import 'package:shonenx/shared/models/unified_media.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 class SimklCalendarService implements CalendarService {
   final HTTP _http;
@@ -126,7 +127,9 @@ class SimklCalendarService implements CalendarService {
             return weekMap;
           }
         }
-      } catch (_) {}
+      } catch (e, st) {
+        logSwallowedError(e, st);
+      }
     }
 
     return weekMap;

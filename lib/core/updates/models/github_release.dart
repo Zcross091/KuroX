@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:device_info_plus/device_info_plus.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 class ReleaseAsset {
   final String name;
@@ -128,7 +129,9 @@ class GitHubRelease {
             return a;
           }
         }
-      } catch (_) {}
+      } catch (e, st) {
+        logSwallowedError(e, st);
+      }
 
       for (final a in assets) {
         if (a.name.toLowerCase().endsWith('.apk')) {

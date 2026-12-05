@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:isar_community/isar.dart';
 import 'package:shonenx/shared/models/unified_media.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 part 'library_entry.g.dart';
 
@@ -47,7 +48,9 @@ class LibraryEntry {
       try {
         final decoded = jsonDecode(externalIdsJson!) as Map<String, dynamic>;
         return MediaExternalIds.fromMap(decoded);
-      } catch (_) {}
+      } catch (e, st) {
+        logSwallowedError(e, st);
+      }
     }
     return const MediaExternalIds();
   }

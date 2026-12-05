@@ -21,8 +21,14 @@ class SidecarBridge {
     final javaPath = await paths.javaExecutablePath;
 
     if (javaPath == null) {
+      final details = await paths.javaSearchSummary();
       throw StateError(
-          'Java executable not found. Please ensure JRE is installed.');
+        'Java executable not found. The AnymeX runtime needs Java 17.\n'
+        '  $details\n\n'
+        'Open Extensions → Runtime Setup and press "Retry Setup" to download a '
+        'private Java runtime, or install Java 17 from '
+        'https://adoptium.net/temurin/releases/?version=17 and restart KuroX.',
+      );
     }
 
     final completer = Completer<void>();

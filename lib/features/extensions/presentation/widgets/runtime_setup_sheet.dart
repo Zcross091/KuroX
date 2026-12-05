@@ -12,6 +12,7 @@ import 'package:shonenx/source_engine/source_registry.dart';
 import 'package:shonenx/features/extensions/providers/runtime_update_provider.dart';
 import 'package:shonenx/source_engine/utils/source_invalidation.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 Future<void> showRuntimeSetupSheet(
   BuildContext context,
@@ -156,12 +157,17 @@ class _RuntimeSetupSheetState extends ConsumerState<RuntimeSetupSheet> {
       );
       if (controller.isReady.value) {
         try {
+          // Record the version that was just installed. This must not depend
+          // on runtimeUpdateProvider: on a first install the installed version
+          // is unknown, so that provider correctly reports no update at all.
           final latest =
-              version ?? await ref.read(runtimeUpdateProvider.future);
+              version ?? await ref.read(latestRuntimeVersionProvider.future);
           if (latest != null) {
             bridge.AnymeXRuntimeBridge.setInstalledRelease(latest, 'v$latest');
           }
-        } catch (_) {}
+        } catch (e, st) {
+          logSwallowedError(e, st);
+        }
 
         final extManager = Get.find<bridge.ExtensionManager>();
         await extManager.onRuntimeBridgeInitialization(force: true);

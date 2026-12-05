@@ -449,18 +449,6 @@
       ]
     },
     {
-      "name": "Mangayomi Official Extensions (Anime, Manga, Novels)",
-      "engine": "mangayomi",
-      "url": "https://raw.githubusercontent.com/kodjodevf/mangayomi-extensions/main/index.json",
-      "types": [
-        "anime",
-        "manga",
-        "manhwa",
-        "manhua",
-        "novel"
-      ]
-    },
-    {
       "name": "Aniyomi Official Anime Extensions",
       "engine": "aniyomi",
       "url": "https://raw.githubusercontent.com/aniyomiorg/aniyomi-extensions/repo/index.min.json",
@@ -550,5 +538,5 @@
       }
     }
   },
-  "lastSynced": "2026-11-13T13:51:24.684Z"
+  "lastSynced": "2026-12-04T14:15:38.053Z"
 }

@@ -77,7 +77,11 @@ class EpisodeMetadataService {
             onProgress: _notify,
           );
         }
-      } else if (mode == EpisodeMetadataProviderType.jikan) {
+      } else if (
+          // Jikan is deprecated but retained so users with a stored preference
+          // keep working instead of silently falling back to Auto.
+          // ignore: deprecated_member_use_from_same_package
+          mode == EpisodeMetadataProviderType.jikan) {
         metadata = await _jikan.fetchEpisodes(
           media: media,
           onProgress: _notify,

@@ -13,6 +13,10 @@ void main() {
       expect(StreamCleaner.isBloated(''), isFalse);
     });
 
+    test('accepts a clean short title', () {
+      expect(StreamCleaner.isBloated('Attack on Titan'), isFalse);
+    });
+
     test('returns true for titles with file extension indicators', () {
       expect(StreamCleaner.isBloated('anime title mkv 1234567890'), isTrue);
       expect(StreamCleaner.isBloated('Show.m3u8 Episode 1'), isTrue);
@@ -34,6 +38,17 @@ void main() {
       );
     });
 
+    test('rejects release-style file names', () {
+      expect(
+        StreamCleaner.isBloated('Attack.on.Titan.S04E01.1080p.WEB-DL.x264-GROUP.mkv'),
+        isTrue,
+      );
+    });
+
+    test('rejects very long strings', () {
+      expect(StreamCleaner.isBloated('x' * 60), isTrue);
+    });
+
     test('returns true for double-dot release naming', () {
       expect(StreamCleaner.isBloated('Show.Name.E01.1080p'), isTrue);
     });
@@ -45,9 +60,22 @@ void main() {
       expect(StreamCleaner.extractResolution(''), equals('Auto'));
     });
 
+    test('defaults to Auto for null or blank input', () {
+      expect(StreamCleaner.extractResolution('   '), equals('Auto'));
+    });
+
     test('normalizes auto aliases', () {
       expect(StreamCleaner.extractResolution('auto'), equals('Auto'));
       expect(StreamCleaner.extractResolution('AUTO'), equals('Auto'));
+    });
+
+    test('maps common resolution labels', () {
+      expect(StreamCleaner.extractResolution('4K'), equals('4K'));
+      expect(StreamCleaner.extractResolution('2160p'), equals('4K'));
+      expect(StreamCleaner.extractResolution('1080p'), equals('1080p'));
+      expect(StreamCleaner.extractResolution('FHD'), equals('1080p'));
+      expect(StreamCleaner.extractResolution('720'), equals('720p'));
+      expect(StreamCleaner.extractResolution('480p'), equals('480p'));
     });
 
     test('extracts direct resolution tokens', () {
@@ -110,9 +138,22 @@ void main() {
       expect(StreamCleaner.extractSize('show 2GB file'), equals('2GB'));
     });
 
+    test('returns null when no size is present', () {
+      expect(StreamCleaner.extractSize('Vidcloud 1080p'), isNull);
+      expect(StreamCleaner.extractSize(null), isNull);
+    });
+
     test('returns null when no size found', () {
       expect(StreamCleaner.extractSize('Clean Title'), isNull);
       expect(StreamCleaner.extractSize(''), isNull);
+    });
+
+    test('extracts a bracketed file size', () {
+      expect(StreamCleaner.extractSize('[13.13 GB]'), equals('13.13 GB'));
+    });
+
+    test('extracts a non-bracketed file size', () {
+      expect(StreamCleaner.extractSize('720p 245.5 MB'), equals('245.5 MB'));
     });
   });
 
@@ -122,9 +163,17 @@ void main() {
       expect(StreamCleaner.extractServer('[Erai-raws] Anime'), equals('Erai-raws'));
     });
 
+    test('combines provider and bracketed server name', () {
+      expect(StreamCleaner.extractServer('HubCloud[Server 1]'), equals('HubCloud [Server 1]'));
+    });
+
     test('returns the prefix for dash and pipe separators', () {
       expect(StreamCleaner.extractServer('Anime - SubsPlease'), equals('Anime'));
       expect(StreamCleaner.extractServer('Anime | SubsPlease'), equals('Anime'));
+    });
+
+    test('extracts a delimiter separated provider name', () {
+      expect(StreamCleaner.extractServer('Vidcloud - 1080p'), equals('Vidcloud'));
     });
 
     test('recognizes known host names', () {
@@ -133,7 +182,10 @@ void main() {
     });
 
     test('extracts provider [inside] composites', () {
-      expect(StreamCleaner.extractServer('V-Cloud[FSL Server]'), equals('V-Cloud [FSL Server]'));
+      expect(
+        StreamCleaner.extractServer('V-Cloud[FSL Server]'),
+        equals('V-Cloud [FSL Server]'),
+      );
     });
 
     test('extracts Server N naming', () {
@@ -144,6 +196,10 @@ void main() {
       expect(StreamCleaner.extractServer('Clean Title'), isNull);
       expect(StreamCleaner.extractServer('(HorribleSubs) Anime'), isNull);
       expect(StreamCleaner.extractServer(''), isNull);
+    });
+
+    test('returns null when nothing server-like is present', () {
+      expect(StreamCleaner.extractServer('1080p'), isNull);
     });
   });
 
@@ -159,7 +215,7 @@ void main() {
     });
 
     test('extracts video codec and metadata tokens', () {
-      expect(StreamCleaner.extractAudioCodec('H.265 10bit'), equals('H.265 10bit'));
+      expect(StreamCleaner.extractAudioCodec('H.265 10bit'), equals('H.265'));
       expect(StreamCleaner.extractAudioCodec('Dolby Vision'), equals('Dolby Vision'));
       expect(StreamCleaner.extractAudioCodec('Atmos H.265'), equals('Atmos H.265'));
     });
@@ -175,7 +231,10 @@ void main() {
 
   group('StreamCleaner.cleanStreamTitle', () {
     test('preserves clean short titles', () {
-      expect(StreamCleaner.cleanStreamTitle('Clean Anime Title'), equals('Clean Anime Title'));
+      expect(
+        StreamCleaner.cleanStreamTitle('Clean Anime Title'),
+        equals('Clean Anime Title'),
+      );
     });
 
     test('returns Auto for empty or auto input', () {
@@ -229,7 +288,10 @@ void main() {
     });
 
     test('returns Auto for unknown long labels', () {
-      expect(StreamCleaner.sanitizeDefaultQuality('This is not a quality'), equals('Auto'));
+      expect(
+        StreamCleaner.sanitizeDefaultQuality('This is not a quality'),
+        equals('Auto'),
+      );
     });
   });
 }

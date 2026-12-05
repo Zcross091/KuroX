@@ -5,6 +5,7 @@ import 'package:shonenx/features/calendar/domain/models/calendar_entry.dart';
 import 'package:shonenx/features/calendar/domain/models/calendar_source.dart';
 import 'package:shonenx/features/calendar/domain/services/calendar_service.dart';
 import 'package:shonenx/shared/models/unified_media.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 class MalCalendarService implements CalendarService {
   final HTTP _http;
@@ -111,7 +112,9 @@ class MalCalendarService implements CalendarService {
       if (weekMap.values.any((list) => list.isNotEmpty)) {
         return weekMap;
       }
-    } catch (_) {}
+    } catch (e, st) {
+      logSwallowedError(e, st);
+    }
 
     try {
       final jikanUrl = 'https://api.jikan.moe/v4/seasons/now?limit=25';
@@ -148,7 +151,9 @@ class MalCalendarService implements CalendarService {
           }
         }
       }
-    } catch (_) {}
+    } catch (e, st) {
+      logSwallowedError(e, st);
+    }
 
     return weekMap;
   }

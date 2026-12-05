@@ -22,6 +22,7 @@ import 'package:shonenx/source_engine/source_engine_provider.dart';
 import 'package:shonenx/shared/widgets/app_bottom_sheet.dart';
 import 'package:shonenx/shared/widgets/marquee_text.dart';
 import 'package:shonenx/shared/widgets/permission_sheet.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 class DownloadSheet extends ConsumerStatefulWidget {
   final UnifiedEpisode episode;
@@ -130,7 +131,9 @@ class _DownloadSheetState extends ConsumerState<DownloadSheet> {
               ),
             );
           }
-        } catch (_) {}
+        } catch (e, st) {
+          logSwallowedError(e, st);
+        }
       }
 
       if (mounted) {
@@ -174,7 +177,9 @@ class _DownloadSheetState extends ConsumerState<DownloadSheet> {
             }
           }
         }
-      } catch (_) {}
+      } catch (e, st) {
+        logSwallowedError(e, st);
+      }
     }
   }
 
@@ -510,7 +515,9 @@ class _DownloadSheetState extends ConsumerState<DownloadSheet> {
 
         await Process.start('mpv', args);
         launched = true;
-      } catch (_) {}
+      } catch (e, st) {
+        logSwallowedError(e, st);
+      }
 
       if (!launched) {
         try {
@@ -528,7 +535,9 @@ class _DownloadSheetState extends ConsumerState<DownloadSheet> {
 
           await Process.start('vlc', args);
           launched = true;
-        } catch (_) {}
+        } catch (e, st) {
+          logSwallowedError(e, st);
+        }
       }
     }
 
@@ -539,7 +548,9 @@ class _DownloadSheetState extends ConsumerState<DownloadSheet> {
           await launchUrl(uri, mode: LaunchMode.externalApplication);
           launched = true;
         }
-      } catch (_) {}
+      } catch (e, st) {
+        logSwallowedError(e, st);
+      }
     }
 
     if (mounted) {

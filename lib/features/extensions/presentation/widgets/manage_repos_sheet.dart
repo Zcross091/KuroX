@@ -13,6 +13,7 @@ import 'package:shonenx/features/extensions/providers/extension_service_provider
 import 'package:shonenx/features/extensions/services/community_repo_sync_service.dart';
 import 'package:shonenx/shared/widgets/app_bottom_sheet.dart';
 import 'package:shonenx/source_engine/source_registry.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 class ManageReposSheet extends ConsumerStatefulWidget {
   final String? managerId;
@@ -107,7 +108,9 @@ class _ManageReposSheetState extends ConsumerState<ManageReposSheet> {
           (text.startsWith('http://') || text.startsWith('https://'))) {
         if (mounted) setState(() => _clipboardText = text);
       }
-    } catch (_) {}
+    } catch (e, st) {
+      logSwallowedError(e, st);
+    }
   }
 
   String? _parseRepoUrl(String input) {
@@ -225,7 +228,9 @@ class _ManageReposSheetState extends ConsumerState<ManageReposSheet> {
               }
             }
           }
-        } catch (_) {}
+        } catch (e, st) {
+          logSwallowedError(e, st);
+        }
       }
 
       if (!added) {

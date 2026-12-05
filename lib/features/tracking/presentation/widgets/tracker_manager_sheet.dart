@@ -16,6 +16,7 @@ import 'package:shonenx/features/tracking/providers/tracker_link_provider.dart';
 import 'package:shonenx/features/tracking/providers/tracker_registry.dart';
 import 'package:shonenx/shared/models/unified_media.dart';
 import 'package:shonenx/shared/widgets/app_bottom_sheet.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 class TrackerManagerSheet extends ConsumerWidget {
   final UnifiedMedia media;
@@ -256,7 +257,9 @@ class _LinkedTrackerRow extends ConsumerWidget {
                                       trackerMapping?.trackingId ?? media.id,
                                   mediaType: media.type,
                                 );
-                              } catch (_) {}
+                              } catch (e, st) {
+                                logSwallowedError(e, st);
+                              }
                             }
 
                             ref

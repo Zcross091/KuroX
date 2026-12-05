@@ -7,6 +7,7 @@ import 'package:shonenx/features/tracking/domain/models/tracker_type.dart';
 import 'package:shonenx/features/tracking/engine/remote_tracker.dart';
 import 'package:shonenx/features/tracking/engine/tracking_service.dart';
 import 'package:shonenx/features/tracking/providers/tracker_profile_provider.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 final authTokensProvider =
     AsyncNotifierProvider<AuthTokensNotifier, Map<TrackerType, String>>(
@@ -34,7 +35,9 @@ class AuthTokensNotifier extends AsyncNotifier<Map<TrackerType, String>> {
         if (type != null) {
           tokens[type] = entry.value;
         }
-      } catch (_) {}
+      } catch (e, st) {
+        logSwallowedError(e, st);
+      }
     }
 
     return tokens;

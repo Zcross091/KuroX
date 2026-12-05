@@ -9,7 +9,9 @@ import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as p;
 import 'package:shonenx/features/downloads/domain/models/download_task.dart';
 import 'package:shonenx/features/downloads/engine/download_engine.dart';
+import 'package:shonenx/core/utils/hls_playlist.dart';
 import 'package:shonenx/features/downloads/providers/download_prefs_provider.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 class M3U8DownloadEngine implements DownloadEngine {
   final DownloadTask task;
@@ -121,14 +123,18 @@ class M3U8DownloadEngine implements DownloadEngine {
     if (await file.exists()) {
       try {
         await file.delete();
-      } catch (_) {}
+      } catch (e, st) {
+        logSwallowedError(e, st);
+      }
     }
 
     final tempDir = Directory('${p.dirname(task.savePath)}/.temp_${task.id}');
     if (await tempDir.exists()) {
       try {
         await tempDir.delete(recursive: true);
-      } catch (_) {}
+      } catch (e, st) {
+        logSwallowedError(e, st);
+      }
     }
 
     onStatus(DownloadStatus.canceled);
@@ -178,47 +184,54 @@ Future<void> _m3u8Worker(_M3U8TaskConfig task) async {
     final tempDir = Directory('${p.dirname(task.savePath)}/.temp_${task.id}');
     await tempDir.create(recursive: true);
 
-    final segments = await _parsePlaylist(
+    final selection = await _parsePlaylist(
       task.url,
       task.headers,
       client,
-      task.sendPort,
     );
 
-    if (segments.isEmpty) throw Exception("Empty playlist");
+    if (selection.videoSegments.isEmpty) {
+      throw Exception("Empty playlist");
+    }
+
+    final audioSegments = selection.audioSegments ?? const <_Segment>[];
+    final allSegments = <_Segment>[
+      ...selection.videoSegments,
+      ...audioSegments,
+    ];
 
     final batchSize = task.concurrentSegments > 0 ? task.concurrentSegments : 4;
     int completedSegments = 0;
-    int totalSegments = segments.length;
+    int totalSegments = allSegments.length;
     int totalDownloadedBytes = 0;
     DateTime lastLog = DateTime.now();
 
-    for (var s in segments) {
-      final f = File(p.join(tempDir.path, '${s.fileIndex}.ts'));
+    for (var s in allSegments) {
+      final f = File(p.join(tempDir.path, s.fileName));
       if (f.existsSync() && f.lengthSync() > 0) {
         completedSegments++;
         totalDownloadedBytes += f.lengthSync();
       }
     }
 
-    for (var i = 0; i < segments.length; i += batchSize) {
+    for (var i = 0; i < allSegments.length; i += batchSize) {
       if (isCancelled) break;
 
-      final end = (i + batchSize < segments.length)
+      final end = (i + batchSize < allSegments.length)
           ? i + batchSize
-          : segments.length;
-      final batch = segments.sublist(i, end);
+          : allSegments.length;
+      final batch = allSegments.sublist(i, end);
 
       await Future.wait(
         batch.map((seg) async {
           if (isCancelled) return;
-          final file = File(p.join(tempDir.path, '${seg.fileIndex}.ts'));
+          final file = File(p.join(tempDir.path, seg.fileName));
 
           if (file.existsSync() && file.lengthSync() > 0) return;
 
           final bytes = await _fetch(seg.url, task.headers, client);
           if (bytes == null) {
-            throw Exception("Failed to download segment ${seg.fileIndex}");
+            throw Exception("Failed to download segment ${seg.fileName}");
           }
 
           final data = seg.key != null
@@ -247,25 +260,35 @@ Future<void> _m3u8Worker(_M3U8TaskConfig task) async {
 
     if (isCancelled) throw Exception("Cancelled");
 
-    final tempStitchedPath = p.join(tempDir.path, 'stitched.ts');
-    final stitchedFile = File(tempStitchedPath);
-    final sink = stitchedFile.openWrite();
+    final videoStitchedPath = p.join(tempDir.path, 'video_stitched.ts');
+    await _stitchSegments(selection.videoSegments, tempDir, videoStitchedPath);
 
-    for (var s in segments) {
-      final f = File(p.join(tempDir.path, '${s.fileIndex}.ts'));
-      if (f.existsSync() && f.lengthSync() > 0) {
-        await sink.addStream(f.openRead());
-      } else {
-        throw Exception(
-          "Missing or corrupted segment ${s.fileIndex} during stitching",
-        );
-      }
+    String? audioStitchedPath;
+    if (audioSegments.isNotEmpty) {
+      audioStitchedPath = p.join(tempDir.path, 'audio_stitched.ts');
+      await _stitchSegments(audioSegments, tempDir, audioStitchedPath);
     }
 
-    await sink.close();
+    bool wroteOutput = false;
 
-    bool remuxed = false;
-    if (task.remuxerPreference == 'auto' &&
+    if (audioStitchedPath != null) {
+      // The variant keeps its audio in a separate playlist. Interleaving the
+      // two elementary streams requires a real muxer; simple concatenation
+      // would produce a silent file.
+      final muxed = await _muxWithFfmpeg(
+        videoStitchedPath,
+        audioStitchedPath,
+        task.savePath,
+      );
+      if (!muxed) {
+        throw Exception(
+          "This stream stores audio in a separate HLS playlist and could not "
+          "be muxed on this device (ffmpeg is unavailable). Choose a source "
+          "with muxed audio or enable auto remuxing where ffmpeg exists.",
+        );
+      }
+      wroteOutput = true;
+    } else if (task.remuxerPreference == 'auto' &&
         (Platform.isLinux || Platform.isWindows || Platform.isMacOS)) {
       try {
         final check = await Process.run('ffmpeg', ['-version']);
@@ -273,22 +296,24 @@ Future<void> _m3u8Worker(_M3U8TaskConfig task) async {
           final res = await Process.run('ffmpeg', [
             '-y',
             '-i',
-            tempStitchedPath,
+            videoStitchedPath,
             '-c',
             'copy',
             task.savePath,
           ]);
-          if (res.exitCode == 0 && File(task.savePath).existsSync()) {
-            remuxed = true;
+          if (res.exitCode == 0 &&
+              File(task.savePath).existsSync() &&
+              File(task.savePath).lengthSync() > 0) {
+            wroteOutput = true;
           }
         }
       } catch (_) {
-        remuxed = false;
+        wroteOutput = false;
       }
     }
 
-    if (!remuxed) {
-      await stitchedFile.copy(task.savePath);
+    if (!wroteOutput) {
+      await File(videoStitchedPath).copy(task.savePath);
     }
 
     await tempDir.delete(recursive: true);
@@ -302,48 +327,116 @@ Future<void> _m3u8Worker(_M3U8TaskConfig task) async {
     });
     task.sendPort.send({'type': 'status', 'status': 'completed'});
   } catch (e) {
-    if (!isCancelled) task.sendPort.send('err:$e');
+    if (!isCancelled) {
+      try {
+        final tempDir = Directory(
+          '${p.dirname(task.savePath)}/.temp_${task.id}',
+        );
+        if (await tempDir.exists()) {
+          await tempDir.delete(recursive: true);
+        }
+      } catch (_) {
+        // Best-effort cleanup; the original error is more useful.
+      }
+      task.sendPort.send('err:$e');
+    }
   } finally {
     client.close();
     Isolate.exit();
   }
 }
 
-Future<List<_Segment>> _parsePlaylist(
+class _PlaylistSelection {
+  final List<_Segment> videoSegments;
+
+  /// Audio segments from an `#EXT-X-MEDIA` rendition, or `null` when the
+  /// selected variant carries its own audio.
+  final List<_Segment>? audioSegments;
+
+  const _PlaylistSelection({
+    required this.videoSegments,
+    this.audioSegments,
+  });
+}
+
+Future<_PlaylistSelection> _parsePlaylist(
   String url,
   Map<String, String> headers,
   http.Client client,
-  SendPort port,
 ) async {
   final bytes = await _fetch(url, headers, client);
   if (bytes == null) throw Exception("Failed to load m3u8");
 
-  final lines = LineSplitter.split(utf8.decode(bytes)).toList();
-  final baseUri = Uri.parse(url);
-  final segments = <_Segment>[];
+  final content = utf8.decode(bytes, allowMalformed: true);
+  final master = parseHlsMasterPlaylist(content, Uri.parse(url));
 
-  if (lines.any((l) => l.contains('#EXT-X-STREAM-INF'))) {
-    for (int i = 0; i < lines.length; i++) {
-      if (lines[i].startsWith('#EXT-X-STREAM-INF') && i + 1 < lines.length) {
-        final next = lines[i + 1].trim();
-        if (next.isNotEmpty && !next.startsWith('#')) {
-          return _parsePlaylist(
-            _resolveUrl(baseUri, next),
+  if (master != null) {
+    final variant = master.selectBestVariant();
+    if (variant == null) {
+      throw Exception("Master playlist has no playable variants");
+    }
+
+    final videoSegments = await _parseMediaPlaylist(
+      variant.uri,
+      headers,
+      client,
+      namePrefix: 'v',
+    );
+
+    // Only download audio separately when the chosen variant does not mux it.
+    final rendition = master.audioRenditionFor(variant);
+    final audioUri = rendition?.uri;
+    final audioSegments = audioUri == null
+        ? null
+        : await _parseMediaPlaylist(
+            audioUri,
             headers,
             client,
-            port,
+            namePrefix: 'a',
           );
-        }
-      }
-    }
+
+    return _PlaylistSelection(
+      videoSegments: videoSegments,
+      audioSegments: audioSegments,
+    );
   }
+
+  return _PlaylistSelection(
+    videoSegments: await _parseMediaPlaylist(
+      url,
+      headers,
+      client,
+      namePrefix: 'v',
+      content: content,
+    ),
+  );
+}
+
+Future<List<_Segment>> _parseMediaPlaylist(
+  String url,
+  Map<String, String> headers,
+  http.Client client, {
+  required String namePrefix,
+  String? content,
+}) async {
+  String text;
+  if (content != null) {
+    text = content;
+  } else {
+    final bytes = await _fetch(url, headers, client);
+    if (bytes == null) throw Exception("Failed to load m3u8");
+    text = utf8.decode(bytes, allowMalformed: true);
+  }
+
+  final baseUri = Uri.parse(url);
+  final segments = <_Segment>[];
 
   Uint8List? key, iv;
   int mediaSeq = 0;
   int fileIndex = 0;
   int segmentCount = 0;
 
-  for (final line in lines) {
+  for (final line in LineSplitter.split(text)) {
     final trim = line.trim();
     if (trim.isEmpty) continue;
 
@@ -352,7 +445,15 @@ Future<List<_Segment>> _parsePlaylist(
     } else if (trim.startsWith('#EXT-X-MAP')) {
       final mapUri = RegExp(r'URI="([^"]+)"').firstMatch(trim)?.group(1);
       if (mapUri != null) {
-        segments.add(_Segment(_resolveUrl(baseUri, mapUri), key, iv, -1, -1));
+        segments.add(
+          _Segment(
+            resolveHlsUri(baseUri, mapUri).toString(),
+            key,
+            iv,
+            -1,
+            '${namePrefix}_init.mp4',
+          ),
+        );
       }
     } else if (trim.startsWith('#EXT-X-KEY')) {
       final keyUri = RegExp(r'URI="([^"]+)"').firstMatch(trim)?.group(1);
@@ -362,18 +463,22 @@ Future<List<_Segment>> _parsePlaylist(
       ).firstMatch(trim)?.group(1);
 
       if (keyUri != null) {
-        key = await _fetch(_resolveUrl(baseUri, keyUri), headers, client);
+        key = await _fetch(
+          resolveHlsUri(baseUri, keyUri).toString(),
+          headers,
+          client,
+        );
         if (key == null) throw Exception("Failed to fetch decryption key");
       }
       if (ivHex != null) iv = _hexToBytes(ivHex);
     } else if (!trim.startsWith('#')) {
       segments.add(
         _Segment(
-          _resolveUrl(baseUri, trim),
+          resolveHlsUri(baseUri, trim).toString(),
           key,
           iv,
           mediaSeq + segmentCount,
-          fileIndex,
+          '${namePrefix}_${fileIndex}.ts',
         ),
       );
       segmentCount++;
@@ -384,15 +489,61 @@ Future<List<_Segment>> _parsePlaylist(
   return segments;
 }
 
-String _resolveUrl(Uri baseUri, String url) {
-  final parsed = Uri.parse(url);
-  if (parsed.hasScheme) return url;
-
-  final resolved = baseUri.resolve(url);
-  if (baseUri.hasQuery && !parsed.hasQuery) {
-    return resolved.replace(query: baseUri.query).toString();
+Future<void> _stitchSegments(
+  List<_Segment> segments,
+  Directory tempDir,
+  String outputPath,
+) async {
+  final sink = File(outputPath).openWrite();
+  try {
+    for (final segment in segments) {
+      final file = File(p.join(tempDir.path, segment.fileName));
+      if (file.existsSync() && file.lengthSync() > 0) {
+        await sink.addStream(file.openRead());
+      } else {
+        throw Exception(
+          "Missing or corrupted segment ${segment.fileName} during stitching",
+        );
+      }
+    }
+  } finally {
+    await sink.close();
   }
-  return resolved.toString();
+}
+
+/// Interleaves the video and audio elementary streams with ffmpeg.
+///
+/// Returns `false` when ffmpeg is not available or fails, so callers can fail
+/// loudly instead of writing a silent video file.
+Future<bool> _muxWithFfmpeg(
+  String videoPath,
+  String audioPath,
+  String outputPath,
+) async {
+  try {
+    final check = await Process.run('ffmpeg', ['-version']);
+    if (check.exitCode != 0) return false;
+
+    final result = await Process.run('ffmpeg', [
+      '-y',
+      '-i',
+      videoPath,
+      '-i',
+      audioPath,
+      '-map',
+      '0:v:0',
+      '-map',
+      '1:a:0',
+      '-c',
+      'copy',
+      outputPath,
+    ]);
+    return result.exitCode == 0 &&
+        File(outputPath).existsSync() &&
+        File(outputPath).lengthSync() > 0;
+  } catch (_) {
+    return false;
+  }
 }
 
 Future<Uint8List?> _fetch(
@@ -454,6 +605,8 @@ class _Segment {
   final Uint8List? key;
   final Uint8List? iv;
   final int seq;
-  final int fileIndex;
-  _Segment(this.url, this.key, this.iv, this.seq, this.fileIndex);
+
+  /// Name of the downloaded file inside the task's temp directory.
+  final String fileName;
+  _Segment(this.url, this.key, this.iv, this.seq, this.fileName);
 }

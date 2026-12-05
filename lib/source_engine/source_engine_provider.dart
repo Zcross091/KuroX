@@ -16,6 +16,7 @@ import 'package:shonenx/features/tracking/providers/tracker_registry.dart';
 import 'package:shonenx/features/discovery/providers/discovery_prefs_provider.dart';
 
 import 'package:shonenx/features/tracking/engine/resilient_remote_tracker.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 final metadataSourceProvider = Provider<RemoteTracker>((ref) {
   final prefs = ref.watch(discoveryPrefsProvider);
@@ -31,7 +32,9 @@ final metadataSourceProvider = Provider<RemoteTracker>((ref) {
           if (target is RemoteTracker) {
             return target;
           }
-        } catch (_) {}
+        } catch (e, st) {
+          logSwallowedError(e, st);
+        }
       }
     }
 
@@ -52,7 +55,9 @@ final metadataSourceProvider = Provider<RemoteTracker>((ref) {
     fallbackTracker = trackers.firstWhere(
       (t) => t.type == TrackerType.kitsu && t is RemoteTracker,
     ) as RemoteTracker?;
-  } catch (_) {}
+  } catch (e, st) {
+    logSwallowedError(e, st);
+  }
 
   final fallback = (fallbackTracker != null && fallbackTracker != selectedTracker)
       ? fallbackTracker

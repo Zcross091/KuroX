@@ -14,6 +14,7 @@ import 'package:shonenx/source_engine/source_engine_provider.dart';
 import 'package:shonenx/source_engine/source_registry.dart';
 
 import 'widgets/discover/discover_tab_feed.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 class SearchDiscoverScreen extends ConsumerStatefulWidget {
   final String? initialQuery;
@@ -145,7 +146,9 @@ class _SearchDiscoverScreenState extends ConsumerState<SearchDiscoverScreen>
               ),
               branchIndex: 1,
             );
-      } catch (_) {}
+      } catch (e, st) {
+        logSwallowedError(e, st);
+      }
     });
   }
 
@@ -156,7 +159,9 @@ class _SearchDiscoverScreenState extends ConsumerState<SearchDiscoverScreen>
     Future.microtask(() {
       try {
         ref.read(navBarProvider.notifier).clearTop(branchIndex: 1);
-      } catch (_) {}
+      } catch (e, st) {
+        logSwallowedError(e, st);
+      }
     });
     _searchFocusNode.dispose();
     _keyboardFocusNode.dispose();

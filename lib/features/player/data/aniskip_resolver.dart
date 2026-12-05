@@ -5,6 +5,7 @@ import 'package:shonenx/core/utils/app_logger.dart';
 import 'package:shonenx/features/tracking/domain/models/tracker_type.dart';
 import 'package:shonenx/features/tracking/providers/tracker_link_provider.dart';
 import 'package:shonenx/shared/models/unified_media.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 final aniSkipResolverProvider = Provider<AniSkipResolver>((ref) {
   return AniSkipResolver(ref);
@@ -77,7 +78,9 @@ class AniSkipResolver {
           return parsed;
         }
       }
-    } catch (_) {}
+    } catch (e, st) {
+      logSwallowedError(e, st);
+    }
 
     // 6. Resolve from AniList ID
     final anilistIdStr =
@@ -204,7 +207,9 @@ class AniSkipResolver {
           }
         }
       }
-    } catch (_) {}
+    } catch (e, st) {
+      logSwallowedError(e, st);
+    }
     return null;
   }
 

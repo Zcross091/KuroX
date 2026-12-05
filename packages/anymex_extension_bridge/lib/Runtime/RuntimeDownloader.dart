@@ -78,7 +78,16 @@ class RuntimeDownloader {
 
       bool needsBridge =
           (localApkPath == null) && (force || !await bridgeFile.exists());
-      bool needsJre = isDesktop && !await jreDir.exists();
+
+      // A `jre` folder can exist and still be unusable: an interrupted download
+      // or a failed extraction leaves an empty directory behind. Checking for a
+      // working `java` (bundled or system-wide) instead of just the folder means
+      // a broken install is repaired on the next attempt instead of blocking
+      // every retry, and a machine that already has a JDK does not download
+      // ~45 MB it will never use.
+      _paths.clearJavaCache();
+      bool needsJre = isDesktop && await _paths.javaRuntime == null;
+
       bool needsDex2jar = isDesktop && !File(dex2jarPath).existsSync();
 
       int totalFiles =
@@ -98,11 +107,23 @@ class RuntimeDownloader {
         final ext = Platform.isWindows ? ".zip" : ".tar.gz";
         final jreArchive = File(p.join((await _paths.runtimeDir).path, "jre_archive$ext"));
 
+        // Delete a stale tree first: extracting on top of a half-unpacked
+        // folder can leave a merged layout that never yields bin/java.
+        if (await jreDir.exists()) {
+          controller.updateStatus("Removing incomplete Java Runtime...");
+          try {
+            await jreDir.delete(recursive: true);
+          } catch (e) {
+            throw Exception(
+                "Could not replace the existing Java Runtime at ${jreDir.path}: $e");
+          }
+        }
+
         final stepPrefix = totalFiles > 1 ? "($currentFileIndex/$totalFiles) " : "";
         await _downloadFile(_jreUrl, jreArchive.path, "${stepPrefix}Java Runtime");
 
         controller.updateStatus("Extracting Java Runtime...");
-        await _extractArchive(jreArchive.path, jreDir.path);
+        await _extractArchive(jreArchive.path, jreDir.path, flattenSingleRoot: true);
 
         if (await jreArchive.exists()) await jreArchive.delete();
 
@@ -128,6 +149,25 @@ class RuntimeDownloader {
           if (await libDir.exists()) {
             await Process.run('chmod', ['-R', 'a+r', libDir.path]);
           }
+        }
+
+        // Verify the archive actually produced a runnable java before declaring
+        // success, so a corrupt download fails here with a useful message
+        // instead of later with "Java executable not found".
+        _paths.clearJavaCache();
+        final jreRoot = await _paths.jreDir;
+        final bundledPath = await _paths.bundledJavaExecutablePath;
+        if (bundledPath == null) {
+          try {
+            if (await jreRoot.exists()) await jreRoot.delete(recursive: true);
+          } catch (e) {
+            // Best effort: the next attempt also clears the folder.
+            print('[Runtime] Could not remove broken JRE at ${jreRoot.path}: $e');
+          }
+          throw Exception(
+              "The Java Runtime download finished but no java executable was found. "
+              "Expected ${Platform.isWindows ? 'java.exe' : 'java'} under ${jreRoot.path}. "
+              "Check your connection and press \"Retry Setup\".");
         }
       }
 
@@ -161,6 +201,20 @@ class RuntimeDownloader {
       if (Platform.isAndroid) {
         isLoaded = await AnymeXRuntimeBridge.loadAnymeXRuntimeHost(localApkPath ?? bridgeFile.path);
       } else {
+        _paths.clearJavaCache();
+        final java = await _paths.javaRuntime;
+        if (java == null) {
+          final details = await _paths.javaSearchSummary();
+          throw Exception(
+              "No working Java Runtime was found.\n  $details\n\n"
+              "Install Java 17 from https://adoptium.net/temurin/releases/?version=17 "
+              "or press \"Retry Setup\" to download one automatically.");
+        }
+        if (!await bridgeFile.exists()) {
+          throw Exception(
+              "The runtime bridge JAR is missing at ${bridgeFile.path}. Press \"Retry Setup\".");
+        }
+        print('[Runtime] Using $java');
         isLoaded = true;
       }
 
@@ -187,7 +241,7 @@ class RuntimeDownloader {
 
     final request = http.Request('GET', Uri.parse(url));
     final response = await _client.send(request);
-    
+
     if (response.statusCode != 200) {
       throw Exception("Failed to download $label: HTTP ${response.statusCode}");
     }
@@ -195,24 +249,50 @@ class RuntimeDownloader {
     final totalSize = response.contentLength ?? 0;
     var downloaded = 0;
     final file = File(savePath);
+    await file.parent.create(recursive: true);
     final sink = file.openWrite();
 
-    await for (final chunk in response.stream) {
-      sink.add(chunk);
-      downloaded += chunk.length;
-      
-      if (totalSize > 0) {
-        final progress = (downloaded / totalSize).clamp(0.0, 1.0);
-        final info = "${(downloaded / 1024 / 1024).toStringAsFixed(1)} MB / ${(totalSize / 1024 / 1024).toStringAsFixed(1)} MB";
-        controller.updateProgress(progress, info);
-      } else {
-        controller.updateProgress(0.0, "${(downloaded / 1024 / 1024).toStringAsFixed(1)} MB downloaded");
+    try {
+      try {
+        await for (final chunk in response.stream) {
+          sink.add(chunk);
+          downloaded += chunk.length;
+
+          if (totalSize > 0) {
+            final progress = (downloaded / totalSize).clamp(0.0, 1.0);
+            final info = "${(downloaded / 1024 / 1024).toStringAsFixed(1)} MB / ${(totalSize / 1024 / 1024).toStringAsFixed(1)} MB";
+            controller.updateProgress(progress, info);
+          } else {
+            controller.updateProgress(0.0, "${(downloaded / 1024 / 1024).toStringAsFixed(1)} MB downloaded");
+          }
+        }
+      } finally {
+        await sink.close();
       }
+    } catch (e) {
+      // Never keep a truncated archive around: a later attempt would extract
+      // it and fail with a confusing "no java executable" error.
+      if (await file.exists()) {
+        try {
+          await file.delete();
+        } catch (deleteError) {
+          print('[Runtime] Could not delete partial download $savePath: $deleteError');
+        }
+      }
+      rethrow;
     }
-    await sink.close();
+
+    if (downloaded == 0) {
+      if (await file.exists()) await file.delete();
+      throw Exception("The $label download was empty. Check your connection and retry.");
+    }
   }
 
-  Future<void> _extractArchive(String archivePath, String targetDir) async {
+  Future<void> _extractArchive(
+    String archivePath,
+    String targetDir, {
+    bool flattenSingleRoot = false,
+  }) async {
     final targetDirObj = Directory(targetDir);
     if (!await targetDirObj.exists()) await targetDirObj.create(recursive: true);
 
@@ -252,19 +332,37 @@ class RuntimeDownloader {
     } catch (e) {
       throw Exception("Extraction failed: $e");
     }
-    await _flattenJreFolder(targetDir);
+
+    // Only JDK archives need this. dex2jar's zip must keep its
+    // `dex-tools-v2.4/` wrapper because `dex2jarPath` points inside it.
+    if (flattenSingleRoot) {
+      await _flattenJreFolder(targetDir);
+    }
   }
 
+  /// Removes the single wrapper directory a JDK archive unpacks into, e.g.
+  /// `jre/jdk-17.0.12+7-jre/bin/java.exe` becomes `jre/bin/java.exe`.
   Future<void> _flattenJreFolder(String jrePath) async {
     final dir = Directory(jrePath);
+    if (!await dir.exists()) return;
+
     final entities = await dir.list().toList();
-    if (entities.length == 1 && entities.first is Directory) {
-      final innerDir = entities.first as Directory;
-      for (final entity in await innerDir.list().toList()) {
-        final newPath = p.join(jrePath, p.basename(entity.path));
-        await entity.rename(newPath);
+    if (entities.length != 1 || entities.first is! Directory) return;
+
+    final innerDir = entities.first as Directory;
+    for (final entity in await innerDir.list().toList()) {
+      final newPath = p.join(jrePath, p.basename(entity.path));
+      if (await FileSystemEntity.type(newPath) != FileSystemEntityType.notFound) {
+        // Already flattened (or a name clash): keep the existing entry.
+        continue;
       }
-      await innerDir.delete();
+      await entity.rename(newPath);
+    }
+
+    try {
+      await innerDir.delete(recursive: true);
+    } catch (e) {
+      print('[Runtime] Could not remove archive wrapper ${innerDir.path}: $e');
     }
   }
 }

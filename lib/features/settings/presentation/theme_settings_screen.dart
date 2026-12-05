@@ -15,6 +15,7 @@ import 'package:shonenx/features/settings/presentation/widgets/preset_gallery_sh
 import 'package:shonenx/features/settings/presentation/widgets/theme_palette_showcase.dart';
 import 'package:shonenx/shared/models/ui_style_enums.dart';
 import 'package:shonenx/shared/providers/preset_provider.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 class ThemeSettingsScreen extends ConsumerWidget {
   const ThemeSettingsScreen({super.key});
@@ -528,7 +529,9 @@ class ThemeSettingsScreen extends ConsumerWidget {
                                 await file.delete();
                               }
                             }
-                          } catch (_) {}
+                          } catch (e, st) {
+                            logSwallowedError(e, st);
+                          }
                         },
                       ),
                     ],

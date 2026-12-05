@@ -73,7 +73,8 @@ class AnymeXRuntimeBridge {
   /// Setup the AnymeX Runtime Bridge (Android APK or Desktop JRE/JAR).
   /// This handles downloading, tracking progress, and initialization.
   /// Set [force] to true to re-download the Bridge JAR/APK (useful for updates).
-  /// Note: The JRE is only downloaded if missing, regardless of [force].
+  /// The JRE is only downloaded when no bundled *or* system Java runtime is
+  /// usable, so an existing JDK is reused and a broken `jre` folder is repaired.
   static Future<void> setupRuntime(
       {String? customDownloadUrl,
       bool force = false,
@@ -124,8 +125,12 @@ class AnymeXRuntimeBridge {
     bool exists = await bridgeFile.exists();
 
     if (!Platform.isAndroid) {
-      final jreDir = await paths.jreDir;
-      exists = exists && await jreDir.exists();
+      // A `jre` folder alone is not proof of a usable runtime: interrupted
+      // downloads and failed extractions leave empty folders behind. Require a
+      // runnable java (bundled or system-wide) so a broken install is reported
+      // instead of being silently marked ready.
+      paths.clearJavaCache();
+      exists = exists && await paths.javaRuntime != null;
     }
 
     if (exists) {
@@ -358,15 +363,17 @@ class AnymeXRuntimeBridge {
 
 
 
-  static String get installedVersion {
-    if (!isPluginInstalled) return '';
-    return _cachedVersion;
-  }
+  /// The version recorded by the last successful setup.
+  ///
+  /// Do not gate this on [isPluginInstalled]: that check only accepts the JRE
+  /// downloaded by the app, while `checkAndInitialize()` also accepts a system
+  /// Java installation. Returning `''` for a perfectly usable system-Java setup
+  /// made every startup update check compare `''` against the latest release
+  /// and show the setup sheet again even though the runtime was up to date.
+  static String get installedVersion => _cachedVersion;
 
-  static String get installedReleaseTitle {
-    if (!isPluginInstalled) return '';
-    return _cachedReleaseTitle;
-  }
+  /// See [installedVersion] for why this is not gated on [isPluginInstalled].
+  static String get installedReleaseTitle => _cachedReleaseTitle;
 
   static bool get isPluginInstalled {
     if (_cachedBridgePath == null) return false;
@@ -374,8 +381,19 @@ class AnymeXRuntimeBridge {
     if (!bridgeFile.existsSync()) return false;
 
     if (!Platform.isAndroid && _cachedJreDirPath != null) {
+      // The folder alone is not enough: an interrupted download leaves an
+      // empty `jre` directory behind, which used to be reported as installed.
       final jreDir = Directory(_cachedJreDirPath!);
-      if (!jreDir.existsSync()) return false;
+      final exe = Platform.isWindows ? 'java.exe' : 'java';
+      final hasJava = File(p.join(jreDir.path, 'bin', exe)).existsSync() ||
+          File(p.join(
+            jreDir.path,
+            'Contents',
+            'Home',
+            'bin',
+            exe,
+          )).existsSync();
+      if (!hasJava) return false;
     }
 
     if (_cachedToolsDirPath != null) {

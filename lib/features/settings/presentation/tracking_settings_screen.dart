@@ -801,8 +801,85 @@ class _TrackingSettingsScreenState
               );
             }).toList(),
           ),
+          const Padding(
+            padding: EdgeInsets.fromLTRB(24, 16, 24, 0),
+            child: _TrackerAttribution(),
+          ),
         ],
       ),
+    );
+  }
+}
+
+class _TrackerAttribution extends StatelessWidget {
+  const _TrackerAttribution();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Attribution',
+          style: theme.textTheme.labelLarge?.copyWith(
+            fontWeight: FontWeight.w700,
+            color: cs.primary,
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          'Tracker data is provided by the services you connect. KuroX uses '
+          'the public Trakt API but is not endorsed or certified by Trakt.',
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: cs.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Wrap(
+          spacing: 12,
+          children: [
+            TextButton(
+              style: TextButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 0),
+                minimumSize: const Size(0, 32),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              onPressed: () => launchUrl(
+                Uri.parse('https://trakt.tv'),
+                mode: LaunchMode.externalApplication,
+              ),
+              child: const Text('Trakt'),
+            ),
+            TextButton(
+              style: TextButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 0),
+                minimumSize: const Size(0, 32),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              onPressed: () => launchUrl(
+                Uri.parse('https://anilist.co'),
+                mode: LaunchMode.externalApplication,
+              ),
+              child: const Text('AniList'),
+            ),
+            TextButton(
+              style: TextButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 0),
+                minimumSize: const Size(0, 32),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              onPressed: () => launchUrl(
+                Uri.parse('https://myanimelist.net'),
+                mode: LaunchMode.externalApplication,
+              ),
+              child: const Text('MyAnimeList'),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

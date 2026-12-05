@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 class TvFocusable extends StatefulWidget {
   final Widget? child;
@@ -99,7 +100,9 @@ class _TvFocusableState extends State<TvFocusable> {
             curve: Curves.easeOutCubic,
           );
         }
-      } catch (_) {}
+      } catch (e, st) {
+        logSwallowedError(e, st);
+      }
     });
   }
 

@@ -7,7 +7,6 @@ import 'package:shonenx/core/network/http_client.dart';
 import 'package:shonenx/core/router/app_navigator.dart';
 import 'package:shonenx/features/settings/presentation/widgets/settings_ui_components.dart';
 import 'package:shonenx/shared/widgets/app_scaffold.dart';
-import 'package:shonenx/shared/widgets/svg_icon.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class GithubContributor {
@@ -160,6 +159,12 @@ class AboutScreen extends ConsumerWidget {
                   Uri.parse('https://github.com/Zcross091'),
                   mode: LaunchMode.externalApplication,
                 ),
+              ),
+              SettingsActionTile(
+                icon: Icons.privacy_tip_outlined,
+                title: 'Privacy Policy',
+                subtitle: 'What is stored locally and which services are used',
+                onTap: () => context.pushSettingsPrivacy(),
               ),
             ],
           ),

@@ -30,6 +30,7 @@ import 'package:shonenx/shared/models/unified_episode.dart';
 import 'package:shonenx/shared/models/unified_media.dart';
 import 'package:shonenx/shared/models/video_server.dart';
 import 'package:shonenx/shared/models/video_stream.dart';
+import 'package:shonenx/shared/utils/season_resolver.dart';
 import 'package:shonenx/source_engine/providers/anime_source.dart';
 import 'package:shonenx/source_engine/source_engine_provider.dart';
 import 'package:shonenx/features/debrid/domain/models/torrent_release.dart';
@@ -37,6 +38,7 @@ import 'package:shonenx/features/debrid/providers/debrid_provider.dart';
 import 'package:shonenx/core/services/precache_service.dart';
 import 'package:shonenx/core/network/stream_server/stream_server.dart';
 import 'package:shonenx/core/network/stream_server/hls/hls_stream.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 // Sentinel object for copyWith error handling.
 // Needed because null is a valid error value (to clear error state).
@@ -336,7 +338,9 @@ class PlayerController extends Notifier<PlayerState> {
             }
           }
         }
-      } catch (_) {}
+      } catch (e, st) {
+        logSwallowedError(e, st);
+      }
 
       final playerPrefs = ref.read(playerPrefsProvider);
       final prefLang = playerPrefs.defaultSubtitleLang.toLowerCase();
@@ -414,7 +418,9 @@ class PlayerController extends Notifier<PlayerState> {
             .read(offlineProgressRepositoryProvider)
             .saveProgress(path, pos, dur);
       }
-    } catch (_) {}
+    } catch (e, st) {
+      logSwallowedError(e, st);
+    }
   }
 
   /// Allows picking an external subtitle file (.vtt, .srt, .ass) from device storage
@@ -442,7 +448,9 @@ class PlayerController extends Notifier<PlayerState> {
         await ref.read(videoEngineProvider).setSubtitle(newTrack);
         _applyNativeSubtitle(newTrack);
       }
-    } catch (_) {}
+    } catch (e, st) {
+      logSwallowedError(e, st);
+    }
   }
 
   Future<void> _loadData(
@@ -544,7 +552,9 @@ class PlayerController extends Notifier<PlayerState> {
             effectiveStartPosition =
                 Duration(milliseconds: existing.positionInMilliseconds);
           }
-        } catch (_) {}
+        } catch (e, st) {
+          logSwallowedError(e, st);
+        }
       }
 
       // Step 8: Initialize video engine with selected quality and subtitle track
@@ -913,10 +923,14 @@ class PlayerController extends Notifier<PlayerState> {
 
     _isSkipping = true;
     try {
-      final episodes = await ref.read(
+      final allEpisodes = await ref.read(
         episodesListProvider(
           MediaArgs.fromMedia(_media!),
         ).selectAsync((s) => s.episodes),
+      );
+      final episodes = filterEpisodesBySeason(
+        allEpisodes,
+        state.activeEpisode!.season,
       );
 
       final currentIndex = _findEpisodeIndex(episodes, state.activeEpisode!);
@@ -934,8 +948,12 @@ class PlayerController extends Notifier<PlayerState> {
   bool get hasNextEpisode {
     if (_media == null || state.activeEpisode == null) return false;
 
-    final episodes = _getEpisodesList();
-    if (episodes != null) {
+    final allEpisodes = _getEpisodesList();
+    if (allEpisodes != null) {
+      final episodes = filterEpisodesBySeason(
+        allEpisodes,
+        state.activeEpisode!.season,
+      );
       final idx = _findEpisodeIndex(episodes, state.activeEpisode!);
       if (idx != -1) return idx < episodes.length - 1;
     }
@@ -950,8 +968,12 @@ class PlayerController extends Notifier<PlayerState> {
   bool get hasPrevEpisode {
     if (_media == null || state.activeEpisode == null) return false;
 
-    final episodes = _getEpisodesList();
-    if (episodes != null) {
+    final allEpisodes = _getEpisodesList();
+    if (allEpisodes != null) {
+      final episodes = filterEpisodesBySeason(
+        allEpisodes,
+        state.activeEpisode!.season,
+      );
       final idx = _findEpisodeIndex(episodes, state.activeEpisode!);
       if (idx != -1) return idx > 0;
     }
@@ -978,11 +1000,15 @@ class PlayerController extends Notifier<PlayerState> {
   }
 
   UnifiedEpisode? _getNextEpisode() {
-    final list = _getEpisodesList();
-    if (list != null && state.activeEpisode != null) {
-      final idx = _findEpisodeIndex(list, state.activeEpisode!);
-      if (idx != -1 && idx < list.length - 1) {
-        return list[idx + 1];
+    final allEpisodes = _getEpisodesList();
+    if (allEpisodes != null && state.activeEpisode != null) {
+      final episodes = filterEpisodesBySeason(
+        allEpisodes,
+        state.activeEpisode!.season,
+      );
+      final idx = _findEpisodeIndex(episodes, state.activeEpisode!);
+      if (idx != -1 && idx < episodes.length - 1) {
+        return episodes[idx + 1];
       }
     }
     return null;
@@ -1014,7 +1040,9 @@ class PlayerController extends Notifier<PlayerState> {
     try {
       final engine = ref.read(videoEngineProvider);
       engine.pause();
-    } catch (_) {}
+    } catch (e, st) {
+      logSwallowedError(e, st);
+    }
     WakelockPlus.disable();
     unawaited(_progressTracker.flushProgress(skipCapture: true));
   }
@@ -1028,7 +1056,9 @@ class PlayerController extends Notifier<PlayerState> {
       } else {
         WakelockPlus.disable();
       }
-    } catch (_) {}
+    } catch (e, st) {
+      logSwallowedError(e, st);
+    }
   }
 
   void _updateDiscordRpc() {

@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 enum MediaKitAudioChannel {
   stereo('stereo'),
@@ -182,7 +183,9 @@ class MediaKitPrefs {
     String defaultHwdec = 'auto-copy';
     try {
       if (Platform.isAndroid || Platform.isIOS) defaultHwdec = 'auto-safe';
-    } catch (_) {}
+    } catch (e, st) {
+      logSwallowedError(e, st);
+    }
 
     return MediaKitPrefs(
       enableHardwareAcceleration: map['enableHardwareAcceleration'] ?? true,

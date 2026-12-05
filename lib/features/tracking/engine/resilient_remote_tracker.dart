@@ -15,6 +15,7 @@ import 'package:shonenx/shared/models/unified_media.dart';
 import 'package:shonenx/shared/providers/content_prefs_provider.dart';
 import 'package:shonenx/source_engine/models/paginated_result.dart';
 import 'package:shonenx/source_engine/models/tracker_search_result.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 /// A resilient wrapper around [RemoteTracker] that provides automatic,
 /// seamless failover to a community fallback tracker (e.g., Kitsu)
@@ -196,7 +197,9 @@ class ResilientRemoteTracker implements RemoteTracker {
             )
             .toList();
       }
-    } catch (_) {}
+    } catch (e, st) {
+      logSwallowedError(e, st);
+    }
     return [];
   }
 
@@ -251,7 +254,9 @@ class ResilientRemoteTracker implements RemoteTracker {
         adultMode: adultMode,
       );
       if (fallbackResult.items.isNotEmpty) return fallbackResult;
-    } catch (_) {}
+    } catch (e, st) {
+      logSwallowedError(e, st);
+    }
 
     // Universal Auto: Query TVMaze for western cartoons & Gen Z classics
     if (query.trim().isNotEmpty && page == 1) {

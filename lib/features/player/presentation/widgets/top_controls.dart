@@ -9,6 +9,7 @@ import 'package:shonenx/features/player/domain/player_mode.dart';
 import 'package:shonenx/features/settings/presentation/widgets/subtitle_settings_sheet.dart';
 import 'package:shonenx/features/settings/presentation/widgets/subtitle_translation_settings_sheet.dart';
 import 'package:shonenx/shared/widgets/app_bottom_sheet.dart';
+import 'package:shonenx/shared/widgets/app_dialog.dart';
 import 'package:shonenx/shared/models/video_stream.dart';
 import 'package:shonenx/features/player/syncplay/presentation/syncplay_sheet.dart';
 
@@ -365,6 +366,38 @@ class TopControls extends ConsumerWidget {
               );
             },
           ),
+          ListTile(
+            leading: Icon(
+              Icons.tune_rounded,
+              color: Theme.of(context).colorScheme.primary,
+            ),
+            title: const Text(
+              'Custom Speed',
+              style: TextStyle(fontWeight: FontWeight.w600),
+            ),
+            subtitle: Text(
+              'Fine-tune between 0.25x and 3.0x',
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                fontSize: 12,
+              ),
+            ),
+            trailing: const Icon(Icons.chevron_right_rounded),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+            onTap: () async {
+              Navigator.of(context).pop();
+              final speed = await AppDialog.show<double>(
+                context: context,
+                title: 'Custom Playback Speed',
+                child: _CustomSpeedDialog(
+                  initialSpeed: playerState.playbackSpeed,
+                ),
+              );
+              if (speed != null) controller.changeSpeed(speed);
+            },
+          ),
         ],
       ),
     );
@@ -414,6 +447,106 @@ class TopControls extends ConsumerWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Dialog used by the "Custom Speed" menu entry.
+///
+/// Closes with the selected speed, or `null` when cancelled.
+class _CustomSpeedDialog extends StatefulWidget {
+  final double initialSpeed;
+
+  const _CustomSpeedDialog({required this.initialSpeed});
+
+  @override
+  State<_CustomSpeedDialog> createState() => _CustomSpeedDialogState();
+}
+
+class _CustomSpeedDialogState extends State<_CustomSpeedDialog> {
+  static const double _minSpeed = 0.25;
+  static const double _maxSpeed = 3.0;
+
+  late final TextEditingController _controller;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(
+      text: _formatSpeed(widget.initialSpeed),
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  String _formatSpeed(double speed) {
+    var text = speed.toStringAsFixed(2);
+    text = text.replaceFirst(RegExp(r'0+$'), '');
+    text = text.replaceFirst(RegExp(r'\.$'), '');
+    return text;
+  }
+
+  void _submit() {
+    final parsed = double.tryParse(_controller.text.trim().replaceAll(',', '.'));
+    if (parsed == null) {
+      setState(() => _error = 'Enter a number, for example 1.25');
+      return;
+    }
+    // Round to the nearest 0.05 so the value stays readable.
+    final rounded = (parsed * 20).round() / 20.0;
+    if (rounded < _minSpeed || rounded > _maxSpeed) {
+      setState(() => _error = 'Speed must be between 0.25x and 3.0x');
+      return;
+    }
+    Navigator.of(context).pop(rounded);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TextField(
+          controller: _controller,
+          autofocus: true,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          textInputAction: TextInputAction.done,
+          onSubmitted: (_) => _submit(),
+          decoration: InputDecoration(
+            labelText: 'Playback speed',
+            hintText: '1.25',
+            suffixText: 'x',
+            errorText: _error,
+            border: const OutlineInputBorder(),
+          ),
+        ),
+        const SizedBox(height: 16),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('Cancel'),
+            ),
+            const SizedBox(width: 8),
+            FilledButton(
+              onPressed: _submit,
+              child: Text(
+                'Apply',
+                style: TextStyle(color: theme.colorScheme.onPrimary),
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

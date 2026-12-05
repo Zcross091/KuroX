@@ -23,6 +23,7 @@ import 'package:shonenx/shared/models/unified_media.dart';
 import 'package:shonenx/features/extensions/presentation/widgets/runtime_setup_sheet.dart';
 import 'package:shonenx/features/extensions/providers/runtime_update_provider.dart';
 import 'package:shonenx/features/tv_mode/presentation/tv_shell.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 final _navBreakpoints = ResponsiveBreakpoints.defaults.copyWith(
   heightNormal: 750,
@@ -182,7 +183,9 @@ class _ScaffoldWithNavBarState extends ConsumerState<ScaffoldWithNavBar> {
             currentUri.queryParameters['autoAddUrl'] == url) {
           return;
         }
-      } catch (_) {}
+      } catch (e, st) {
+        logSwallowedError(e, st);
+      }
 
       context.pushSettings();
       context.pushPendingLink(target);
@@ -222,7 +225,9 @@ class _ScaffoldWithNavBarState extends ConsumerState<ScaffoldWithNavBar> {
           );
         }
       }
-    } catch (_) {}
+    } catch (e, st) {
+      logSwallowedError(e, st);
+    }
 
     if (!mounted || !navContext.mounted) return;
 
@@ -232,7 +237,9 @@ class _ScaffoldWithNavBarState extends ConsumerState<ScaffoldWithNavBar> {
       if (updateVersion != null && navContext.mounted) {
         await showRuntimeSetupSheet(navContext, ref);
       }
-    } catch (_) {}
+    } catch (e, st) {
+      logSwallowedError(e, st);
+    }
 
     if (!mounted || !navContext.mounted) return;
 

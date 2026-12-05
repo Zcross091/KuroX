@@ -23,6 +23,7 @@ import 'widgets/reader_bottom_overlay.dart';
 import 'widgets/reader_page_view.dart';
 import 'widgets/reader_theme_info.dart';
 import 'widgets/reader_webtoon_view.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 
 class ReaderScreen extends ConsumerStatefulWidget {
   final ReaderModeOnline mode;
@@ -82,10 +83,14 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
     _disableImmersiveMode();
     try {
       ref.read(discordRpcProvider.notifier).updateMediaPresence(widget.mode.media);
-    } catch (_) {}
+    } catch (e, st) {
+      logSwallowedError(e, st);
+    }
     try {
       WakelockPlus.disable();
-    } catch (_) {}
+    } catch (e, st) {
+      logSwallowedError(e, st);
+    }
     super.dispose();
   }
 
@@ -120,7 +125,9 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
       if (ref.read(readerPrefsProvider).keepScreenOn) {
         WakelockPlus.enable();
       }
-    } catch (_) {}
+    } catch (e, st) {
+      logSwallowedError(e, st);
+    }
   }
 
   // ──────────────── Controls ────────────────
