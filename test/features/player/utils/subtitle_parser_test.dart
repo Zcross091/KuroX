@@ -27,13 +27,13 @@ void main() {
     test('decodes HTML entities', () {
       const input = '&amp; &lt; &gt; &quot; &#39;';
       final result = SubtitleParser.cleanSubtitleText(input);
-      expect(result, equals('& < > "\''));
+      expect(result, equals('& < > " \''));
     });
 
     test('normalizes line breaks \\N and \\h', () {
       const input = 'Line 1\\NLine 2\\hLine 3';
       final result = SubtitleParser.cleanSubtitleText(input);
-      expect(result, equals('Line 1\\nLine 2 Line 3'));
+      expect(result, equals('Line 1\nLine 2 Line 3'));
     });
 
     test('splits, trims, and joins non-empty lines', () {
