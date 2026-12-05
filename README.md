@@ -56,6 +56,22 @@
 </table>
 </div>
 
+<br/>
+
+### 🖥️ Desktop
+
+<table>
+  <tr>
+    <td align="center"><img src="assets/screenshots/pchome.png" width="600" alt="KuroX desktop home"/><br/><sub><b>Home</b></sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="assets/screenshots/pcmanga.png" width="600" alt="KuroX desktop manga discovery"/><br/><sub><b>Manga Discovery</b></sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="assets/screenshots/pclaunch.png" width="600" alt="KuroX desktop launch screen"/><br/><sub><b>Launch Screen</b></sub></td>
+  </tr>
+</table>
+
 </details>
 
 ---
