@@ -10,7 +10,7 @@ class StreamCleaner {
   );
 
   static final RegExp _extRegex = RegExp(
-    r'\.(mkv|mp4|avi|ts|m3u8|webm|mov|flv)(?=\s*\[|\s*\(|\s|$)',
+    r'(?:\.|\b)(mkv|mp4|avi|ts|m3u8|webm|mov|flv)(?=\s*\[|\s*\(|\s|$)',
     caseSensitive: false,
   );
 
