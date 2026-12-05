@@ -32,34 +32,6 @@
 
 <div align="center">
 
-<!-- Auto-playing slideshow (animated GIF, cycles through all screens) -->
-<img src="assets/screenshots/slideshow.gif" alt="KuroX App Slideshow" width="300"/>
-
-<br/>
-<sub>Home → Discover → Library → Downloads → Tracking & Sync</sub>
-
-</div>
-
-<details>
-<summary><b>🖼️ View all screenshots (swipe / scroll gallery)</b></summary>
-<br/>
-
-<div style="overflow-x: auto; white-space: nowrap;">
-<table>
-  <tr>
-    <td align="center"><img src="assets/screenshots/home.png" width="220" alt="Home"/><br/><sub><b>Home</b></sub></td>
-    <td align="center"><img src="assets/screenshots/discover.png" width="220" alt="Discover"/><br/><sub><b>Discover</b></sub></td>
-    <td align="center"><img src="assets/screenshots/library.png" width="220" alt="Library"/><br/><sub><b>Library</b></sub></td>
-    <td align="center"><img src="assets/screenshots/downloads.png" width="220" alt="Downloads"/><br/><sub><b>Downloads</b></sub></td>
-    <td align="center"><img src="assets/screenshots/tracking.png" width="220" alt="Tracking & Sync"/><br/><sub><b>Tracking &amp; Sync</b></sub></td>
-  </tr>
-</table>
-</div>
-
-<br/>
-
-### 🖥️ Desktop
-
 <table>
   <tr>
     <td align="center"><img src="assets/screenshots/pchome.png" width="600" alt="KuroX desktop home"/><br/><sub><b>Home</b></sub></td>
@@ -72,7 +44,7 @@
   </tr>
 </table>
 
-</details>
+</div>
 
 ---
 
@@ -304,7 +276,7 @@ Download the latest `.apk` from **[GitHub Releases](https://github.com/Zcross091
 
 ```bash
 # Clone the repository
-git clone https://github.com/Zcross091/KuroX.git
+git clone [https://github.com/Zcross091/KuroX.git](https://github.com/Zcross091/KuroX.git)
 cd KuroX
 
 # Fetch dependencies
