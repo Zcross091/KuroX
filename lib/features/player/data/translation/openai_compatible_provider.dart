@@ -1,4 +1,7 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:math';
+import 'package:shonenx/core/network/cancellation_token.dart';
 import 'package:shonenx/core/network/http_client.dart';
 import 'package:shonenx/core/utils/app_logger.dart';
 import 'package:shonenx/features/player/data/translation/base_translation_provider.dart';
@@ -19,6 +22,7 @@ class OpenAICompatibleProvider implements BaseTranslationProvider {
     required String targetLanguage,
     String sourceLanguage = 'auto',
     required SubtitleTranslationConfig config,
+    CancellationToken? cancellationToken,
   }) async {
     if (texts.isEmpty) return [];
     if (config.openaiApiKey.trim().isEmpty) {
@@ -38,6 +42,7 @@ class OpenAICompatibleProvider implements BaseTranslationProvider {
     const chunkSize = 35;
 
     for (int i = 0; i < texts.length; i += chunkSize) {
+      cancellationToken?.throwIfCancelled();
       final end = (i + chunkSize < texts.length) ? i + chunkSize : texts.length;
       final chunk = texts.sublist(i, end);
 
@@ -60,7 +65,8 @@ class OpenAICompatibleProvider implements BaseTranslationProvider {
         'temperature': 0.2,
       });
 
-      try {
+      final chunkResults = await _retryWithBackoff(() async {
+        cancellationToken?.throwIfCancelled();
         final response = await _httpClient.post(
           url,
           headers: {
@@ -69,6 +75,14 @@ class OpenAICompatibleProvider implements BaseTranslationProvider {
           },
           body: body,
         );
+
+        if (response.statusCode == 429 || (response.statusCode >= 500 && response.statusCode < 600)) {
+          throw _RetryableException(
+            'OpenAI compatible API error ${response.statusCode}: ${response.body}',
+            statusCode: response.statusCode,
+            retryAfter: _parseRetryAfter(response.headers),
+          );
+        }
 
         if (response.statusCode != 200) {
           throw Exception(
@@ -88,12 +102,10 @@ class OpenAICompatibleProvider implements BaseTranslationProvider {
           throw Exception('Empty content returned');
         }
 
-        final parsedList = _extractTranslations(content, chunk.length);
-        results.addAll(parsedList);
-      } catch (e) {
-        _log.e('OpenAI batch translation error: $e');
-        rethrow;
-      }
+        return _extractTranslations(content, chunk.length);
+      }, cancellationToken: cancellationToken);
+
+      results.addAll(chunkResults);
     }
 
     return results;
@@ -129,4 +141,83 @@ class OpenAICompatibleProvider implements BaseTranslationProvider {
 
     throw Exception('Could not parse translation list from LLM output');
   }
+
+  /// Parses the Retry-After header value (seconds or HTTP-date).
+  int? _parseRetryAfter(Map<String, String>? headers) {
+    if (headers == null) return null;
+    final retryAfter = headers['retry-after'] ?? headers['Retry-After'];
+    if (retryAfter == null) return null;
+    // Try parsing as seconds
+    final seconds = int.tryParse(retryAfter.trim());
+    if (seconds != null) return seconds;
+    // Try parsing as HTTP-date
+    try {
+      final date = DateTime.parse(retryAfter);
+      return date.difference(DateTime.now()).inSeconds.clamp(1, 300);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Executes [fn] with exponential backoff and jitter for retryable errors.
+  /// Max 3 attempts, base delay 1 second, max delay 30 seconds.
+  Future<T> _retryWithBackoff<T>(
+    Future<T> Function() fn, {
+    CancellationToken? cancellationToken,
+  }) async {
+    const maxAttempts = 3;
+    const baseDelay = Duration(seconds: 1);
+    const maxDelay = Duration(seconds: 30);
+    int attempt = 0;
+
+    while (true) {
+      cancellationToken?.throwIfCancelled();
+      try {
+        return await fn();
+      } on _RetryableException catch (e) {
+        attempt++;
+        if (attempt >= maxAttempts) rethrow;
+        cancellationToken?.throwIfCancelled();
+
+        // Use Retry-After header if available, otherwise exponential backoff with jitter
+        final retryAfterSeconds = e.retryAfter ?? 0;
+        final backoffDelay = retryAfterSeconds > 0
+            ? Duration(seconds: retryAfterSeconds.clamp(1, maxDelay.inSeconds))
+            : _calculateBackoff(attempt, baseDelay, maxDelay);
+
+        _log.d('Retry attempt $attempt for OpenAI after ${backoffDelay.inMilliseconds}ms (status: ${e.statusCode})');
+        await _sleep(backoffDelay, cancellationToken);
+      }
+    }
+  }
+
+  Duration _calculateBackoff(int attempt, Duration baseDelay, Duration maxDelay) {
+    // Exponential backoff: base * 2^attempt + jitter
+    final expDelay = baseDelay.inMilliseconds * (1 << attempt);
+    final jitter = Random().nextInt(1000); // 0-1000ms jitter
+    final delay = min(expDelay + jitter, maxDelay.inMilliseconds);
+    return Duration(milliseconds: delay);
+  }
+
+  Future<void> _sleep(Duration duration, CancellationToken? cancellationToken) async {
+    final completer = Completer<void>();
+    final timer = Timer(duration, () => completer.complete());
+    cancellationToken?.onCancel(() {
+      timer.cancel();
+      completer.completeError(CancelledException('Sleep cancelled'));
+    });
+    await completer.future;
+  }
 }
+
+class _RetryableException implements Exception {
+  final String message;
+  final int statusCode;
+  final int? retryAfter;
+
+  const _RetryableException(this.message, {required this.statusCode, this.retryAfter});
+
+  @override
+  String toString() => '_RetryableException: $message (status: $statusCode)';
+}
+

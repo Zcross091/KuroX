@@ -1,4 +1,5 @@
 {
   "dart.flutterSdkPath": ".fvm/versions/3.35.7",
-  "project.name": "KuroX"
+  "project.name": "KuroX",
+  "java.compile.nullAnalysis.mode": "automatic"
 }

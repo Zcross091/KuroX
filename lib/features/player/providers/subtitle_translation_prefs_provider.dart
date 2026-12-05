@@ -122,3 +122,4 @@ final subtitleTranslationPrefsProvider = NotifierProvider<
   SubtitleTranslationPrefsNotifier,
   SubtitleTranslationConfig
 >(SubtitleTranslationPrefsNotifier.new);
+

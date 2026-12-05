@@ -1,3 +1,4 @@
+import 'package:shonenx/core/network/cancellation_token.dart';
 import 'package:shonenx/core/network/http_client.dart';
 import 'package:shonenx/core/utils/app_logger.dart';
 import 'package:shonenx/features/player/data/translation/base_translation_provider.dart';
@@ -26,12 +27,14 @@ class TranslationChainService {
 
   /// Translates a full list of subtitle cues through the prioritized provider chain,
   /// with automatic fallback on failure and persistent disk caching.
+  /// If [cancellationToken] is cancelled, throws [CancelledException].
   Future<List<SubtitleCue>> translateCues({
     required List<SubtitleCue> cues,
     required String targetLanguage,
     required SubtitleTranslationConfig config,
     String? sourceUrl,
     void Function(double progress, String providerName)? onProgress,
+    CancellationToken? cancellationToken,
   }) async {
     if (cues.isEmpty) return [];
 
@@ -91,6 +94,7 @@ class TranslationChainService {
     String? successfulProviderName;
 
     for (final type in candidateTypes) {
+      cancellationToken?.throwIfCancelled();
       final provider = _providers[type];
       if (provider == null) continue;
 
@@ -102,6 +106,7 @@ class TranslationChainService {
           texts: originalTexts,
           targetLanguage: targetLanguage,
           config: config,
+          cancellationToken: cancellationToken,
         );
 
         if (translatedTexts.isNotEmpty) {
@@ -109,6 +114,8 @@ class TranslationChainService {
           _log.i('Translation succeeded via ${type.displayName}');
           break;
         }
+      } on CancelledException {
+        rethrow;
       } catch (e, st) {
         _log.w(
           'Provider ${type.displayName} failed ($e). Falling back to next in chain...',
@@ -147,3 +154,4 @@ class TranslationChainService {
     return translatedCues;
   }
 }
+

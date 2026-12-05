@@ -1,0 +1,62 @@
+# Environment & Secrets
+.env
+.env.*
+keys.json
+.secrets
+*.jks
+*.keystore
+*.p12
+*.mobileprovision
+android/key.properties
+
+# Version Control & CI/CD
+.git/
+.github/
+.gitignore
+.gitmodules
+
+# IDE & Editor
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+*.swp
+.DS_Store
+
+# Flutter / Dart / Native App Source & Build Artifacts
+lib/
+packages/
+scripts/
+android/
+ios/
+linux/
+macos/
+windows/
+.dart_tool/
+.fvm/
+.fvmrc
+.metadata
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+build/
+dist/
+.artifacts/
+.gradle/
+**/.gradle/
+hive_data/
+.debug_cache/
+pubspec.yaml
+pubspec.lock
+analysis_options.yaml
+devtools_options.yaml
+flutter_launcher_icons.yaml
+package_rename_config.yaml
+build.dart
+install.sh
+
+# Logs & Archives
+*.log
+*.zip

@@ -52,3 +52,4 @@ class SrtParser extends BaseSubtitleParser {
     return cues;
   }
 }
+

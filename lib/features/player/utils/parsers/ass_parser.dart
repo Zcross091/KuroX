@@ -113,3 +113,4 @@ class AssParser extends BaseSubtitleParser {
     return null;
   }
 }
+

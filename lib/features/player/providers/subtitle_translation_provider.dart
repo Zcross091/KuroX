@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shonenx/core/network/cancellation_token.dart';
 import 'package:shonenx/core/network/http_client.dart';
 import 'package:shonenx/core/utils/app_logger.dart';
 import 'package:shonenx/features/player/data/translation/translation_chain_service.dart';
@@ -66,6 +67,7 @@ class RuntimeTranslationState {
 class RuntimeSubtitleTranslationNotifier
     extends Notifier<RuntimeTranslationState> {
   static final _log = AppLogger.scope('RuntimeSubtitleTranslationNotifier');
+  CancellationToken? _currentCancellationToken;
 
   @override
   RuntimeTranslationState build() {
@@ -118,8 +120,14 @@ class RuntimeSubtitleTranslationNotifier
       return;
     }
 
+    // Cancel any in-flight translation before starting a new one
+    _cancelCurrentTranslation();
+
     final service = ref.read(translationChainServiceProvider);
     final config = ref.read(subtitleTranslationPrefsProvider);
+
+    // Create new cancellation token for this translation
+    _currentCancellationToken = CancellationToken();
 
     state = state.copyWith(
       isEnabled: true,
@@ -139,6 +147,7 @@ class RuntimeSubtitleTranslationNotifier
         onProgress: (p, providerName) {
           state = state.copyWith(progress: p, activeProviderName: providerName);
         },
+        cancellationToken: _currentCancellationToken,
       );
 
       state = state.copyWith(
@@ -149,20 +158,40 @@ class RuntimeSubtitleTranslationNotifier
       _log.i(
         'Successfully translated ${translated.length} subtitle cues into $targetLang',
       );
+    } on CancelledException {
+      _log.i('Translation cancelled');
+      state = state.copyWith(
+        isTranslating: false,
+        progress: 0.0,
+        clearTranslatedCues: true,
+      );
     } catch (e) {
       _log.e('Failed to translate subtitles: $e');
       state = state.copyWith(isTranslating: false, error: e.toString());
+    } finally {
+      _currentCancellationToken = null;
     }
+  }
+
+  /// Cancels the currently running translation if any.
+  void _cancelCurrentTranslation() {
+    if (_currentCancellationToken != null && !_currentCancellationToken!.isCancelled) {
+      _log.i('Cancelling in-flight translation');
+      _currentCancellationToken!.cancel();
+    }
+    _currentCancellationToken = null;
   }
 
   void disableTranslation() {
     _log.i('Disabling runtime subtitle translation');
+    _cancelCurrentTranslation();
     state = const RuntimeTranslationState();
   }
 
   void resetForNewStream() {
     if (state.isEnabled) {
       // Keep targetLanguage setting but clear cues for the new stream
+      _cancelCurrentTranslation();
       state = state.copyWith(
         clearTranslatedCues: true,
         isTranslating: false,
@@ -178,3 +207,4 @@ final runtimeSubtitleTranslationProvider =
       RuntimeSubtitleTranslationNotifier,
       RuntimeTranslationState
     >(RuntimeSubtitleTranslationNotifier.new);
+

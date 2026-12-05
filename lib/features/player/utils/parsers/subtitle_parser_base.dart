@@ -34,3 +34,4 @@ abstract class BaseSubtitleParser {
     );
   }
 }
+

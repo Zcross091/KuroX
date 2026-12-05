@@ -265,3 +265,4 @@ const Map<String, String> kSupportedSubtitleLanguages = {
   'fa': 'Persian (فارسی)',
   'ur': 'Urdu (اردو)',
 };
+

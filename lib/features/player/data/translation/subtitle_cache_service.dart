@@ -10,6 +10,12 @@ class SubtitleCacheService {
   static final _log = AppLogger.scope('SubtitleCacheService');
   static Directory? _cacheDir;
 
+  /// Time-to-live for cached entries (30 days).
+  static const Duration _cacheTtl = Duration(days: 30);
+
+  /// Maximum cache directory size (50 MB).
+  static const int _maxCacheSizeBytes = 50 * 1024 * 1024;
+
   static Future<Directory> _getCacheDirectory() async {
     if (_cacheDir != null) return _cacheDir!;
     final docDir = await getApplicationDocumentsDirectory();
@@ -36,6 +42,15 @@ class SubtitleCacheService {
       final file = File('${dir.path}/$cacheKey.json');
       if (!await file.exists()) return null;
 
+      // Check TTL: if file is older than 30 days, delete it and return null
+      final stat = await file.stat();
+      final age = DateTime.now().difference(stat.modified);
+      if (age > _cacheTtl) {
+        _log.d('Cache entry $cacheKey expired (age: ${age.inDays} days), removing');
+        await file.delete();
+        return null;
+      }
+
       final jsonStr = await file.readAsString();
       final dynamic list = jsonDecode(jsonStr);
       if (list is! List) return null;
@@ -53,6 +68,8 @@ class SubtitleCacheService {
           );
         }
       }
+      // Update access time for LRU
+      await file.setLastAccessed(DateTime.now());
       _log.d('Loaded ${cues.length} cached translated cues for $cacheKey');
       return cues;
     } catch (e) {
@@ -79,7 +96,12 @@ class SubtitleCacheService {
       }).toList();
 
       await file.writeAsString(jsonEncode(list), flush: true);
+      // Set access time for LRU tracking
+      await file.setLastAccessed(DateTime.now());
       _log.d('Saved ${cues.length} translated cues to cache ($cacheKey)');
+
+      // Prune if over size limit
+      await _pruneIfNeeded(dir);
     } catch (e) {
       _log.w('Failed to save subtitle translation to cache: $e');
     }
@@ -113,6 +135,59 @@ class SubtitleCacheService {
     }
   }
 
+  /// Prunes the cache directory if it exceeds the maximum size limit (50 MB).
+  /// Uses LRU eviction based on last access time.
+  static Future<void> pruneCache() async {
+    try {
+      final dir = await _getCacheDirectory();
+      await _pruneIfNeeded(dir, force: true);
+    } catch (e) {
+      _log.e('Failed to prune subtitle cache: $e');
+    }
+  }
+
+  static Future<void> _pruneIfNeeded(Directory dir, {bool force = false}) async {
+    final currentSize = await getCacheSizeBytes();
+    if (!force && currentSize <= _maxCacheSizeBytes) return;
+
+    _log.d('Cache size ($currentSize bytes) exceeds limit, pruning...');
+
+    final files = <FileSystemEntity>[];
+    await for (final entity in dir.list(recursive: true, followLinks: false)) {
+      if (entity is File) {
+        files.add(entity);
+      }
+    }
+
+    if (files.isEmpty) return;
+
+    // Sort by last access time (oldest first for LRU)
+    final sortedFiles = files
+        .map((f) => f as File)
+        .where((f) => f.existsSync())
+        .toList()
+      ..sort((a, b) {
+        final aStat = a.statSync();
+        final bStat = b.statSync();
+        // Use last access time if available, fallback to modified
+        final aTime = aStat.accessed;
+        final bTime = bStat.accessed;
+        return aTime.compareTo(bTime);
+      });
+
+    int freed = 0;
+    for (final file in sortedFiles) {
+      if (currentSize - freed <= _maxCacheSizeBytes) break;
+      final size = await file.length();
+      try {
+        await file.delete();
+        freed += size;
+        _log.d('Pruned cache file: ${file.path} ($size bytes)');
+      } catch (_) {}
+    }
+    _log.d('Cache pruned, freed $freed bytes, new size: ${currentSize - freed} bytes');
+  }
+
   static Alignment _parseAlignment(String? raw) {
     if (raw == null) return Alignment.bottomCenter;
     if (raw.contains('topCenter')) return Alignment.topCenter;
@@ -124,3 +199,4 @@ class SubtitleCacheService {
     return Alignment.bottomCenter;
   }
 }
+
