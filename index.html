@@ -40,8 +40,8 @@
 </head>
 <body>
 
-  <!-- Ambient CSS Grid Background -->
-  <div class="ambient-grid"></div>
+  <!-- Three.js Motion Canvas -->
+  <canvas id="motion-canvas"></canvas>
 
   <!-- Navigation -->
   <nav class="navbar" id="navbar">
@@ -89,6 +89,39 @@
       </div>
     </div>
   </header>
+
+  <!-- Motion Modules Section -->
+  <section class="section modules-section" id="modules">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-tag">Built with Motion</div>
+        <h2 class="section-title">KuroX in Motion</h2>
+        <p class="section-description">A fluid, living client that moves as fast as your watching.</p>
+      </div>
+      <div class="modules-grid">
+        <div class="module-card reveal">
+          <div class="module-icon">🎬</div>
+          <h3 class="module-title">Native Streaming</h3>
+          <p class="module-text">1s–3s playback start via native Public API — no scraper lag.</p>
+        </div>
+        <div class="module-card reveal">
+          <div class="module-icon">🌐</div>
+          <h3 class="module-title">P2P Sync</h3>
+          <p class="module-text">12-word mnemonic keeps watch history synced peer-to-peer.</p>
+        </div>
+        <div class="module-card reveal">
+          <div class="module-icon">🔒</div>
+          <h3 class="module-title">App Lock</h3>
+          <p class="module-text">Biometric & PIN lock protects your library and history.</p>
+        </div>
+        <div class="module-card reveal">
+          <div class="module-icon">📊</div>
+          <h3 class="module-title">Tracker Sync</h3>
+          <p class="module-text">Two-way sync with AniList, MyAnimeList & Simkl.</p>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <!-- Core Features -->
   <section class="section" id="features">
@@ -221,6 +254,7 @@
     </div>
   </footer>
 
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js" crossorigin="anonymous"></script>
   <script src="main.js"></script>
 </body>
 </html>

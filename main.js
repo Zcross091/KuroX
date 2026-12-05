@@ -4,66 +4,66 @@
  */
 
 const GITHUB_REPO = 'Zcross091/KuroX';
-const FALLBACK_VERSION = 'v2.1.12';
+const FALLBACK_VERSION = 'v2.1.25+1';
 
 // Direct GitHub release asset mappings
 const RELEASE_ASSETS = {
   'android-universal': {
-    name: 'KuroX-v2.1.12-android-universal.apk',
+    name: 'KuroX-v2.1.25+1-android-universal.apk',
     os: 'Android (Universal & TV)',
     size: '85.4 MB',
     desc: 'Compatible with all Android phones, tablets, TV sticks, and Android TV.'
   },
   'android-arm64': {
-    name: 'KuroX-v2.1.12-android-arm64-v8a.apk',
+    name: 'KuroX-v2.1.25+1-android-arm64-v8a.apk',
     os: 'Android (64-bit Phones)',
     size: '33.7 MB',
     desc: 'Optimized high-speed build for modern Android smartphones.'
   },
   'android-armv7': {
-    name: 'KuroX-v2.1.12-android-armeabi-v7a.apk',
+    name: 'KuroX-v2.1.25+1-android-armeabi-v7a.apk',
     os: 'Android (32-bit Legacy)',
     size: '32.8 MB',
     desc: 'For older 32-bit smartphones and legacy tablets.'
   },
   'android-x86': {
-    name: 'KuroX-v2.1.12-android-x86_64.apk',
+    name: 'KuroX-v2.1.25+1-android-x86_64.apk',
     os: 'Android (x86_64)',
     size: '35.3 MB',
     desc: 'For Chromebooks, Android x86 PCs, and desktop emulators.'
   },
   'windows-setup': {
-    name: 'KuroX-v2.1.12-windows-setup.exe',
+    name: 'KuroX-v2.1.25+1-windows-setup.exe',
     os: 'Windows (Setup Installer)',
     size: '35.9 MB',
     desc: 'Recommended. Full installer with start menu, desktop shortcut & Discord RPC.'
   },
   'windows-portable': {
-    name: 'KuroX-v2.1.12-windows-portable.zip',
+    name: 'KuroX-v2.1.25+1-windows-portable.zip',
     os: 'Windows (Portable ZIP)',
     size: '46.0 MB',
     desc: 'Standalone executable. Extract and run without installation.'
   },
   'linux-tar': {
-    name: 'KuroX-v2.1.12-linux-x86_64.tar.gz',
+    name: 'KuroX-v2.1.25+1-linux-x86_64.tar.gz',
     os: 'Linux (tar.gz)',
     size: '93.4 MB',
     desc: 'Universal Linux standalone package for Arch, Ubuntu, Fedora, Debian.'
   },
   'linux-zip': {
-    name: 'KuroX-v2.1.12-linux-x86_64.zip',
+    name: 'KuroX-v2.1.25+1-linux-x86_64.zip',
     os: 'Linux (zip)',
     size: '93.4 MB',
     desc: 'Standard compressed standalone zip bundle for Linux desktops.'
   },
   'macos-zip': {
-    name: 'KuroX-v2.1.12-macos-universal.zip',
+    name: 'KuroX-v2.1.25+1-macos-universal.zip',
     os: 'macOS (Universal)',
     size: '67.0 MB',
     desc: 'Universal macOS package for Apple Silicon and Intel Macs.'
   },
   'ios-ipa': {
-    name: 'KuroX-v2.1.12-ios-unsigned.ipa',
+    name: 'KuroX-v2.1.25+1-ios-unsigned.ipa',
     os: 'iOS (Sideload IPA)',
     size: '36.0 MB',
     desc: 'Lightweight IPA for iPhone and iPad via AltStore, Sideloadly, or TrollStore.'
@@ -77,7 +77,8 @@ document.addEventListener('DOMContentLoaded', () => {
   fetchGitHubMetadata();
   initOsDetection();
   initFaqAccordion();
-  initAmbientCanvas();
+  initMotionCanvas();
+  initScrollReveal();
 });
 
 /**
@@ -303,56 +304,106 @@ function initFaqAccordion() {
 }
 
 /**
- * Ambient floating canvas particles for cyber-aesthetic
+ * Three.js motion canvas — ambient motion behind page content
  */
-function initAmbientCanvas() {
-  const canvas = document.getElementById('ambient-canvas');
+function initMotionCanvas() {
+  const canvas = document.getElementById('motion-canvas');
   if (!canvas) return;
 
-  const ctx = canvas.getContext('2d');
-  let width = (canvas.width = window.innerWidth);
-  let height = (canvas.height = window.innerHeight);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
-  window.addEventListener('resize', () => {
-    width = canvas.width = window.innerWidth;
-    height = canvas.height = window.innerHeight;
-  });
+  // Ambient floaters: soft orbs drifting through the beige field
+  const group = new THREE.Group();
+  scene.add(group);
 
-  const particles = [];
-  const particleCount = 35;
+  const orbCount = 14;
+  const orbs = [];
+  const geometry = new THREE.SphereGeometry(1, 16, 16);
 
-  for (let i = 0; i < particleCount; i++) {
-    particles.push({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      vx: (Math.random() - 0.5) * 0.4,
-      vy: (Math.random() - 0.5) * 0.4,
-      size: Math.random() * 2.5 + 1,
-      color: Math.random() > 0.5 ? 'rgba(139, 92, 246, 0.4)' : 'rgba(6, 182, 212, 0.35)'
+  for (let i = 0; i < orbCount; i++) {
+    const material = new THREE.MeshStandardMaterial({
+      color: i % 3 === 0 ? 0xd97706 : i % 3 === 1 ? 0x7f1d1d : 0x2d231e,
+      transparent: true,
+      opacity: 0.06,
     });
+    const orb = new THREE.Mesh(geometry, material);
+    orb.position.set(
+      (Math.random() - 0.5) * 20,
+      (Math.random() - 0.5) * 14,
+      (Math.random() - 0.5) * 20
+    );
+    orb.scale.setScalar(0.4 + Math.random() * 0.8);
+    orbs.push({
+      mesh: orb,
+      vx: (Math.random() - 0.5) * 0.03,
+      vy: (Math.random() - 0.5) * 0.03,
+      vx2: (Math.random() - 0.5) * 0.02,
+      vy2: (Math.random() - 0.5) * 0.02,
+      bob: Math.random() * Math.PI * 2,
+    });
+    group.add(orb);
   }
 
+  const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+  scene.add(ambientLight);
+
+  const pointLight = new THREE.PointLight(0xd97706, 1, 20);
+  pointLight.position.set(5, 5, 5);
+  scene.add(pointLight);
+
+  camera.position.z = 12;
+
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  let time = 0;
   function animate() {
-    ctx.clearRect(0, 0, width, height);
-    for (let i = 0; i < particles.length; i++) {
-      const p = particles[i];
-      p.x += p.vx;
-      p.y += p.vy;
-
-      if (p.x < 0) p.x = width;
-      if (p.x > width) p.x = 0;
-      if (p.y < 0) p.y = height;
-      if (p.y > height) p.y = 0;
-
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-      ctx.fillStyle = p.color;
-      ctx.shadowBlur = 10;
-      ctx.shadowColor = p.color;
-      ctx.fill();
-    }
     requestAnimationFrame(animate);
+    time += 0.01;
+
+    group.rotation.y += 0.004;
+    group.rotation.x = Math.sin(time * 0.3) * 0.05;
+
+    orbs.forEach(o => {
+      o.mesh.position.x += o.vx;
+      o.mesh.position.y += o.vy;
+      o.mesh.position.z += Math.sin(time + o.bob) * 0.008;
+      if (Math.abs(o.mesh.position.x) > 10) o.vx *= -1;
+      if (Math.abs(o.mesh.position.y) > 7) o.vy *= -1;
+      o.mesh.rotation.x += o.vx2;
+      o.mesh.rotation.y += o.vy2;
+    });
+
+    renderer.render(scene, camera);
   }
 
   animate();
 }
+
+/**
+ * Scroll reveal for module cards and section content
+ */
+function initScrollReveal() {
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('reveal-visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+}
+
+/**
+ * FAQ Accordion handler
+ */
+function initFaqAccordion() {
