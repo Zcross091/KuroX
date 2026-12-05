@@ -21,7 +21,7 @@
 :root.dark { --bg-primary: #050508; --bg-secondary: #0d0d14; --bg-tertiary: #151521; }
 :root.light { --bg-primary: #fafafa; --bg-secondary: #ffffff; --bg-tertiary: #f5f5fa; --fg-primary: #111111; --fg-secondary: #444444; --accent: #3b82f6; --card-bg: rgba(255, 255, 255, 0.8); }
 
-* { margin: 0; padding: 0; box-sizing: borderfont; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
 
 html { font-family: 'Outfit', system-ui, -apple-system, sans-serif; scroll-behavior: smooth; }
 
