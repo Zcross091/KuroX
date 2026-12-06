@@ -11,7 +11,7 @@
 [![Release CI](https://img.shields.io/github/actions/workflow/status/Zcross091/KuroX/release.yaml?branch=main&style=for-the-badge&logo=githubactions&label=Build)](https://github.com/Zcross091/KuroX/actions/workflows/release.yaml)
 [![Tests](https://img.shields.io/github/actions/workflow/status/Zcross091/KuroX/tests.yaml?branch=main&style=for-the-badge&logo=flutter&label=Tests)](https://github.com/Zcross091/KuroX/actions/workflows/tests.yaml)
 [![Website](https://img.shields.io/website?style=for-the-badge&up_color=00e676&down_color=ff1744&url=https%3A%2F%2Fzcross091.github.io%2FKuroX%2F&label=Website)](https://zcross091.github.io/KuroX/)
-[![Get it on Orion Store](https://raw.githubusercontent.com/RookieEnough/Orion-Store/main/assets/orion-badge.png)](https://rookieenough.github.io/Orion-Data/app/?id=kurox-android)
+<a href="https://rookieenough.github.io/Orion-Data/app/?id=kurox-android"><img src="https://raw.githubusercontent.com/RookieEnough/Orion-Store/main/assets/orion-badge.png" alt="Get it on Orion Store" height="42"/></a>
 
 <br/>
 
