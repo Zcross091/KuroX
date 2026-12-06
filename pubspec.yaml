@@ -83,7 +83,6 @@ dependencies:
   skeletonizer: ^2.1.3
   flutter_discord_rpc: ^1.1.0
   rhttp: ^0.18.0
-  flutter_rust_bridge: ^2.12.0
   intl: ^0.20.3
   cryptography: ^2.7.0
   bip39: ^1.0.6

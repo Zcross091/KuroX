@@ -132,7 +132,7 @@ jobs:
           echo "| Package | Current | Resolvable | Latest | Status |" >> report.md
           echo "|---|---|---|---|---|" >> report.md
 
-          CRITICAL_PKGS=("media_kit" "media_kit_video" "flutter_inappwebview" "rhttp" "flutter_rust_bridge" "isar_community" "flutter_secure_storage" "go_router" "flutter_riverpod" "permission_handler" "flutter_local_notifications" "window_manager")
+          CRITICAL_PKGS=("media_kit" "media_kit_video" "flutter_inappwebview" "rhttp" "isar_community" "flutter_secure_storage" "go_router" "flutter_riverpod" "permission_handler" "flutter_local_notifications" "window_manager")
 
           HAS_MAJOR_UPDATES=false
 
