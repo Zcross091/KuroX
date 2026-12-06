@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -64,18 +65,37 @@ class MediaKitEngine implements VideoEngine {
     await setPropSafe('cache', 'yes');
     await setPropSafe('demuxer-seekable-cache', 'yes');
     await setPropSafe('force-seekable', 'yes');
-    await setPropSafe('hr-seek', 'yes');
-    await setPropSafe('demuxer-max-bytes', '154857600');
-    await setPropSafe('demuxer-max-back-bytes', '52428800');
+    await setPropSafe('hr-seek', prefs.preciseSeek ? 'yes' : 'no');
+
+    bool isMobile = false;
+    try {
+      isMobile = Platform.isAndroid || Platform.isIOS;
+    } catch (e, st) {
+      logSwallowedError(e, st);
+    }
+    final bufferScale =
+        (prefs.maxBuffer.inSeconds / 30).clamp(1.0, 10.0);
+    final baseMaxBytes = isMobile ? 150 * 1024 * 1024 : 300 * 1024 * 1024;
+    final maxBackBase = isMobile ? 50 * 1024 * 1024 : 100 * 1024 * 1024;
+
+    final maxBytes = (baseMaxBytes * bufferScale).toInt().clamp(
+      baseMaxBytes,
+      isMobile ? 400 * 1024 * 1024 : 1024 * 1024 * 1024,
+    );
+    final backBytes = (maxBackBase * bufferScale).toInt().clamp(
+      maxBackBase,
+      isMobile ? 150 * 1024 * 1024 : 400 * 1024 * 1024,
+    );
+
+    await setPropSafe('demuxer-max-bytes', maxBytes.toString());
+    await setPropSafe('demuxer-max-back-bytes', backBytes.toString());
     await setPropSafe('demuxer-lavf-probesize', '5000000');
     await setPropSafe('demuxer-lavf-analyzeduration', '5000000');
 
-    final readaheadSecs = prefs.maxBuffer.inSeconds < 60
-        ? '60'
-        : prefs.maxBuffer.inSeconds.toString();
+    final readaheadSecs = prefs.maxBuffer.inSeconds.clamp(60, 300).toString();
     await setPropSafe('cache-secs', readaheadSecs);
     await setPropSafe('demuxer-readahead-secs', readaheadSecs);
-    await setPropSafe('cache-on-disk', 'no');
+    await setPropSafe('cache-on-disk', 'yes');
     await setPropSafe('autosync', '30');
     await setPropSafe('framedrop', 'no');
     await setPropSafe('seg_max_retry', '5');
@@ -226,7 +246,7 @@ class MediaKitEngine implements VideoEngine {
       if (_player.state.duration <= Duration.zero) {
         await _player.stream.duration
             .firstWhere((dur) => dur > Duration.zero)
-            .timeout(const Duration(seconds: 5));
+            .timeout(const Duration(seconds: 2));
       }
     } catch (_) {
       _log.w('Timeout waiting for stream duration, proceeding with seek');
@@ -251,7 +271,7 @@ class MediaKitEngine implements VideoEngine {
           .firstWhere(
             (pos) => (pos.inMilliseconds - target.inMilliseconds).abs() < 15000,
           )
-          .timeout(const Duration(seconds: 3));
+          .timeout(const Duration(seconds: 1));
       _log.i('Successfully resumed playback near target: ${_player.state.position}');
     } catch (_) {
       // If position has not updated, retry seek once as a fallback
@@ -345,12 +365,25 @@ class MediaKitEngine implements VideoEngine {
   Future<void> pause() => _player.pause();
 
   @override
-  Future<void> seekTo(Duration position) => _player.seek(position);
+  Future<void> seekTo(Duration position) async {
+    final sw = Stopwatch()..start();
+    _log.d('Seeking to $position');
+    await _player.seek(position);
+    sw.stop();
+    _log.d('Seek to $position issued in ${sw.elapsedMilliseconds}ms');
+  }
 
   @override
   Future<void> seekRelative(Duration offset) async {
     final currentPos = _player.state.position;
-    await _player.seek(currentPos + offset);
+    final target = currentPos + offset;
+    _log.d('Relative seek by $offset -> $target');
+    final sw = Stopwatch()..start();
+    await _player.seek(target);
+    sw.stop();
+    _log.d(
+      'Relative seek to $target issued in ${sw.elapsedMilliseconds}ms',
+    );
   }
 
   @override

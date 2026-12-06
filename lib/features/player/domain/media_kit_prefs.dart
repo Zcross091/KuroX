@@ -81,6 +81,7 @@ class MediaKitPrefs {
   final bool enableLowLatency;
   final Duration minBuffer;
   final Duration maxBuffer;
+  final bool preciseSeek;
   final MediaKitAudioChannel audioChannel;
   final bool boostVolume;
   final MediaKitAudioNormalizePreset audioNormalizePreset;
@@ -93,7 +94,8 @@ class MediaKitPrefs {
     this.vo = 'auto',
     this.enableLowLatency = false,
     this.minBuffer = const Duration(seconds: 5),
-    this.maxBuffer = const Duration(seconds: 30),
+    this.maxBuffer = const Duration(seconds: 60),
+    this.preciseSeek = false,
     this.audioChannel = MediaKitAudioChannel.stereo,
     this.boostVolume = false,
     this.audioNormalizePreset = MediaKitAudioNormalizePreset.none,
@@ -108,6 +110,7 @@ class MediaKitPrefs {
     bool? enableLowLatency,
     Duration? minBuffer,
     Duration? maxBuffer,
+    bool? preciseSeek,
     MediaKitAudioChannel? audioChannel,
     bool? boostVolume,
     MediaKitAudioNormalizePreset? audioNormalizePreset,
@@ -122,6 +125,7 @@ class MediaKitPrefs {
       enableLowLatency: enableLowLatency ?? this.enableLowLatency,
       minBuffer: minBuffer ?? this.minBuffer,
       maxBuffer: maxBuffer ?? this.maxBuffer,
+      preciseSeek: preciseSeek ?? this.preciseSeek,
       audioChannel: audioChannel ?? this.audioChannel,
       boostVolume: boostVolume ?? this.boostVolume,
       audioNormalizePreset: audioNormalizePreset ?? this.audioNormalizePreset,
@@ -140,6 +144,7 @@ class MediaKitPrefs {
             other.enableLowLatency == enableLowLatency &&
             other.minBuffer == minBuffer &&
             other.maxBuffer == maxBuffer &&
+            other.preciseSeek == preciseSeek &&
             other.audioChannel == audioChannel &&
             other.boostVolume == boostVolume &&
             other.audioNormalizePreset == audioNormalizePreset &&
@@ -155,6 +160,7 @@ class MediaKitPrefs {
     enableLowLatency,
     minBuffer,
     maxBuffer,
+    preciseSeek,
     audioChannel,
     boostVolume,
     audioNormalizePreset,
@@ -171,6 +177,7 @@ class MediaKitPrefs {
         'lowLatency: $enableLowLatency, '
         'minBuffer: $minBuffer, '
         'maxBuffer: $maxBuffer, '
+        'preciseSeek: $preciseSeek, '
         'audioChannel: $audioChannel, '
         'boostVolume: $boostVolume, '
         'audioNorm: $audioNormalizePreset, '
@@ -193,7 +200,8 @@ class MediaKitPrefs {
       vo: map['vo'] ?? 'auto',
       enableLowLatency: map['enableLowLatency'] ?? false,
       minBuffer: Duration(milliseconds: map['minBufferMs'] ?? 5000),
-      maxBuffer: Duration(milliseconds: map['maxBufferMs'] ?? 30000),
+      maxBuffer: Duration(milliseconds: map['maxBufferMs'] ?? 60000),
+      preciseSeek: map['preciseSeek'] ?? false,
       audioChannel: MediaKitAudioChannel.fromString(
         map['audioChannel'] as String?,
       ),
@@ -222,6 +230,7 @@ class MediaKitPrefs {
       'enableLowLatency': enableLowLatency,
       'minBufferMs': minBuffer.inMilliseconds,
       'maxBufferMs': maxBuffer.inMilliseconds,
+      'preciseSeek': preciseSeek,
       'audioChannel': audioChannel.value,
       'boostVolume': boostVolume,
       'audioNormalizePreset': audioNormalizePreset.name,

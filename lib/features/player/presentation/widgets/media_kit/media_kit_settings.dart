@@ -153,12 +153,27 @@ class MediaKitSettings extends ConsumerWidget {
                   value: Duration(seconds: 120),
                   child: Text('120 seconds'),
                 ),
+                DropdownMenuItem(
+                  value: Duration(seconds: 300),
+                  child: Text('300 seconds (5 min)'),
+                ),
               ],
               onChanged: (value) {
                 if (value != null) {
                   prefsNotifier.updatePrefs(prefs.copyWith(maxBuffer: value));
                 }
               },
+            ),
+            SettingsSwitchTile(
+              icon: Icons.fast_forward_rounded,
+              title: 'Precise seeking (frame-accurate)',
+              subtitle:
+                  'Off = fast keyframe seek (~50-200ms). '
+                  'On = exact frame seek (slower, ~1-3s).',
+              value: prefs.preciseSeek,
+              onChanged: (value) => prefsNotifier.updatePrefs(
+                prefs.copyWith(preciseSeek: value),
+              ),
             ),
             SettingsDropdownTile<MediaKitAudioChannel>(
               icon: Icons.audiotrack,
