@@ -30,3 +30,8 @@ jobs:
           columns_per_row: 6
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Commit changes
+        uses: stefanzweifel/git-auto-commit-action@v4
+        with:
+          commit_message: "docs(contributors): update contributors list"
