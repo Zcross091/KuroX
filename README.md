@@ -350,6 +350,21 @@ Contributions are welcome! If you contribute code, bug fixes, or documentation, 
 </table>
 <!-- readme: contributors -end -->
 
+### 🌟 Featured Contributors
+<table>
+	<tbody>
+		<tr>
+            <td align="center">
+                <a href="https://github.com/DUke-io">
+                    <img src="https://avatars.githubusercontent.com/u/154890184?v=4" width="64;" alt="StateCraft"/>
+                    <br />
+                    <sub><b>StateCraft (DUke-io)</b></sub>
+                </a>
+            </td>
+		</tr>
+	</tbody>
+</table>
+
 ---
 
 ## ⚖️ Legal & DMCA Disclaimer
