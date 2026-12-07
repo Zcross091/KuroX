@@ -183,6 +183,7 @@ class SyncPlayNotifier extends Notifier<SyncPlayRoomState> {
     final port = await _service.hostRoom(username: username);
     final ip = await _getLocalIp();
     final roomCode = _generateRoomCode(ip, port);
+    _log.i('SyncPlay room created: $roomCode');
 
     state = SyncPlayRoomState(
       isInRoom: true,
