@@ -6,6 +6,11 @@ flutter_launcher_icons:
     image_path: "assets/images/app_icon.png"
   image_path: "assets/images/app_icon.png"
 
+  adaptive_icon_background: "#000000"
+  adaptive_icon_foreground: "assets/images/app_icon_foreground.png"
+  adaptive_icon_monochrome: "assets/images/app_icon_monochrome.png"
+  adaptive_icon_foreground_inset: 0
+
   windows:
     generate: true
     icon_size: 48
