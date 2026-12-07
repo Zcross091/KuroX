@@ -78,6 +78,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initOsDetection();
   initFaqAccordion();
   initMotionCanvas();
+  initOpxyDeckShowcase();
   initScrollReveal();
 });
 
@@ -411,4 +412,347 @@ function initScrollReveal() {
   }, { threshold: 0.12 });
 
   document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+}
+
+/**
+ * OP-XY Inspired Interactive 3D KuroX Hardware Showcase
+ * Combines a stepped studio light-band GLSL shader backdrop, floating dust,
+ * and an interactive procedural 3D anodized-aluminum KuroX media deck.
+ */
+function initOpxyDeckShowcase() {
+  const stage = document.getElementById('opxy-stage');
+  const canvas = document.getElementById('opxy-canvas');
+  if (!stage || !canvas || typeof THREE === 'undefined') return;
+
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isMobile = window.innerWidth < 768;
+
+  const MODES = [
+    { label: '01 // NATIVE HLS ENGINE', line1: '1080P • 1.2s START', line2: 'ZERO WEBVIEW LAG', accent: '#D97706' },
+    { label: '02 // P2P SWARM SYNC', line1: '12-WORD MNEMONIC', line2: 'E2E ENCRYPTED SYNC', accent: '#F59E0B' },
+    { label: '03 // BIOMETRIC VAULT', line1: 'HARDWARE KEYSTORE', line2: 'PIN & FINGERPRINT', accent: '#EF4444' },
+    { label: '04 // TRIPLE TRACKERS', line1: 'ANILIST • MAL • SIMKL', line2: 'AUTO SCROBBLE LIVE', accent: '#FB923C' },
+  ];
+
+  let activeMode = 0;
+  let isVisible = true;
+  let animFrameId = null;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(36, stage.clientWidth / stage.clientHeight, 0.1, 100);
+  camera.position.set(0.35, 2.35, 6.2);
+  camera.lookAt(0, -0.05, 0);
+
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
+  renderer.setSize(stage.clientWidth, stage.clientHeight, false);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.15;
+
+  // 1. Stepped Studio Light-Bands GLSL Shader Backdrop (OP-XY signature)
+  const backdropUniforms = {
+    uTime: { value: 0 },
+    uMouse: { value: new THREE.Vector2(0, 0) },
+    uResolution: { value: new THREE.Vector2(stage.clientWidth, stage.clientHeight) },
+    uAccent: { value: new THREE.Color(MODES[0].accent) },
+  };
+
+  const backdropMat = new THREE.ShaderMaterial({
+    uniforms: backdropUniforms,
+    depthWrite: false,
+    vertexShader: `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform float uTime;
+      uniform vec2 uMouse;
+      uniform vec3 uAccent;
+      varying vec2 vUv;
+
+      void main() {
+        float bands = 14.0;
+        float shiftedX = vUv.x + uMouse.x * 0.03 + sin(uTime * 0.25) * 0.01;
+        float stepIndex = floor(shiftedX * bands) / bands;
+        float grad = smoothstep(0.92, 0.05, stepIndex);
+        vec3 warmStone = vec3(0.76, 0.74, 0.70);
+        vec3 obsidian = vec3(0.055, 0.055, 0.065);
+        vec3 col = mix(obsidian, warmStone, pow(grad, 1.45) * 0.85);
+        float verticalFade = smoothstep(0.0, 0.45, vUv.y) * smoothstep(1.0, 0.25, vUv.y);
+        col = mix(obsidian, col, 0.35 + 0.65 * verticalFade);
+        float glow = exp(-length(vUv - vec2(0.5 + uMouse.x * 0.1, 0.55)) * 2.6);
+        col += uAccent * glow * 0.06;
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `,
+  });
+
+  const backdrop = new THREE.Mesh(new THREE.PlaneGeometry(18, 10), backdropMat);
+  backdrop.position.set(0, 0.4, -3.5);
+  scene.add(backdrop);
+
+  // 2. Studio Dust Particles
+  const dustCount = isMobile ? 45 : 90;
+  const dustPos = new Float32Array(dustCount * 3);
+  for (let i = 0; i < dustCount; i++) {
+    dustPos[i * 3] = (Math.random() - 0.5) * 11;
+    dustPos[i * 3 + 1] = (Math.random() - 0.5) * 5.5;
+    dustPos[i * 3 + 2] = (Math.random() - 0.5) * 4;
+  }
+  const dustGeo = new THREE.BufferGeometry();
+  dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+  const dustMat = new THREE.PointsMaterial({
+    color: 0xf5f0e8,
+    size: 0.028,
+    transparent: true,
+    opacity: 0.45,
+  });
+  const dust = new THREE.Points(dustGeo, dustMat);
+  scene.add(dust);
+
+  // 3. Procedural 3D KuroX Hardware Deck
+  const deckGroup = new THREE.Group();
+  deckGroup.rotation.set(0.32, -0.22, 0.04);
+  deckGroup.position.set(0, 0.1, 0);
+  scene.add(deckGroup);
+
+  const chassisMat = new THREE.MeshStandardMaterial({
+    color: 0x17171a,
+    metalness: 0.72,
+    roughness: 0.36,
+  });
+  const chassis = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.28, 2.05), chassisMat);
+  deckGroup.add(chassis);
+
+  // Subtle metallic trim plate
+  const trimMat = new THREE.MeshStandardMaterial({
+    color: 0x242429,
+    metalness: 0.8,
+    roughness: 0.28,
+  });
+  const topPlate = new THREE.Mesh(new THREE.BoxGeometry(4.46, 0.03, 1.92), trimMat);
+  topPlate.position.y = 0.145;
+  deckGroup.add(topPlate);
+
+  // Speaker grille dots (top-left)
+  const grilleMat = new THREE.MeshStandardMaterial({ color: 0x0b0b0d, roughness: 0.9 });
+  const dotGeo = new THREE.CylinderGeometry(0.016, 0.016, 0.02, 8);
+  for (let gx = 0; gx < 6; gx++) {
+    for (let gz = 0; gz < 4; gz++) {
+      const dot = new THREE.Mesh(dotGeo, grilleMat);
+      dot.position.set(-1.95 + gx * 0.075, 0.16, -0.78 + gz * 0.075);
+      deckGroup.add(dot);
+    }
+  }
+
+  // Live OLED Display CanvasTexture
+  const oledCanvas = document.createElement('canvas');
+  oledCanvas.width = 512;
+  oledCanvas.height = 192;
+  const oledCtx = oledCanvas.getContext('2d');
+  const oledTex = new THREE.CanvasTexture(oledCanvas);
+  oledTex.minFilter = THREE.LinearFilter;
+
+  const oledMat = new THREE.MeshBasicMaterial({ map: oledTex });
+  const oledScreen = new THREE.Mesh(new THREE.PlaneGeometry(1.18, 0.42), oledMat);
+  oledScreen.rotation.x = -Math.PI / 2;
+  oledScreen.position.set(-0.62, 0.165, -0.62);
+  deckGroup.add(oledScreen);
+
+  function drawOled(t) {
+    if (!oledCtx) return;
+    const mode = MODES[activeMode];
+    oledCtx.fillStyle = '#09090b';
+    oledCtx.fillRect(0, 0, 512, 192);
+
+    oledCtx.strokeStyle = 'rgba(255,255,255,0.14)';
+    oledCtx.lineWidth = 2;
+    oledCtx.strokeRect(4, 4, 504, 184);
+
+    oledCtx.fillStyle = mode.accent;
+    oledCtx.font = 'bold 20px "JetBrains Mono", monospace';
+    oledCtx.fillText(mode.label, 22, 38);
+
+    oledCtx.fillStyle = '#f8f7f4';
+    oledCtx.font = 'bold 28px "JetBrains Mono", monospace';
+    oledCtx.fillText(mode.line1, 22, 82);
+
+    oledCtx.fillStyle = '#a1a1aa';
+    oledCtx.font = '18px "JetBrains Mono", monospace';
+    oledCtx.fillText(mode.line2, 22, 114);
+
+    // Animated sequencer / bitrate bars
+    const barCount = 24;
+    for (let i = 0; i < barCount; i++) {
+      const h = prefersReducedMotion
+        ? 18
+        : 10 + Math.abs(Math.sin(t * 2.8 + i * 0.55 + activeMode)) * 34;
+      oledCtx.fillStyle = i % 4 === 0 ? mode.accent : 'rgba(248,247,244,0.75)';
+      oledCtx.fillRect(22 + i * 19.5, 170 - h, 12, h);
+    }
+    oledTex.needsUpdate = true;
+  }
+  drawOled(0);
+
+  // 4 Graded Tactile Rotary Encoders (OP-XY style)
+  const encoderColors = [0x2a2a2e, 0x52525b, 0xa1a1aa, 0xf4f4f5];
+  const encoders = [];
+  const knobGeo = new THREE.CylinderGeometry(0.11, 0.115, 0.24, 24);
+  const capGeo = new THREE.CylinderGeometry(0.105, 0.105, 0.04, 24);
+  const encoderPositions = [0.22, 0.64, 1.06, 1.48];
+
+  encoderPositions.forEach((xPos, idx) => {
+    const encGroup = new THREE.Group();
+    encGroup.position.set(xPos, 0.28, -0.62);
+
+    const body = new THREE.Mesh(
+      knobGeo,
+      new THREE.MeshStandardMaterial({ color: 0x111113, metalness: 0.65, roughness: 0.35 })
+    );
+    const cap = new THREE.Mesh(
+      capGeo,
+      new THREE.MeshStandardMaterial({
+        color: encoderColors[idx],
+        metalness: 0.4,
+        roughness: 0.28,
+        emissive: idx === 3 ? 0xd97706 : 0x000000,
+        emissiveIntensity: idx === 3 ? 0.25 : 0,
+      })
+    );
+    cap.position.y = 0.12;
+    encGroup.add(body, cap);
+    deckGroup.add(encGroup);
+    encoders.push(encGroup);
+  });
+
+  // Tactile Key Matrix + Glowing Status LEDs
+  const keyGeo = new THREE.CylinderGeometry(0.088, 0.095, 0.06, 20);
+  const ledGeo = new THREE.SphereGeometry(0.018, 10, 10);
+  const modeLeds = [];
+
+  for (let row = 0; row < 3; row++) {
+    for (let col = 0; col < 14; col++) {
+      const isAccentKey = row === 1 && col >= 8 && col <= 11;
+      const keyColor = isAccentKey ? 0x9ca3af : (row === 0 && col === 0 ? 0xd97706 : 0x1e1e22);
+      const keyMat = new THREE.MeshStandardMaterial({
+        color: keyColor,
+        metalness: 0.45,
+        roughness: 0.4,
+      });
+      const key = new THREE.Mesh(keyGeo, keyMat);
+      key.position.set(-1.9 + col * 0.29, 0.175, -0.15 + row * 0.38);
+      deckGroup.add(key);
+
+      if (row === 0 && col < 4) {
+        const ledMat = new THREE.MeshBasicMaterial({
+          color: col === 0 ? 0xd97706 : 0x3f3f46,
+        });
+        const led = new THREE.Mesh(ledGeo, ledMat);
+        led.position.set(-1.9 + col * 0.29, 0.21, -0.27);
+        deckGroup.add(led);
+        modeLeds.push(ledMat);
+      }
+    }
+  }
+
+  // Studio Lighting
+  scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+  const keyLight = new THREE.DirectionalLight(0xfff5e6, 2.2);
+  keyLight.position.set(-4, 6, 4);
+  scene.add(keyLight);
+
+  const rimLight = new THREE.DirectionalLight(0xd97706, 1.1);
+  rimLight.position.set(5, 2.5, -3);
+  scene.add(rimLight);
+
+  const fillLight = new THREE.PointLight(0xffffff, 0.9, 14);
+  fillLight.position.set(0, 3, 4);
+  scene.add(fillLight);
+
+  // Pointer Parallax
+  const targetPointer = { x: 0, y: 0 };
+  const currentPointer = { x: 0, y: 0 };
+
+  function onPointerMove(e) {
+    if (prefersReducedMotion) return;
+    const rect = stage.getBoundingClientRect();
+    targetPointer.x = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+    targetPointer.y = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+  }
+  stage.addEventListener('pointermove', onPointerMove);
+
+  // Mode buttons interaction
+  const modeButtons = stage.querySelectorAll('.opxy-mode-btn');
+  modeButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.getAttribute('data-mode') || 0);
+      activeMode = idx;
+      modeButtons.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      backdropUniforms.uAccent.value.set(MODES[idx].accent);
+      modeLeds.forEach((mat, lIdx) => {
+        mat.color.setHex(lIdx === idx ? 0xd97706 : 0x3f3f46);
+      });
+      drawOled(backdropUniforms.uTime.value);
+    });
+  });
+
+  // ResizeObserver
+  const resizeObserver = new ResizeObserver(() => {
+    const w = stage.clientWidth;
+    const h = stage.clientHeight;
+    if (!w || !h) return;
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h, false);
+    backdropUniforms.uResolution.value.set(w, h);
+  });
+  resizeObserver.observe(stage);
+
+  // Pause when off-screen or tab hidden
+  const intersectionObserver = new IntersectionObserver(entries => {
+    isVisible = entries[0].isIntersecting;
+  }, { threshold: 0.05 });
+  intersectionObserver.observe(stage);
+
+  let lastOledUpdate = 0;
+  const clock = new THREE.Clock();
+
+  function renderLoop() {
+    animFrameId = requestAnimationFrame(renderLoop);
+    if (!isVisible || document.hidden) return;
+
+    const dt = Math.min(clock.getDelta(), 0.05);
+    const elapsed = clock.elapsedTime;
+
+    if (!prefersReducedMotion) {
+      backdropUniforms.uTime.value = elapsed;
+      currentPointer.x += (targetPointer.x - currentPointer.x) * 0.07;
+      currentPointer.y += (targetPointer.y - currentPointer.y) * 0.07;
+      backdropUniforms.uMouse.value.set(currentPointer.x, currentPointer.y);
+
+      const modeTiltOffset = (activeMode - 1.5) * 0.04;
+      deckGroup.rotation.y = -0.22 + currentPointer.x * 0.16 + modeTiltOffset;
+      deckGroup.rotation.x = 0.32 + currentPointer.y * 0.10;
+      deckGroup.position.y = 0.1 + Math.sin(elapsed * 1.1) * 0.035;
+
+      encoders.forEach((enc, idx) => {
+        enc.rotation.y += dt * (idx === activeMode ? 0.9 : 0.15);
+      });
+
+      dust.rotation.y += dt * 0.025;
+
+      if (elapsed - lastOledUpdate > 0.08) {
+        drawOled(elapsed);
+        lastOledUpdate = elapsed;
+      }
+    }
+
+    renderer.render(scene, camera);
+  }
+
+  renderLoop();
 }
