@@ -10,7 +10,8 @@ class SyncPlayService {
   static final _log = AppLogger.scope('SyncPlayService');
 
   final String localPeerId =
-      'peer_${DateTime.now().millisecondsSinceEpoch % 100000}';
+      'peer_${DateTime.now().millisecondsSinceEpoch % 100000}'
+      '_${Random().nextInt(1 << 20)}';
   String localUsername = 'User';
 
   ServerSocket? _serverSocket;
@@ -89,11 +90,15 @@ class SyncPlayService {
 
   void _handleIncomingClient(Socket client) {
     _connectedClients.add(client);
-    _log.i('New client connected: ${client.remoteAddress.address}:${client.remotePort}');
+    // Capture the address up front: reading remoteAddress after the socket
+    // was destroyed throws SocketException, which would escape the stream
+    // listener and crash the app.
+    final remote = '${client.remoteAddress.address}:${client.remotePort}';
+    _log.i('New client connected: $remote');
 
     _setupSocketListener(client, onDone: () {
       _connectedClients.remove(client);
-      _log.i('Client disconnected: ${client.remoteAddress.address}');
+      _log.i('Client disconnected: $remote');
     });
   }
 
@@ -193,15 +198,25 @@ class SyncPlayService {
 
   /// Closes room, disconnects all sockets, and resets state.
   Future<void> leaveRoom() async {
-    try {
-      for (final client in _connectedClients) {
-        client.destroy();
-      }
-      _connectedClients.clear();
+    // Snapshot and clear the client list BEFORE destroying sockets: the
+    // destroy() calls synchronously fire the socket onDone callbacks, which
+    // themselves try to remove the socket from the live list. Removing up
+    // front makes those callbacks no-ops and prevents concurrent
+    // modification during iteration.
+    final clients = List<Socket>.of(_connectedClients);
+    _connectedClients.clear();
 
+    for (final client in clients) {
+      try {
+        client.destroy();
+      } catch (e, st) {
+        logSwallowedError(e, st);
+      }
+    }
+
+    try {
       _clientSocket?.destroy();
       _clientSocket = null;
-
       await _serverSocket?.close();
       _serverSocket = null;
     } catch (e, st) {
