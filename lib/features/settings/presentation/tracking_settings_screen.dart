@@ -184,12 +184,18 @@ class _TrackingSettingsScreenState
                             ),
                           ),
                           onPressed: () async {
-                            final uri = Uri.parse(
-                              'https://anilist.co/api/v2/oauth/authorize?client_id=20815&response_type=token',
+                            final authUri = Uri.https(
+                              'anilist.co',
+                              '/api/v2/oauth/authorize',
+                              {
+                                'client_id': Env.ANILIST_CLIENT_ID_LIST.first,
+                                'response_type': 'token',
+                                'redirect_uri': 'anilistlogin://callback',
+                              },
                             );
-                            if (await canLaunchUrl(uri)) {
+                            if (await canLaunchUrl(authUri)) {
                               await launchUrl(
-                                uri,
+                                authUri,
                                 mode: LaunchMode.externalApplication,
                               );
                             }
@@ -206,10 +212,18 @@ class _TrackingSettingsScreenState
                         icon: const Icon(Icons.copy_rounded, size: 16),
                         tooltip: 'Copy Auth URL',
                         onPressed: () {
-                          Clipboard.setData(const ClipboardData(
-                            text:
-                                'https://anilist.co/api/v2/oauth/authorize?client_id=20815&response_type=token',
-                          ));
+                          final authUri = Uri.https(
+                            'anilist.co',
+                            '/api/v2/oauth/authorize',
+                            {
+                              'client_id': Env.ANILIST_CLIENT_ID_LIST.first,
+                              'response_type': 'token',
+                              'redirect_uri': 'anilistlogin://callback',
+                            },
+                          );
+                          Clipboard.setData(
+                            ClipboardData(text: authUri.toString()),
+                          );
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
                               content: Text(
