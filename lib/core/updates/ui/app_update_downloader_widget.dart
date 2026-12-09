@@ -197,13 +197,24 @@ class _AppUpdateDownloaderWidgetState extends State<AppUpdateDownloaderWidget> {
 
       if (Platform.isWindows && file.path.endsWith('.exe')) {
         try {
-          await Process.start(file.path, [], mode: ProcessStartMode.detached);
+          final currentAppDir = File(Platform.resolvedExecutable).parent.path;
+          await Process.start(
+            file.path,
+            [
+              '/CLOSEAPPLICATIONS',
+              '/RESTARTAPPLICATIONS',
+              '/DIR=$currentAppDir',
+            ],
+            mode: ProcessStartMode.detached,
+          );
           if (mounted) {
             setState(() {
               _statusMessage =
-                  'Installer launched! Please complete the setup wizard.';
+                  'Installer launched! Closing KuroX to apply update...';
             });
           }
+          // Exit shortly after spawning the installer so locked binaries can be overwritten in-place.
+          Future.delayed(const Duration(milliseconds: 350), () => exit(0));
           return;
         } catch (_) {
           // Fall back to OpenFile
