@@ -101,12 +101,12 @@ Check out all available downloads on the **[GitHub Releases Page](https://github
 
 | Field | Value |
 | :--- | :--- |
-| **Automated tests** | 217/217 passed · 0 failed |
+| **Automated tests** | 221/221 passed · 0 failed |
 | **Static analysis (errors)** | 0 |
 | **Release gate** | ✅ PASS |
-| **Last checked** | 2026-12-07 19:57 UTC |
-| **Commit** | `dad3e967` |
-| **Details** | [workflow run](https://github.com/Zcross091/KuroX/actions/runs/47905343571) |
+| **Last checked** | 2026-12-09 21:21 UTC |
+| **Commit** | `d40e0476` |
+| **Details** | [workflow run](https://github.com/Zcross091/KuroX/actions/runs/48407785887) |
 
 ```text
 ┌─────────────────────────────────────────────────────────────────────────┐
