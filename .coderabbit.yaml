@@ -1,3 +1,149 @@
 # yaml-language-server: $schema=https://www.coderabbit.ai/integrations/schema.v2.json
+#
+# CodeRabbit configuration for KuroX.
+#
+# CodeRabbit is installed through its GitHub App. This file does NOT install it:
+# it only controls how an installed app reviews this repository. Automatic
+# reviews of public/OSS repositories can also be gated by CodeRabbit's own
+# OSS plan, in which case the explicit `reviews.auto_review.enabled: true`
+# below is the version-controlled switch once auto review is enabled for the
+# repository in the CodeRabbit dashboard.
+
+language: en-US
+early_access: false
+enable_free_tier: true
+
+chat:
+  # Let contributors ask follow-up questions without an @coderabbitai mention.
+  auto_reply: true
+
 reviews:
+  # "chill" keeps feedback focused on real problems instead of style nits.
   profile: chill
+
+  auto_review:
+    # Review pull requests automatically when they are opened or updated.
+    enabled: true
+    # Re-review on each push.
+    auto_incremental_review: true
+    # Pause automatic reviews after this many reviewed commits; comment
+    # `@coderabbitai review` to resume on demand.
+    auto_pause_after_reviewed_commits: 10
+    # Do not review drafts until they are marked ready.
+    drafts: false
+    # The default branch is always covered; list any extra long-lived branches here.
+    base_branches:
+      - "^main$"
+    ignore_title_keywords:
+      - "WIP"
+      - "DO NOT MERGE"
+
+  # Surface skipped/disabled reviews instead of silently passing.
+  review_status: true
+  high_level_summary: true
+  changed_files_summary: true
+  collapse_walkthrough: true
+  sequence_diagrams: false
+  poem: false
+  estimate_code_review_effort: false
+  assess_linked_issues: true
+
+  # Leave labels, reviewers and approvals to humans.
+  auto_apply_labels: false
+  auto_assign_reviewers: false
+  auto_approvals:
+    enabled: false
+
+  path_filters:
+    # Generated Dart / build output.
+    - "!**/*.g.dart"
+    - "!**/*.freezed.dart"
+    - "!**/*.gr.dart"
+    - "!**/*.mocks.dart"
+    - "!**/*.pb.dart"
+    - "!**/generated/**"
+    - "!**/build/**"
+    - "!**/.dart_tool/**"
+    - "!**/.artifacts/**"
+    # Vendored dependencies, submodules and native build caches.
+    - "!packages/anymex_extension_bridge/**"
+    - "!packages/commentum_client/**"
+    - "!lib/source_engine/inbuilt_sources/**"
+    - "!**/node_modules/**"
+    - "!**/Pods/**"
+    - "!**/.gradle/**"
+    - "!**/DerivedData/**"
+    # Lockfiles and generated launcher/asset binaries.
+    - "!pubspec.lock"
+    - "!**/*.lock"
+    - "!android/app/src/main/res/mipmap*/**"
+    - "!android/app/src/main/res/drawable*/**"
+    - "!ios/Runner/Assets.xcassets/**"
+    - "!**/*.png"
+    - "!**/*.jpg"
+    - "!**/*.jpeg"
+    - "!**/*.webp"
+    - "!**/*.ico"
+    - "!**/*.icns"
+    - "!**/*.ttf"
+    - "!**/*.otf"
+    # Secrets and packaged artifacts must never be reviewed or copied around.
+    - "!**/*.jks"
+    - "!**/*.keystore"
+    - "!**/*.p12"
+    - "!**/*.mobileprovision"
+    - "!**/*.zip"
+    - "!**/*.apk"
+    - "!**/*.aab"
+    - "!**/*.exe"
+    - "!**/*.dmg"
+
+  path_instructions:
+    - path: "lib/**/*.dart"
+      instructions: |
+        This is a Flutter app (Dart, Riverpod 3, go_router 17, media_kit).
+
+        Correctness:
+        - Flag blocking I/O, large JSON parsing or heavy work on the UI isolate.
+        - Check that streams, controllers, timers and subscriptions are cancelled/disposed.
+        - Async gaps must not use BuildContext without a `mounted` check.
+        - Platform code must be guarded (`kIsWeb` before `dart:io` `Platform` checks).
+        - Match the existing feature-first structure under `lib/features/<feature>/`
+          (data/domain/presentation); do not propose new architecture layers.
+
+        Style:
+        - Follow `analysis_options.yaml` (`flutter_lints`); avoid suggesting new packages.
+        - Prefer the surrounding naming and patterns over generic rewrites.
+
+    - path: "test/**/*.dart"
+      instructions: |
+        Tests must be deterministic and hermetic.
+        - Flag real network calls, real delays/sleeps and polling loops.
+        - Prefer fake async and explicit pumps over wall-clock waits.
+        - Check that tests do not leak timers, sockets or global provider state.
+
+    - path: ".github/workflows/**"
+      instructions: |
+        - Third-party actions must be pinned to a major version or SHA.
+        - Flag secrets echoed to logs and overly broad `permissions`.
+        - Check trigger filters: documentation/CI-only changes should not build
+          or publish a release, and release jobs must not run on forks.
+        - Keep the Flutter version aligned with `.fvmrc` (3.35.7).
+
+    - path: "pubspec.yaml"
+      instructions: |
+        - Keep the version aligned with CHANGELOG.md and release tags.
+        - Check the Dart/Flutter SDK constraints against `.fvmrc` (Flutter 3.35.7).
+        - Flag git/path dependencies that point at a revision which cannot resolve.
+
+    - path: "{android,ios,linux,macos,windows}/**"
+      instructions: |
+        - Do not change application IDs, bundle identifiers or signing config
+          without an explicit migration note.
+        - Check permission and manifest changes for least privilege.
+        - Keep launcher/adaptive-icon changes consistent across platforms.
+
+    - path: "**/*.md"
+      instructions: |
+        - Focus on incorrect commands, broken links and stale version numbers.
+        - Ignore formatting-only nits (line wrapping, table alignment).
