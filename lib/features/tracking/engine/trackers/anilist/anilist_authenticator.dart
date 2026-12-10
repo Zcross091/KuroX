@@ -1,4 +1,4 @@
-import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_web_auth_2/flutter_web_auth_2.dart';
 import 'package:shonenx/core/network/auth/authenticator.dart';
@@ -27,11 +27,6 @@ class AnilistAuthenticator implements Authenticator {
       (_isDesktop
           ? Env.ANILIST_CLIENT_SECRET_LIST.last
           : Env.ANILIST_CLIENT_SECRET_LIST.first);
-
-  bool get _isCustom =>
-      customCredentials != null && customCredentials!.clientId.isNotEmpty;
-
-  bool get _hasSecret => _clientSecret.trim().isNotEmpty;
 
   // -----------------------------------------------------------------
   // OAuth 2.0 Authorization Code Grant (with PKCE optional; Anilist
