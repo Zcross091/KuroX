@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'dart:convert';
 
 import 'package:flutter_web_auth_2/flutter_web_auth_2.dart';
 import 'package:shonenx/core/network/auth/authenticator.dart';
@@ -33,6 +33,11 @@ class AnilistAuthenticator implements Authenticator {
 
   bool get _hasSecret => _clientSecret.trim().isNotEmpty;
 
+  // -----------------------------------------------------------------
+  // OAuth 2.0 Authorization Code Grant (with PKCE optional; Anilist
+  // currently accepts code grant without code_verifier for public
+  // clients, but we keep the flow simple).
+  // -----------------------------------------------------------------
   @override
   String get redirectUri => 'anilistlogin://callback';
 
@@ -47,14 +52,12 @@ class AnilistAuthenticator implements Authenticator {
 
   @override
   Future<String> performLogin() async {
-    // For default/bundled client (public client ID 51784), always use the standard
-    // Implicit Grant flow (response_type=token). Client secrets must not be used or
-    // required in public mobile/desktop apps, avoiding invalid_client errors.
-    final useImplicitGrant = !_isCustom || !_hasSecret;
-
+    // -----------------------------------------------------------------
+    // 1️⃣  Build the authorize URL using the Authorization Code flow.
+    // -----------------------------------------------------------------
     final authParams = <String, String>{
       'client_id': _clientId,
-      'response_type': useImplicitGrant ? 'token' : 'code',
+      'response_type': 'code',
       'redirect_uri': redirectUri,
     };
 
@@ -71,7 +74,7 @@ class AnilistAuthenticator implements Authenticator {
         ),
       );
     } catch (e) {
-      // If Custom Tabs fails to launch (e.g. no compatible browser found), fallback to in-app WebView
+      // Fallback to in‑app WebView if the system browser cannot be opened
       if (e.toString().contains('no browser') ||
           e.toString().contains('ActivityNotFoundException') ||
           e.toString().contains('Failed to open URL')) {
@@ -88,6 +91,9 @@ class AnilistAuthenticator implements Authenticator {
       }
     }
 
+    // -----------------------------------------------------------------
+    // 2️⃣  Parse the redirect URI – look for ‘code’ in fragment or query
+    // -----------------------------------------------------------------
     final sanitizedResult = result.contains('://')
         ? result
         : result.replaceFirst(':', '://');
@@ -99,43 +105,39 @@ class AnilistAuthenticator implements Authenticator {
 
     // Check for error in redirect
     final error = uri.queryParameters['error'] ?? fragmentParams['error'];
-    final errorDescription = uri.queryParameters['error_description'] ??
-        fragmentParams['error_description'];
+    final errorDescription =
+        uri.queryParameters['error_description'] ?? fragmentParams['error_description'];
     if (error != null && error.isNotEmpty) {
       throw Exception(
         'AniList Auth Error: $error${errorDescription != null ? ' ($errorDescription)' : ''}',
       );
     }
 
-    // Implicit grant returns '#access_token=...' in URL fragment
-    String? accessToken;
-    if (uri.fragment.isNotEmpty) {
-      accessToken = fragmentParams['access_token'];
+    // -----------------------------------------------------------------
+    // 3️⃣  Extract the authorization code
+    // -----------------------------------------------------------------
+    String? code;
+    if (fragmentParams['code'] != null) {
+      code = fragmentParams['code'];
+    } else {
+      code = uri.queryParameters['code'];
     }
-    accessToken ??= uri.queryParameters['access_token'];
-
-    if (accessToken != null && accessToken.isNotEmpty) {
-      return accessToken;
-    }
-
-    if (useImplicitGrant) {
-      throw Exception('AniList Auth Error: Failed to obtain access token.');
-    }
-
-    // If authorization code grant flow with secret
-    final code = uri.queryParameters['code'] ?? fragmentParams['code'];
     if (code == null || code.isEmpty) {
-      throw Exception('AniList Auth Error: Failed to obtain access token or code.');
+      throw Exception(
+          'AniList Auth Error: Failed to obtain authorization code.');
     }
 
+    // -----------------------------------------------------------------
+    // 4️⃣  Exchange the authorization code for an access token
+    // -----------------------------------------------------------------
     final tokenBody = <String, dynamic>{
-      "grant_type": "authorization_code",
-      "client_id": _clientId,
-      "code": code,
-      "redirect_uri": redirectUri,
+      'grant_type': 'authorization_code',
+      'client_id': _clientId,
+      'code': code,
+      'redirect_uri': redirectUri,
     };
     if (_clientSecret.isNotEmpty) {
-      tokenBody["client_secret"] = _clientSecret;
+      tokenBody['client_secret'] = _clientSecret;
     }
 
     final tokenResponse = await _http.post(
@@ -147,12 +149,12 @@ class AnilistAuthenticator implements Authenticator {
       },
     );
 
-    final String? exchangedToken = tokenResponse.json?['access_token'];
+    final String? exchangedToken =
+        tokenResponse.json?['access_token'] ?? tokenResponse.json?['token'];
 
     if (exchangedToken == null || exchangedToken.isEmpty) {
-      final err = tokenResponse.json?['message'] ??
-          tokenResponse.json?['error'] ??
-          tokenResponse.body;
+      final err =
+          tokenResponse.json?['message'] ?? tokenResponse.json?['error'] ?? tokenResponse.body;
       throw Exception('AniList Auth Error: Failed to exchange token ($err).');
     }
 
