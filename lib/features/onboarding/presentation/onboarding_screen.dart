@@ -421,8 +421,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             const SizedBox(height: 6),
             Text(
               isTrackerMode
-                  ? 'â€¢ Tracker Mode: Shows discovery rows (Trending, Popular, etc.) powered by AniList/MAL metadata.'
-                  : 'â€¢ Source Mode: Directly queries installed extension sources for discovery rows on your home feed.',
+                  ? '• Tracker Mode: Shows discovery rows (Trending, Popular, etc.) powered by AniList/MAL metadata.'
+                  : '• Source Mode: Directly queries installed extension sources for discovery rows on your home feed.',
               style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
             ),
             const SizedBox(height: 20),
@@ -816,7 +816,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'â€¢ External Runtime Engines: Connect to Mangayomi, Aniyomi, CloudStream, Kotatsu, and Sora via the extension runtime bridge.\nâ€¢ Inbuilt Sources: KuroX also comes with custom native sources directly integrated into the app.\n\nNote: KuroX uses a minimal customized fork of AnymeXExtensionRuntimeBridge originally created by RyanYuuki.',
+                    '• External Runtime Engines: Connect to Mangayomi, Aniyomi, CloudStream, Kotatsu, and Sora via the extension runtime bridge.\n• Inbuilt Sources: KuroX also comes with custom native sources directly integrated into the app.\n\nNote: KuroX uses a minimal customized fork of AnymeXExtensionRuntimeBridge originally created by RyanYuuki.',
                     style: TextStyle(
                       fontSize: 13,
                       color: cs.onSurfaceVariant,

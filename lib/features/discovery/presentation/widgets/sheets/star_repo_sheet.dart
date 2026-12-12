@@ -68,7 +68,7 @@ class StarRepoSheet extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         Text(
-          'Support the project with a star on GitHub â­',
+          'Support the project with a star on GitHub ⭐',
           style: theme.textTheme.titleMedium?.copyWith(
             color: cs.primary,
             fontWeight: FontWeight.w700,
@@ -110,7 +110,7 @@ class StarRepoSheet extends StatelessWidget {
           ),
           icon: const Icon(Icons.star_rounded, size: 20, color: Colors.black),
           label: const Text(
-            'Star on GitHub â­',
+            'Star on GitHub ⭐',
             style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
           ),
         ),
