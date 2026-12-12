@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,10 +7,8 @@
 
   <!-- Primary SEO Meta Tags -->
   <meta name="title" content="KuroX | Free Open-Source Anime & Manga Client — Stream, Read, Sync">
-  <meta name="description"
-    content="KuroX is a free, open-source anime and manga client. Stream anime via built-in Public API (HiAnime, HStream), read manga from MangaDex, sync watch progress with AniList, MyAnimeList & Simkl. Zero ads, no tracking, GPL-3.0. Supports Android, Windows, Linux, macOS, iOS.">
-  <meta name="keywords"
-    content="kurox, anime client, manga reader, manhua, manhwa, free anime streaming app, open source anime app, anime tracker, manga tracker, public api streaming, anilist sync, myanimelist sync, simkl sync, zero ads, gpl-3.0, android, windows, linux, macos, ios">
+  <meta name="description" content="KuroX is a free, open-source anime and manga client. Stream anime via built-in Public API (HiAnime, HStream), read manga from MangaDex, sync watch progress with AniList, MyAnimeList & Simkl. Zero ads, no tracking, GPL-3.0. Supports Android, Windows, Linux, macOS, iOS.">
+  <meta name="keywords" content="kurox, anime client, manga reader, manhua, manhwa, free anime streaming app, open source anime app, anime tracker, manga tracker, public api streaming, anilist sync, myanimelist sync, simkl sync, zero ads, gpl-3.0, android, windows, linux, macos, ios">
   <meta name="robots" content="index, follow">
   <meta name="author" content="Zcross091">
   <link rel="canonical" href="https://zcross091.github.io/KuroX/">
@@ -21,8 +18,7 @@
   <meta property="og:site_name" content="KuroX">
   <meta property="og:url" content="https://zcross091.github.io/KuroX/">
   <meta property="og:title" content="KuroX | Free Open-Source Anime & Manga Client — Stream, Read, Sync">
-  <meta property="og:description"
-    content="100% free & open-source anime/manga/manhua/manhwa client. Built-in Public API (HiAnime, HStream) & MangaDex, offline reading, AniList/MyAnimeList/Simkl sync. No ads, no tracking. GPL-3.0.">
+  <meta property="og:description" content="100% free & open-source anime/manga/manhua/manhwa client. Built-in Public API (HiAnime, HStream) & MangaDex, offline reading, AniList/MyAnimeList/Simkl sync. No ads, no tracking. GPL-3.0.">
   <meta property="og:image" content="https://zcross091.github.io/KuroX/assets/images/app_icon.png">
   <meta property="og:image:width" content="512">
   <meta property="og:image:height" content="512">
@@ -32,16 +28,13 @@
   <meta property="twitter:card" content="summary_large_image">
   <meta property="twitter:url" content="https://zcross091.github.io/KuroX/">
   <meta property="twitter:title" content="KuroX | Free Open-Source Anime & Manga Client">
-  <meta property="twitter:description"
-    content="Watch anime & read manga/manhua/manhwa free. Native Public API streaming, offline reading, AniList/MyAnimeList/Simkl sync. Zero ads. Open source GPL-3.0.">
+  <meta property="twitter:description" content="Watch anime & read manga/manhua/manhwa free. Native Public API streaming, offline reading, AniList/MyAnimeList/Simkl sync. Zero ads. Open source GPL-3.0.">
   <meta property="twitter:image" content="https://zcross091.github.io/KuroX/assets/images/app_icon.png">
 
   <!-- Google Fonts: Outfit & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap"
-    rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 
   <link rel="icon" type="image/png" href="https://zcross091.github.io/KuroX/assets/images/app_icon.png">
   <link rel="stylesheet" href="style.css">
@@ -76,7 +69,7 @@
     }
   }
   </script>
-  <script type="application/ld+json>
+  <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
@@ -177,293 +170,449 @@
 </head>
 
 <body>
-
-  <!-- Three.js Motion Canvas -->
-  <canvas id="motion-canvas"></canvas>
-
   <!-- Navigation -->
-  <nav class="navbar" id="navbar">
-    <div class="container navbar-inner">
-      <a href="index.html" class="brand-logo" id="nav-brand">
-        <img src="assets/images/app_icon.png" alt="KuroX Logo" class="brand-icon">
+  <nav class="navbar" role="navigation" aria-label="Main navigation">
+    <div class="navbar-inner">
+      <a href="index.html" class="brand-logo" aria-label="KuroX Home">
+        <img src="assets/images/app_icon.png" alt="" class="brand-icon" aria-hidden="true">
         <span>Kuro<span class="text-gradient">X</span></span>
       </a>
+
       <ul class="nav-links">
         <li><a href="#features" class="nav-link">Features</a></li>
-        <li><a href="#download" class="nav-link">Download</a></li>
-        <li><a href="#community" class="nav-link">Community</a></li>
+        <li><a href="#platforms" class="nav-link">Platforms</a></li>
+        <li><a href="#extensions" class="nav-link">Extensions</a></li>
+        <li><a href="#faq" class="nav-link">FAQ</a></li>
       </ul>
+
       <div class="nav-actions">
-        <a href="https://github.com/Zcross091/KuroX" target="_blank" rel="noopener noreferrer"
-          class="btn btn-github-star" id="nav-github-star" title="Star KuroX on GitHub">
-          <span class="star-icon">★</span>
-          <span>Star</span>
-          <span class="github-star-count star-count">...</span>
+        <a href="https://github.com/Zcross091/KuroX" target="_blank" rel="noopener noreferrer" class="btn btn-github" aria-label="View on GitHub">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.305-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
+          <span>GitHub</span>
+          <span class="github-star-count" aria-live="polite">...</span>
         </a>
-        <a href="https://discord.gg/WXrCUpGG2" target="_blank" rel="noopener noreferrer" class="btn btn-discord"
-          id="nav-discord-btn" title="Join Discord Community">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-            <path
-              d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.929 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.894.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z" />
-          </svg>
+        <a href="https://discord.gg/WXrCUpGG2" target="_blank" rel="noopener noreferrer" class="btn btn-discord" aria-label="Join Discord">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.929 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.894.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
           <span>Discord</span>
         </a>
+        <a href="download.html" class="btn btn-primary" aria-label="Download KuroX">Download</a>
       </div>
     </div>
   </nav>
 
   <!-- Hero Section -->
-  <header class="hero-section">
+  <header class="hero" role="banner">
     <div class="container hero-content">
-      <h1 class="hero-title">Stream Anime &amp; Read Manga<br><span class="text-gradient">at Hyperspeed</span></h1>
-      <p class="hero-description">Zero ads. Built-in Public API streaming (HiAnime, HStream) & MangaDex. AniList, MyAnimeList & Simkl sync.</p>
-      <div class="hero-cta">
-        <a href="download.html" class="btn btn-primary">Get KuroX Free</a>
-        <a href="https://github.com/Zcross091/KuroX" target="_blank" rel="noopener noreferrer"
-          class="btn btn-secondary">Star on GitHub</a>
+      <div class="hero-badge" aria-label="Latest release">
+        <span class="current-version-tag" aria-live="polite">v2.1.56</span>
+        <span>Latest Release</span>
       </div>
-      <div class="hero-stats">
-        <div class="stat"><span class="stat-value">1s–3s</span><span class="stat-label">Playback Start</span></div>
-        <div class="stat"><span class="stat-value">100%</span><span class="stat-label">Ad-Free &amp; Open Source</span>
+
+      <h1 class="hero-title">
+        Stream Anime &amp; Read Manga<br>
+        <span class="text-gradient">Without Compromise</span>
+      </h1>
+
+      <p class="hero-description">
+        Built-in sources. Offline reading. AniList, MyAnimeList &amp; Simkl sync.
+        Zero ads. Zero tracking. 100% free &amp; open source.
+      </p>
+
+      <div class="hero-cta">
+        <a href="download.html" class="btn btn-primary btn-lg">Get KuroX Free</a>
+        <a href="https://github.com/Zcross091/KuroX" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-lg">View Source</a>
+      </div>
+
+      <div class="hero-stats" role="list" aria-label="Key statistics">
+        <div class="stat" role="listitem">
+          <span class="stat-value">1–3s</span>
+          <span class="stat-label">Playback Start</span>
         </div>
-        <div class="stat"><span class="stat-value">6</span><span class="stat-label">Windows • Apple • Linux • TV •
-            Android</span></div>
+        <div class="stat" role="listitem">
+          <span class="stat-value">6</span>
+          <span class="stat-label">Platforms</span>
+        </div>
+        <div class="stat" role="listitem">
+          <span class="stat-value">3</span>
+          <span class="stat-label">Trackers</span>
+        </div>
+        <div class="stat" role="listitem">
+          <span class="stat-value">GPL-3.0</span>
+          <span class="stat-label">License</span>
+        </div>
       </div>
     </div>
   </header>
 
-  <!-- OP-XY Inspired Interactive 3D Hardware Stage -->
-  <section class="opxy-stage-section" id="deck-showcase" aria-label="Interactive 3D KuroX Hardware Showcase">
-    <div class="container">
-      <div class="opxy-stage" id="opxy-stage">
-        <canvas id="opxy-canvas"></canvas>
-        <div class="opxy-overlay">
-          <div class="opxy-top-bar">
-            <span class="opxy-badge">KURO-X // MK-II</span>
-            <p class="opxy-tagline">an anime player, a manga reader,<br>and a tracker sync engine. one client, all platforms.</p>
-          </div>
-          <div class="opxy-bottom-bar">
-            <div class="opxy-brand-block">
-              <div class="opxy-display-title">KURO–X</div>
-              <div class="opxy-display-sub">native hls player &nbsp;•&nbsp; p2p swarm &nbsp;•&nbsp; 6 platforms</div>
-            </div>
-            <div class="opxy-mode-bar" role="tablist" aria-label="Deck Modes">
-              <button class="opxy-mode-btn active" data-mode="0" type="button">01 STREAM</button>
-              <button class="opxy-mode-btn" data-mode="1" type="button">02 TRACK</button>
-              <button class="opxy-mode-btn" data-mode="2" type="button">03 VAULT</button>
-              <button class="opxy-mode-btn" data-mode="3" type="button">04 EXTEND</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Motion Modules Section -->
-  <section class="section modules-section" id="modules">
-    <div class="container">
-      <div class="section-header">
-        <div class="section-tag">Built with Motion</div>
-        <h2 class="section-title">KuroX in Motion</h2>
-        <p class="section-description">A fluid, living client that moves as fast as your watching.</p>
-      </div>
-      <div class="modules-grid">
-        <div class="module-card reveal">
-          <div class="module-icon">🎬</div>
-          <h3 class="module-title">Native Streaming</h3>
-          <p class="module-text">1s–3s playback start via native Public API — no scraper lag.</p>
-        </div>
-        <div class="module-card reveal">
-          <div class="module-icon">📊</div>
-          <h3 class="module-title">Tracker Sync</h3>
-          <p class="module-text">Two-way sync with AniList, MyAnimeList & Simkl.</p>
-        </div>
-        <div class="module-card reveal">
-          <div class="module-icon">🔒</div>
-          <h3 class="module-title">App Lock</h3>
-          <p class="module-text">Biometric & PIN lock protects your library and history.</p>
-        </div>
-        <div class="module-card reveal">
-          <div class="module-icon">📊</div>
-          <h3 class="module-title">Tracker Sync</h3>
-          <p class="module-text">Two-way sync with AniList, MyAnimeList & Simkl.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <!-- Core Features -->
-  <section class="section" id="features">
+  <section class="section" id="features" aria-labelledby="features-title">
     <div class="container">
-      <div class="section-header">
-        <div class="section-tag">Powerful Architecture</div>
-        <h2 class="section-title">Engineered for True Anime Enthusiasts</h2>
-      </div>
-      <div class="features-grid">
-        <article class="feature-card">
-          <div class="feature-icon-wrapper">⚡</div>
-          <h3 class="feature-title">Instant Native Player</h3>
-          <p class="feature-text">1s–3s playback start with HLS native engine. No third-party scraper lag or broken
-            webview timeouts.</p>
+      <header class="section-header">
+        <span class="section-tag">Core Features</span>
+        <h2 class="section-title" id="features-title">Built for How You Watch &amp; Read</h2>
+        <p class="section-desc">Every feature exists because we use KuroX daily. No bloat, no compromises.</p>
+      </header>
+
+      <div class="grid-4" role="list">
+        <article class="card reveal reveal-1" role="listitem">
+          <div class="card-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"></polygon><rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect></svg>
+          </div>
+          <h3 class="card-title">Instant Native Player</h3>
+          <p class="card-text">1–3 second playback start via native HLS engine. Built-in Public API (HiAnime, HStream) — no scraper lag, no webview timeouts.</p>
         </article>
-        <article class="feature-card">
-          <div class="feature-icon-wrapper">🔌</div>
-          <h3 class="feature-title">Community Extensions</h3>
-          <p class="feature-text">Install Aniyomi, CloudStream, Kotatsu, Mangayomi, Sora repositories from Settings → Extensions for more sources.</p>
+
+        <article class="card reveal reveal-2" role="listitem">
+          <div class="card-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+          </div>
+          <h3 class="card-title">Offline Downloads</h3>
+          <p class="card-text">Save full episodes and manga chapters for offline viewing. Perfect for flights, commutes, or spotty connections.</p>
         </article>
-        <article class="feature-card">
-          <div class="feature-icon-wrapper">🔒</div>
-          <h3 class="feature-title">Biometric & PIN Lock</h3>
-          <p class="feature-text">Hardware-level authentication (fingerprint, face unlock, PIN) protects your bookmarks
-            and viewing history.</p>
+
+        <article class="card reveal reveal-3" role="listitem">
+          <div class="card-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+          </div>
+          <h3 class="card-title">Tracker Sync</h3>
+          <p class="card-text">Two-way progress sync with AniList, MyAnimeList &amp; Simkl. Automatic the moment credits roll — no manual updates.</p>
         </article>
-        <article class="feature-card">
-          <div class="feature-icon-wrapper">📊</div>
-          <h3 class="feature-title">Tracker Sync</h3>
-          <p class="feature-text">Two-way progress tracking with AniList, MyAnimeList, and Simkl. Automatic sync the
-            moment credits roll.</p>
+
+        <article class="card reveal reveal-4" role="listitem">
+          <div class="card-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="2" ry="2"></rect><path d="M12 6v12M6 12h12"></path></svg>
+          </div>
+          <h3 class="card-title">App Lock</h3>
+          <p class="card-text">Biometric (fingerprint, Face ID) or PIN lock protects your library and history. Hardware-backed where available.</p>
+        </article>
+
+        <article class="card reveal reveal-5" role="listitem">
+          <div class="card-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+          </div>
+          <h3 class="card-title">MangaDex Built-In</h3>
+          <p class="card-text">First-class manga, manhua &amp; manhwa reader with MangaDex source. Vertical scroll, double-page spreads, offline reading.</p>
+        </article>
+
+        <article class="card reveal reveal-6" role="listitem">
+          <div class="card-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+          </div>
+          <h3 class="card-title">Season Navigator</h3>
+          <p class="card-text">Jump between seasons, sequels, and spin-offs directly from a title page. Never lose track of watch order.</p>
+        </article>
+
+        <article class="card reveal" role="listitem">
+          <div class="card-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+          </div>
+          <h3 class="card-title">Discord Rich Presence</h3>
+          <p class="card-text">Show what you're watching with episode progress, cover art, and deep links. Works automatically on desktop.</p>
+        </article>
+
+        <article class="card reveal" role="listitem">
+          <div class="card-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 14.21 3 3 3 0 0 0 17 8"></path></svg>
+          </div>
+          <h3 class="card-title">Debrid Support</h3>
+          <p class="card-text">Real-Debrid, AllDebrid, Premiumize integration for cached 4K streams. Paste your token and watch instantly.</p>
         </article>
       </div>
     </div>
   </section>
 
-  <!-- Download Callout -->
-  <section class="section" id="download" style="padding: 4rem 0;">
+  <!-- Platforms -->
+  <section class="section" id="platforms" aria-labelledby="platforms-title" style="background: var(--bg-secondary);">
     <div class="container">
-      <div class="download-callout">
-        <h2>Get KuroX</h2>
-        <p>Available for Windows, Apple (macOS &amp; iOS), Linux, Android TV, and Android. 100% free and open-source.
-        </p>
-        <a href="download.html" class="btn btn-primary" style="width: 100%; padding: 16px; font-size: 1.1rem;">Download
-          for All Platforms</a>
+      <header class="section-header">
+        <span class="section-tag">Availability</span>
+        <h2 class="section-title" id="platforms-title">Every Platform You Use</h2>
+        <p class="section-desc">Native builds for each ecosystem — no Electron wrappers, no compromises.</p>
+      </header>
+
+      <div class="grid-3" role="list">
+        <article class="card reveal reveal-1" role="listitem" style="text-align: center; padding: 2.5rem 2rem;">
+          <div class="card-icon" style="margin: 0 auto 1rem;" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M17.523 15.341a.833.833 0 0 1-.83-.833.834.834 0 0 1 .83-.833.834.834 0 0 1 .834.833.834.834 0 0 1-.834.833m-11.046 0a.833.833 0 0 1-.833-.833.834.834 0 0 1 .833-.833.834.834 0 0 1 .834.833.834.834 0 0 1-.834.833M17.9 9.878l1.782-3.087a.406.406 0 0 0-.148-.553.407.407 0 0 0-.554.148L17.16 9.53a12.518 12.518 0 0 0-5.16-.957c-1.848 0-3.585.348-5.16.957L5.02 6.386a.408.408 0 0 0-.554-.148.406.406 0 0 0-.148.553l1.782 3.087C2.474 11.97.027 15.65.027 19.972h23.946c0-4.323-2.447-8.002-6.073-10.094"/></svg>
+          </div>
+          <h3 class="card-title">Android &amp; Android TV</h3>
+          <p class="card-text">Universal APK (all architectures), Arm64, Arm-v7a, x86_64. Minimum Android 6.0. Sideload on TV via USB or network.</p>
+        </article>
+
+        <article class="card reveal reveal-2" role="listitem" style="text-align: center; padding: 2.5rem 2rem;">
+          <div class="card-icon" style="margin: 0 auto 1rem;" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M0 3.449L9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.9-1.801"/></svg>
+          </div>
+          <h3 class="card-title">Windows 10 / 11</h3>
+          <p class="card-text">Inno Setup installer (.exe) with auto-updater, Discord RPC, Start Menu shortcuts. Portable ZIP for USB/zero-install.</p>
+        </article>
+
+        <article class="card reveal reveal-3" role="listitem" style="text-align: center; padding: 2.5rem 2rem;">
+          <div class="card-icon" style="margin: 0 auto 1rem;" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12.003 0c-2.482 0-4.495 2.013-4.495 4.495 0 1.05.362 2.015.968 2.782-.871.492-1.637 1.155-2.25 1.948-.22-.162-.489-.258-.782-.258-1.077 0-1.95 1.085-1.95 2.423 0 1.026.516 1.895 1.258 2.235-.062.395-.098.8-.098 1.213 0 4.965 3.328 8.99 7.35 8.99s7.35-4.025 7.35-8.99c0-.413-.036-.818-.098-1.213.742-.34 1.258-1.209 1.258-2.235 0-1.338-.873-2.423-1.95-2.423-.293 0-.562.096-.782.258-.613-.793-1.379-1.456-2.25-1.948.606-.767.968-1.732.968-2.782 0-2.482-2.013-4.495-4.495-4.495z"/></svg>
+          </div>
+          <h3 class="card-title">Linux</h3>
+          <p class="card-text">Tarball (.tar.gz) &amp; Zip for x86_64. Works on Arch, Ubuntu, Debian, Fedora, openSUSE, Manjaro. GTK3/libmpv deps.</p>
+        </article>
+
+        <article class="card reveal reveal-4" role="listitem" style="text-align: center; padding: 2.5rem 2rem;">
+          <div class="card-icon" style="margin: 0 auto 1rem;" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.37c.61-.75 1.04-1.8 0.92-2.85-.9.04-2.02.6-2.66 1.35-.56.65-.99 1.68-.85 2.69 1.01.08 2-.45 2.59-1.19z"/></svg>
+          </div>
+          <h3 class="card-title">macOS (Universal)</h3>
+          <p class="card-text">Universal binary for Apple Silicon (M1–M4) &amp; Intel. Native window controls, keyboard shortcuts, Discord RPC. Run <code>xattr -cr</code> if Gatekeeper blocks.</p>
+        </article>
+
+        <article class="card reveal reveal-5" role="listitem" style="text-align: center; padding: 2.5rem 2rem;">
+          <div class="card-icon" style="margin: 0 auto 1rem;" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.37c.61-.75 1.04-1.8 0.92-2.85-.9.04-2.02.6-2.66 1.35-.56.65-.99 1.68-.85 2.69 1.01.08 2-.45 2.59-1.19z"/></svg>
+          </div>
+          <h3 class="card-title">iOS / iPadOS</h3>
+          <p class="card-text">Unsigned IPA (~36 MB) for sideloading via AltStore, SideStore, Sideloadly, TrollStore, Scarlet, Feather. iOS 14+.</p>
+        </article>
+
+        <article class="card reveal reveal-6" role="listitem" style="text-align: center; padding: 2.5rem 2rem;">
+          <div class="card-icon" style="margin: 0 auto 1rem;" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10zm0-2a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm-1-6.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm0 3.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/></svg>
+          </div>
+          <h3 class="card-title">One Codebase</h3>
+          <p class="card-text">Flutter 3.35, Dart 3.9. Single source tree compiles to all platforms. Consistent behavior, shared features.</p>
+        </article>
+      </div>
+
+      <div style="text-align: center; margin-top: 3rem;">
+        <a href="download.html" class="btn btn-primary btn-lg">View All Downloads</a>
       </div>
     </div>
   </section>
 
-  <!-- Community -->
-  <section class="section" id="community">
+  <!-- Extensions -->
+  <section class="section" id="extensions" aria-labelledby="extensions-title">
     <div class="container">
-      <div class="community-banner">
-        <h2>Support KuroX with a GitHub Star ⭐</h2>
-        <p>KuroX is 100% free and open-source software built for the anime community. Starring helps more fans discover
-          an ad-free experience.</p>
-        <div class="community-actions">
-          <a href="https://github.com/Zcross091/KuroX" target="_blank" rel="noopener noreferrer"
-            class="btn btn-github-star" style="padding: 12px 24px; font-size: 0.95rem;">Star Repository</a>
-          <a href="https://discord.gg/WXrCUpGG2" target="_blank" rel="noopener noreferrer" class="btn btn-discord"
-            style="padding: 12px 24px; font-size: 0.95rem;">Join Discord</a>
-          <a href="download.html" class="btn btn-primary" style="padding: 12px 24px; font-size: 0.95rem;">Download</a>
-        </div>
+      <header class="section-header">
+        <span class="section-tag">Extensibility</span>
+        <h2 class="section-title" id="extensions-title">Community Extensions</h2>
+        <p class="section-desc">Not enough sources? Install community repositories from five supported engines — all managed in-app.</p>
+      </header>
+
+      <div class="grid-3" role="list">
+        <article class="card reveal reveal-1" role="listitem" style="text-align: center;">
+          <div class="card-icon" style="margin: 0 auto 1rem;">📦</div>
+          <h3 class="card-title">Aniyomi</h3>
+          <p class="card-text">Massive anime &amp; manga repository ecosystem. Standard <code>index.min.json</code> format.</p>
+        </article>
+        <article class="card reveal reveal-2" role="listitem" style="text-align: center;">
+          <div class="card-icon" style="margin: 0 auto 1rem;">☁️</div>
+          <h3 class="card-title">CloudStream</h3>
+          <p class="card-text">Movies, TV shows, and anime extensions. Multi-source aggregation.</p>
+        </article>
+        <article class="card reveal reveal-3" role="listitem" style="text-align: center;">
+          <div class="card-icon" style="margin: 0 auto 1rem;">📚</div>
+          <h3 class="card-title">Kotatsu</h3>
+          <p class="card-text">Dedicated manga parser format. Clean, fast, specialized for reading.</p>
+        </article>
+        <article class="card reveal reveal-4" role="listitem" style="text-align: center;">
+          <div class="card-icon" style="margin: 0 auto 1rem;">🎌</div>
+          <h3 class="card-title">Mangayomi</h3>
+          <p class="card-text">Dart-eval runtime. Anime, manga, and light novels in one engine.</p>
+        </article>
+        <article class="card reveal reveal-5" role="listitem" style="text-align: center;">
+          <div class="card-icon" style="margin: 0 auto 1rem;">✨</div>
+          <h3 class="card-title">Sora</h3>
+          <p class="card-text">Modern source format for anime, manga, and novels. Actively maintained.</p>
+        </article>
+        <article class="card reveal reveal-6" role="listitem" style="text-align: center;">
+          <div class="card-icon" style="margin: 0 auto 1rem;">📋</div>
+          <h3 class="card-title">Curated Manifest</h3>
+          <p class="card-text">KuroX ships <code>kurox_repository.json</code> — vetted repos auto-added on first launch, refreshable anytime.</p>
+        </article>
+      </div>
+
+      <div style="text-align: center; margin-top: 2.5rem;">
+        <a href="docs/extensions.md" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">Extension Developer Docs</a>
+        <a href="download.html" class="btn btn-primary" style="margin-left: 0.75rem;">Try KuroX →</a>
       </div>
     </div>
   </section>
 
-  <!-- Frequently Asked Questions -->
-  <section class="section" id="faq">
+  <!-- CTA / Download -->
+  <section class="section" style="background: linear-gradient(135deg, var(--fg-primary) 0%, #2d2520 100%); text-align: center;" aria-labelledby="cta-title">
     <div class="container">
-      <div class="section-header">
-        <div class="section-tag">Need Help?</div>
-        <h2 class="section-title">Frequently Asked Questions</h2>
+      <h2 id="cta-title" style="color: var(--fg-on-dark); font-size: clamp(2rem, 4vw, 3rem); margin-bottom: 1rem;">Ready to Watch &amp; Read Free?</h2>
+      <p style="color: rgba(250,247,243,0.75); font-size: 1.1rem; max-width: 560px; margin: 0 auto 2.5rem;">No accounts. No ads. No tracking. Just download and start.</p>
+      <div style="display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap;">
+        <a href="download.html" class="btn btn-primary btn-lg" style="background: var(--accent);">Download KuroX</a>
+        <a href="https://github.com/Zcross091/KuroX" target="_blank" rel="noopener noreferrer" class="btn btn-lg" style="background: transparent; border: 1px solid rgba(255,255,255,0.2); color: var(--fg-on-dark);">Star on GitHub</a>
       </div>
-      <div class="faq-list">
-        <div class="faq-item">
-          <button class="faq-question"><span>What is KuroX?</span><span class="faq-chevron">▼</span></button>
-          <div class="faq-answer">
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section" id="faq" aria-labelledby="faq-title">
+    <div class="container">
+      <header class="section-header">
+        <span class="section-tag">Questions?</span>
+        <h2 class="section-title" id="faq-title">Frequently Asked</h2>
+      </header>
+
+      <div class="faq-list" role="region" aria-label="Frequently asked questions">
+        <details class="faq-item" role="group">
+          <summary class="faq-question" role="button" aria-expanded="false">
+            <span>What is KuroX?</span>
+            <span class="faq-chevron" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </span>
+          </summary>
+          <div class="faq-answer" role="content">
             <p>KuroX is a free, open-source anime and manga client built with Flutter. It provides built-in streaming via Public API (HiAnime, HStream) and MangaDex, offline downloads, and syncs watch/read progress with AniList, MyAnimeList, and Simkl.</p>
           </div>
-        </div>
-        <div class="faq-item">
-          <button class="faq-question"><span>Is KuroX completely free with zero ads?</span><span
-              class="faq-chevron">▼</span></button>
-          <div class="faq-answer">
+        </details>
+
+        <details class="faq-item" role="group">
+          <summary class="faq-question" role="button" aria-expanded="false">
+            <span>Is KuroX completely free with zero ads?</span>
+            <span class="faq-chevron" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </span>
+          </summary>
+          <div class="faq-answer" role="content">
             <p>Yes. KuroX is 100% free and open-source under the GPL-3.0 license. There are no subscriptions, paywalls, banner ads, popup ads, or tracking cookies.</p>
           </div>
-        </div>
-        <div class="faq-item">
-          <button class="faq-question"><span>How do I install KuroX on Android and Android TV?</span><span
-              class="faq-chevron">▼</span></button>
-          <div class="faq-answer">
+        </details>
+
+        <details class="faq-item" role="group">
+          <summary class="faq-question" role="button" aria-expanded="false">
+            <span>How do I install KuroX on Android and Android TV?</span>
+            <span class="faq-chevron" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </span>
+          </summary>
+          <div class="faq-answer" role="content">
             <p>Visit the Download page, tap Universal APK (or Arm64 for modern phones), and your browser downloads the APK. Enable 'Install from Unknown Sources' if prompted. For Android TV, sideload using apps like 'Send Files to TV' or a USB drive.</p>
           </div>
-        </div>
-        <div class="faq-item">
-          <button class="faq-question"><span>Which platforms does KuroX support?</span><span
-              class="faq-chevron">▼</span></button>
-          <div class="faq-answer">
+        </details>
+
+        <details class="faq-item" role="group">
+          <summary class="faq-question" role="button" aria-expanded="false">
+            <span>Which platforms does KuroX support?</span>
+            <span class="faq-chevron" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </span>
+          </summary>
+          <div class="faq-answer" role="content">
             <p>KuroX supports Android (phones, tablets, TV), Android TV, Windows 10/11, Linux (tar.gz/zip), macOS (Universal arm64+x86_64), and iOS/iPadOS via sideload IPA (AltStore, Sideloadly, TrollStore, Scarlet).</p>
           </div>
-        </div>
-        <div class="faq-item">
-          <button class="faq-question"><span>Does KuroX support manga, manhua, and manhwa reading?</span><span
-              class="faq-chevron">▼</span></button>
-          <div class="faq-answer">
+        </details>
+
+        <details class="faq-item" role="group">
+          <summary class="faq-question" role="button" aria-expanded="false">
+            <span>Does KuroX support manga, manhua, and manhwa reading?</span>
+            <span class="faq-chevron" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </span>
+          </summary>
+          <div class="faq-answer" role="content">
             <p>Yes. KuroX includes a built-in manga reader with offline download support for manga, manhua, and manhwa, and syncs reading progress with AniList, MyAnimeList, and Simkl alongside anime watch history.</p>
           </div>
-        </div>
-        <div class="faq-item">
-          <button class="faq-question"><span>Does KuroX support community extensions?</span><span
-              class="faq-chevron">▼</span></button>
-          <div class="faq-answer">
+        </details>
+
+        <details class="faq-item" role="group">
+          <summary class="faq-question" role="button" aria-expanded="false">
+            <span>Does KuroX support community extensions?</span>
+            <span class="faq-chevron" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </span>
+          </summary>
+          <div class="faq-answer" role="content">
             <p>Yes. KuroX supports community extensions for Aniyomi, CloudStream, Kotatsu, Mangayomi, and Sora engines via the extension bridge in Settings → Extensions.</p>
           </div>
-        </div>
+        </details>
+
+        <details class="faq-item" role="group">
+          <summary class="faq-question" role="button" aria-expanded="false">
+            <span>Is KuroX safe to download?</span>
+            <span class="faq-chevron" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </span>
+          </summary>
+          <div class="faq-answer" role="content">
+            <p>Yes. KuroX is 100% open-source under GPL-3.0 — every build is compiled from publicly auditable code with a verified stable release keystore. Downloads come directly from official GitHub releases; no third-party mirrors or bundled installers.</p>
+          </div>
+        </details>
+
+        <details class="faq-item" role="group">
+          <summary class="faq-question" role="button" aria-expanded="false">
+            <span>Why does Windows SmartScreen warn about the installer?</span>
+            <span class="faq-chevron" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </span>
+          </summary>
+          <div class="faq-answer" role="content">
+            <p>KuroX is free open-source software without a paid code-signing certificate, so Windows shows its standard "unrecognized app" notice. Click "More info" → "Run anyway". The installer is the same verified build published on GitHub for every user.</p>
+          </div>
+        </details>
       </div>
     </div>
   </section>
 
   <!-- Footer -->
-  <footer class="footer">
+  <footer class="footer" role="contentinfo">
     <div class="container">
-      <div class="footer-content">
+      <div class="footer-grid">
         <div class="footer-brand">
           <a href="index.html" class="brand-logo">
-            <img src="assets/images/app_icon.png" alt="KuroX Logo" class="brand-icon">
+            <img src="assets/images/app_icon.png" alt="" class="brand-icon" aria-hidden="true">
             <span>Kuro<span class="text-gradient">X</span></span>
           </a>
           <p>Free, open-source anime streaming and manga reading client. Fast, private, ad-free, and cross-platform.</p>
         </div>
+
         <div class="footer-col">
           <h4>Download</h4>
           <ul>
             <li><a href="download.html">Android APK &amp; TV</a></li>
-            <li><a href="download.html">Windows Setup</a></li>
-            <li><a href="download.html">Linux Package</a></li>
+            <li><a href="download.html">Windows Setup / Portable</a></li>
+            <li><a href="download.html">Linux Tarball / Zip</a></li>
             <li><a href="download.html">macOS Universal</a></li>
             <li><a href="download.html">iOS Sideload IPA</a></li>
           </ul>
         </div>
+
         <div class="footer-col">
           <h4>Community</h4>
           <ul>
-            <li><a href="https://github.com/Zcross091/KuroX" target="_blank" rel="noopener noreferrer">GitHub
-                Repository</a></li>
+            <li><a href="https://github.com/Zcross091/KuroX" target="_blank" rel="noopener noreferrer">GitHub Repository</a></li>
             <li><a href="https://discord.gg/WXrCUpGG2" target="_blank" rel="noopener noreferrer">Discord Server</a></li>
-            <li><a href="https://github.com/Zcross091/KuroX/issues" target="_blank" rel="noopener noreferrer">Issue
-                Tracker</a></li>
-            <li><a href="https://github.com/Zcross091/KuroX/releases" target="_blank" rel="noopener noreferrer">Release
-                Archive</a></li>
+            <li><a href="https://github.com/Zcross091/KuroX/issues" target="_blank" rel="noopener noreferrer">Issue Tracker</a></li>
+            <li><a href="https://github.com/Zcross091/KuroX/releases" target="_blank" rel="noopener noreferrer">Release Archive</a></li>
           </ul>
         </div>
+
         <div class="footer-col">
           <h4>Open Source</h4>
           <ul>
-            <li><a href="https://github.com/Zcross091/KuroX/blob/main/LICENSE" target="_blank"
-                rel="noopener noreferrer">GPL-3.0 License</a></li>
+            <li><a href="https://github.com/Zcross091/KuroX/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">GPL-3.0 License</a></li>
+            <li><a href="https://github.com/Zcross091/KuroX/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">Contributing Guide</a></li>
+            <li><a href="docs/extensions.md" target="_blank" rel="noopener noreferrer">Extension Docs</a></li>
             <li><a href="sitemap.xml">Sitemap</a></li>
           </ul>
         </div>
       </div>
+
       <div class="footer-bottom">
         <div>© 2026 KuroX Project. Released under the GNU General Public License v3.0.</div>
-        <div>KuroX does not host media content. All streams and catalogs are provided by community sources and public APIs.</div>
+        <div class="footer-links">
+          <a href="https://github.com/Zcross091/KuroX" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="https://discord.gg/WXrCUpGG2" target="_blank" rel="noopener noreferrer">Discord</a>
+          <a href="index.html">Home</a>
+        </div>
       </div>
     </div>
   </footer>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"
-    integrity="sha384-qOkzR5Ke/XkQxuGVJ9hpFEpDlcoLtWwVYhnJf06cLIZa2vaIptSqaubivErzmD5O"
-    crossorigin="anonymous"></script>
+  <!-- Toast Container -->
+  <div id="download-toast" class="toast" role="status" aria-live="polite" aria-hidden="true"></div>
+
   <script src="main.js"></script>
 </body>
-
 </html>

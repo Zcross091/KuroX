@@ -181,81 +181,75 @@
   </script>
 </head>
 <body>
-
-  <!-- Three.js Motion Canvas -->
-  <canvas id="motion-canvas"></canvas>
-
-  <!-- Navigation Bar -->
-  <nav class="navbar" id="navbar">
-    <div class="container navbar-inner">
-      <a href="index.html" class="brand-logo" id="nav-brand">
-        <img src="assets/images/app_icon.png" alt="KuroX Logo" class="brand-icon">
+  <!-- Navigation -->
+  <nav class="navbar" role="navigation" aria-label="Main navigation">
+    <div class="navbar-inner">
+      <a href="index.html" class="brand-logo" aria-label="KuroX Home">
+        <img src="assets/images/app_icon.png" alt="" class="brand-icon" aria-hidden="true">
         <span>Kuro<span class="text-gradient">X</span></span>
       </a>
 
       <ul class="nav-links">
         <li><a href="index.html" class="nav-link">Home</a></li>
-        <li><a href="index.html#modules" class="nav-link">Features</a></li>
-        <li><a href="index.html#community" class="nav-link">Community</a></li>
+        <li><a href="index.html#features" class="nav-link">Features</a></li>
+        <li><a href="index.html#extensions" class="nav-link">Extensions</a></li>
         <li><a href="#faq" class="nav-link">FAQ</a></li>
       </ul>
 
       <div class="nav-actions">
-        <!-- Live GitHub Star Button -->
-        <a href="https://github.com/Zcross091/KuroX" target="_blank" rel="noopener noreferrer" class="btn btn-github-star" id="nav-github-star" title="Star KuroX on GitHub">
-          <span class="star-icon">★</span>
-          <span>Star</span>
-          <span class="github-star-count star-count">...</span>
+        <a href="https://github.com/Zcross091/KuroX" target="_blank" rel="noopener noreferrer" class="btn btn-github" aria-label="View on GitHub">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.305-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
+          <span>GitHub</span>
+          <span class="github-star-count" aria-live="polite">...</span>
         </a>
-
-        <!-- Discord Link -->
-        <a href="https://discord.gg/WXrCUpGG2" target="_blank" rel="noopener noreferrer" class="btn btn-discord" id="nav-discord-btn" title="Join Discord Community">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.929 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.894.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+        <a href="https://discord.gg/WXrCUpGG2" target="_blank" rel="noopener noreferrer" class="btn btn-discord" aria-label="Join Discord">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.929 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.894.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
           <span>Discord</span>
         </a>
       </div>
     </div>
   </nav>
 
-  <!-- Download Portal Hero -->
-  <header class="download-hero">
+  <!-- Download Hero -->
+  <header class="download-hero" role="banner">
     <div class="container">
-      <div class="os-detector-banner" id="detected-os-badge">
-        <span class="badge-pulse"></span>
-        <span>Detecting your device and operating system...</span>
+      <div class="os-badge" id="detected-os-badge" aria-live="polite">
+        <span>Detecting your device…</span>
       </div>
 
-      <h1 class="hero-title" style="margin: 12px 0 16px;">
-        Download <span class="text-gradient">KuroX</span> <span class="current-version-tag">v2.1.25+1</span>
+      <h1 class="hero-title" style="margin-bottom: 0.75rem;">
+        Download <span class="text-gradient">KuroX</span>
+        <span class="current-version-tag" style="font-size: 1rem; font-weight: 500; margin-left: 0.75rem; padding: 0.25rem 0.75rem; background: var(--accent-light); color: var(--accent); border-radius: 999px;">v2.1.56</span>
       </h1>
-      <p class="hero-description" style="max-width: 650px; margin: 0 auto 36px;">
-        Tap your preferred build below to start downloading directly. Built-in Public API (HiAnime, HStream) & MangaDex, offline reading, AniList/MyAnimeList/Simkl sync.
+
+      <p class="hero-description" style="max-width: 650px; margin: 0 auto 2.5rem;">
+        Tap your preferred build below to start downloading directly. Built-in Public API (HiAnime, HStream) &amp; MangaDex, offline reading, AniList/MyAnimeList/Simkl sync.
       </p>
 
       <!-- Platform Selection Tabs -->
-      <div class="download-tabs">
-        <button class="tab-btn active" data-os="android" onclick="switchTab('android')">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.523 15.341a.833.833 0 0 1-.83-.833.834.834 0 0 1 .83-.833.834.834 0 0 1 .834.833.834.834 0 0 1-.834.833m-11.046 0a.833.833 0 0 1-.833-.833.834.834 0 0 1 .833-.833.834.834 0 0 1 .834.833.834.834 0 0 1-.834.833M17.9 9.878l1.782-3.087a.406.406 0 0 0-.148-.553.407.407 0 0 0-.554.148L17.16 9.53a12.518 12.518 0 0 0-5.16-.957c-1.848 0-3.585.348-5.16.957L5.02 6.386a.408.408 0 0 0-.554-.148.406.406 0 0 0-.148.553l1.782 3.087C2.474 11.97.027 15.65.027 19.972h23.946c0-4.323-2.447-8.002-6.073-10.094"/></svg>
-          <span>Android & TV</span>
+      <div class="download-tabs" role="tablist" aria-label="Platform selection">
+        <button class="tab-btn active" data-os="android" role="tab" aria-selected="true" aria-controls="panel-android" id="tab-android" onclick="switchTab('android')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.523 15.341a.833.833 0 0 1-.83-.833.834.834 0 0 1 .83-.833.834.834 0 0 1 .834.833.834.834 0 0 1-.834.833m-11.046 0a.833.833 0 0 1-.833-.833.834.834 0 0 1 .833-.833.834.834 0 0 1 .834.833.834.834 0 0 1-.834.833M17.9 9.878l1.782-3.087a.406.406 0 0 0-.148-.553.407.407 0 0 0-.554.148L17.16 9.53a12.518 12.518 0 0 0-5.16-.957c-1.848 0-3.585.348-5.16.957L5.02 6.386a.408.408 0 0 0-.554-.148.406.406 0 0 0-.148.553l1.782 3.087C2.474 11.97.027 15.65.027 19.972h23.946c0-4.323-2.447-8.002-6.073-10.094"/></svg>
+          <span>Android &amp; TV</span>
         </button>
 
-        <button class="tab-btn" data-os="windows" onclick="switchTab('windows')">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M0 3.449L9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.9-1.801"/></svg>
+        <button class="tab-btn" data-os="windows" role="tab" aria-selected="false" aria-controls="panel-windows" id="tab-windows" onclick="switchTab('windows')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M0 3.449L9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.9-1.801"/></svg>
           <span>Windows</span>
         </button>
 
-        <button class="tab-btn" data-os="linux" onclick="switchTab('linux')">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.003 0c-2.482 0-4.495 2.013-4.495 4.495 0 1.05.362 2.015.968 2.782-.871.492-1.637 1.155-2.25 1.948-.22-.162-.489-.258-.782-.258-1.077 0-1.95 1.085-1.95 2.423 0 1.026.516 1.895 1.258 2.235-.062.395-.098.8-.098 1.213 0 4.965 3.328 8.99 7.35 8.99s7.35-4.025 7.35-8.99c0-.413-.036-.818-.098-1.213.742-.34 1.258-1.209 1.258-2.235 0-1.338-.873-2.423-1.95-2.423-.293 0-.562.096-.782.258-.613-.793-1.379-1.456-2.25-1.948.606-.767.968-1.732.968-2.782 0-2.482-2.013-4.495-4.495-4.495z"/></svg>
+        <button class="tab-btn" data-os="linux" role="tab" aria-selected="false" aria-controls="panel-linux" id="tab-linux" onclick="switchTab('linux')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.003 0c-2.482 0-4.495 2.013-4.495 4.495 0 1.05.362 2.015.968 2.782-.871.492-1.637 1.155-2.25 1.948-.22-.162-.489-.258-.782-.258-1.077 0-1.95 1.085-1.95 2.423 0 1.026.516 1.895 1.258 2.235-.062.395-.098.8-.098 1.213 0 4.965 3.328 8.99 7.35 8.99s7.35-4.025 7.35-8.99c0-.413-.036-.818-.098-1.213.742-.34 1.258-1.209 1.258-2.235 0-1.338-.873-2.423-1.95-2.423-.293 0-.562.096-.782.258-.613-.793-1.379-1.456-2.25-1.948.606-.767.968-1.732.968-2.782 0-2.482-2.013-4.495-4.495-4.495z"/></svg>
           <span>Linux</span>
         </button>
 
-        <button class="tab-btn" data-os="macos" onclick="switchTab('macos')">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.37c.61-.75 1.04-1.8 0.92-2.85-.9.04-2.02.6-2.66 1.35-.56.65-.99 1.68-.85 2.69 1.01.08 2-.45 2.59-1.19z"/></svg>
+        <button class="tab-btn" data-os="macos" role="tab" aria-selected="false" aria-controls="panel-macos" id="tab-macos" onclick="switchTab('macos')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.37c.61-.75 1.04-1.8 0.92-2.85-.9.04-2.02.6-2.66 1.35-.56.65-.99 1.68-.85 2.69 1.01.08 2-.45 2.59-1.19z"/></svg>
           <span>macOS</span>
         </button>
 
-        <button class="tab-btn" data-os="ios" onclick="switchTab('ios')">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.37c.61-.75 1.04-1.8 0.92-2.85-.9.04-2.02.6-2.66 1.35-.56.65-.99 1.68-.85 2.69 1.01.08 2-.45 2.59-1.19z"/></svg>
+        <button class="tab-btn" data-os="ios" role="tab" aria-selected="false" aria-controls="panel-ios" id="tab-ios" onclick="switchTab('ios')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.37c.61-.75 1.04-1.8 0.92-2.85-.9.04-2.02.6-2.66 1.35-.56.65-.99 1.68-.85 2.69 1.01.08 2-.45 2.59-1.19z"/></svg>
           <span>iOS / iPadOS</span>
         </button>
       </div>
@@ -263,92 +257,76 @@
   </header>
 
   <!-- Download Panels -->
-  <main class="container" style="padding-bottom: 80px;">
+  <main class="container" style="padding-bottom: 5rem;">
 
     <!-- ==================== ANDROID PANEL ==================== -->
-    <section class="download-platform-panel active" id="panel-android">
-      <div class="download-cards-grid">
-        <!-- Universal APK (Highlighted / Recommended) -->
-        <div class="download-card recommended">
-          <div class="badge-recommended">Recommended</div>
-          <div class="download-card-header">
-            <span class="card-os-tag">Universal Android & TV</span>
-            <h3 class="card-title">Universal APK</h3>
-            <p class="card-desc">
-              All-in-one APK package with native libraries for all processors. Best for Android TV sideloading, tablets, and phones.
-            </p>
-          </div>
-          <ul class="card-meta-list">
+    <section class="download-panel active" id="panel-android" role="tabpanel" aria-labelledby="tab-android">
+      <div class="download-grid">
+        <!-- Universal APK (Recommended) -->
+        <div class="download-card featured">
+          <span class="badge-featured">Recommended</span>
+          <span class="card-tag">Universal Android &amp; TV</span>
+          <h3 class="card-title">Universal APK</h3>
+          <p class="card-desc">All-in-one APK with native libraries for all processors. Best for Android TV sideloading, tablets, and phones.</p>
+          <ul class="card-meta">
             <li><span>Architecture</span><span>Universal (All Devices)</span></li>
             <li><span>File Size</span><span>~85.4 MB</span></li>
             <li><span>Minimum Android</span><span>Android 6.0+ (API 23)</span></li>
             <li><span>Signature</span><span>Verified Stable Keystore</span></li>
           </ul>
-          <button class="download-btn-direct cyan" onclick="triggerDirectDownload('android-universal')" id="btn-dl-universal">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <button class="download-btn primary" onclick="triggerDirectDownload('android-universal')" id="btn-dl-universal">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             <span>Download Universal APK</span>
           </button>
         </div>
 
         <!-- Arm64-v8a APK -->
         <div class="download-card">
-          <div class="download-card-header">
-            <span class="card-os-tag">Modern Smartphones</span>
-            <h3 class="card-title">Arm64-v8a APK</h3>
-            <p class="card-desc">
-              Compact high-speed binary tailored exclusively for modern 64-bit Android smartphones. Smaller download and faster launch.
-            </p>
-          </div>
-          <ul class="card-meta-list">
+          <span class="card-tag">Modern Smartphones</span>
+          <h3 class="card-title">Arm64-v8a APK</h3>
+          <p class="card-desc">Compact high-speed binary tailored exclusively for modern 64-bit Android smartphones. Smaller download and faster launch.</p>
+          <ul class="card-meta">
             <li><span>Architecture</span><span>64-bit (arm64-v8a)</span></li>
             <li><span>File Size</span><span>~33.7 MB</span></li>
             <li><span>Recommended For</span><span>Phones made after 2018</span></li>
             <li><span>Signature</span><span>Verified Stable Keystore</span></li>
           </ul>
-          <button class="download-btn-direct" onclick="triggerDirectDownload('android-arm64')" id="btn-dl-arm64">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <button class="download-btn" onclick="triggerDirectDownload('android-arm64')" id="btn-dl-arm64">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             <span>Download Arm64 APK</span>
           </button>
         </div>
 
         <!-- Armeabi-v7a APK -->
         <div class="download-card">
-          <div class="download-card-header">
-            <span class="card-os-tag">Legacy Devices</span>
-            <h3 class="card-title">Armeabi-v7a APK</h3>
-            <p class="card-desc">
-              Tailored specifically for older 32-bit smartphones, legacy smart displays, and budget Android devices.
-            </p>
-          </div>
-          <ul class="card-meta-list">
+          <span class="card-tag">Legacy Devices</span>
+          <h3 class="card-title">Armeabi-v7a APK</h3>
+          <p class="card-desc">Tailored specifically for older 32-bit smartphones, legacy smart displays, and budget Android devices.</p>
+          <ul class="card-meta">
             <li><span>Architecture</span><span>32-bit (armeabi-v7a)</span></li>
             <li><span>File Size</span><span>~32.8 MB</span></li>
             <li><span>Recommended For</span><span>Legacy 32-bit hardware</span></li>
             <li><span>Signature</span><span>Verified Stable Keystore</span></li>
           </ul>
-          <button class="download-btn-direct" onclick="triggerDirectDownload('android-armv7')" id="btn-dl-armv7">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <button class="download-btn" onclick="triggerDirectDownload('android-armv7')" id="btn-dl-armv7">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             <span>Download Arm-v7a APK</span>
           </button>
         </div>
 
         <!-- x86_64 APK -->
         <div class="download-card">
-          <div class="download-card-header">
-            <span class="card-os-tag">Emulators & Chromebooks</span>
-            <h3 class="card-title">x86_64 APK</h3>
-            <p class="card-desc">
-              Native Intel and AMD x86 architecture. Ideal for Android Studio emulators, BlueStacks, LDPlayer, and ChromeOS devices.
-            </p>
-          </div>
-          <ul class="card-meta-list">
+          <span class="card-tag">Emulators &amp; Chromebooks</span>
+          <h3 class="card-title">x86_64 APK</h3>
+          <p class="card-desc">Native Intel and AMD x86 architecture. Ideal for Android Studio emulators, BlueStacks, LDPlayer, and ChromeOS devices.</p>
+          <ul class="card-meta">
             <li><span>Architecture</span><span>Intel/AMD (x86_64)</span></li>
             <li><span>File Size</span><span>~35.3 MB</span></li>
-            <li><span>Recommended For</span><span>Chromebooks & Emulators</span></li>
+            <li><span>Recommended For</span><span>Chromebooks &amp; Emulators</span></li>
             <li><span>Signature</span><span>Verified Stable Keystore</span></li>
           </ul>
-          <button class="download-btn-direct" onclick="triggerDirectDownload('android-x86')" id="btn-dl-x86">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <button class="download-btn" onclick="triggerDirectDownload('android-x86')" id="btn-dl-x86">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             <span>Download x86_64 APK</span>
           </button>
         </div>
@@ -356,47 +334,39 @@
     </section>
 
     <!-- ==================== WINDOWS PANEL ==================== -->
-    <section class="download-platform-panel" id="panel-windows">
-      <div class="download-cards-grid" style="grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));">
+    <section class="download-panel" id="panel-windows" role="tabpanel" aria-labelledby="tab-windows" hidden>
+      <div class="download-grid" style="grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));">
         <!-- Windows Setup (Recommended) -->
-        <div class="download-card recommended">
-          <div class="badge-recommended">Recommended</div>
-          <div class="download-card-header">
-            <span class="card-os-tag">Windows 10 / 11</span>
-            <h3 class="card-title">Windows Setup (.exe)</h3>
-            <p class="card-desc">
-              Official Inno Setup installer. Automatically creates Start Menu shortcuts, desktop icons, and enables Discord Rich Presence integration.
-            </p>
-          </div>
-          <ul class="card-meta-list">
+        <div class="download-card featured">
+          <span class="badge-featured">Recommended</span>
+          <span class="card-tag">Windows 10 / 11</span>
+          <h3 class="card-title">Windows Setup (.exe)</h3>
+          <p class="card-desc">Official Inno Setup installer. Automatically creates Start Menu shortcuts, desktop icons, and enables Discord Rich Presence integration.</p>
+          <ul class="card-meta">
             <li><span>Format</span><span>Standard Executable (.exe)</span></li>
             <li><span>File Size</span><span>~35.9 MB</span></li>
             <li><span>Supported OS</span><span>Windows 10, Windows 11 (64-bit)</span></li>
             <li><span>Features</span><span>Auto-updater, Discord RPC, Shortcuts</span></li>
           </ul>
-          <button class="download-btn-direct cyan" onclick="triggerDirectDownload('windows-setup')" id="btn-dl-win-setup">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <button class="download-btn primary" onclick="triggerDirectDownload('windows-setup')" id="btn-dl-win-setup">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             <span>Download Windows Installer (.exe)</span>
           </button>
         </div>
 
         <!-- Windows Portable ZIP -->
         <div class="download-card">
-          <div class="download-card-header">
-            <span class="card-os-tag">Zero Installation</span>
-            <h3 class="card-title">Windows Portable (.zip)</h3>
-            <p class="card-desc">
-              Standalone portable archive. Extract to any directory or USB flash drive and run without admin privileges.
-            </p>
-          </div>
-          <ul class="card-meta-list">
+          <span class="card-tag">Zero Installation</span>
+          <h3 class="card-title">Windows Portable (.zip)</h3>
+          <p class="card-desc">Standalone portable archive. Extract to any directory or USB flash drive and run without admin privileges.</p>
+          <ul class="card-meta">
             <li><span>Format</span><span>ZIP Compressed Archive (.zip)</span></li>
             <li><span>File Size</span><span>~46.0 MB</span></li>
             <li><span>Supported OS</span><span>Windows 10, Windows 11 (64-bit)</span></li>
             <li><span>Installation</span><span>None required (Portable)</span></li>
           </ul>
-          <button class="download-btn-direct" onclick="triggerDirectDownload('windows-portable')" id="btn-dl-win-portable">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <button class="download-btn" onclick="triggerDirectDownload('windows-portable')" id="btn-dl-win-portable">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             <span>Download Portable (.zip)</span>
           </button>
         </div>
@@ -404,47 +374,39 @@
     </section>
 
     <!-- ==================== LINUX PANEL ==================== -->
-    <section class="download-platform-panel" id="panel-linux">
-      <div class="download-cards-grid" style="grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));">
+    <section class="download-panel" id="panel-linux" role="tabpanel" aria-labelledby="tab-linux" hidden>
+      <div class="download-grid" style="grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));">
         <!-- Linux Tarball -->
-        <div class="download-card recommended">
-          <div class="badge-recommended">Recommended</div>
-          <div class="download-card-header">
-            <span class="card-os-tag">Linux Distributions</span>
-            <h3 class="card-title">Linux Tarball (.tar.gz)</h3>
-            <p class="card-desc">
-              Universal binary release compiled with native Wayland/X11 support. Compatible with Arch Linux, Ubuntu, Debian, Fedora, openSUSE, and Manjaro.
-            </p>
-          </div>
-          <ul class="card-meta-list">
+        <div class="download-card featured">
+          <span class="badge-featured">Recommended</span>
+          <span class="card-tag">Linux Distributions</span>
+          <h3 class="card-title">Linux Tarball (.tar.gz)</h3>
+          <p class="card-desc">Universal binary release compiled with native Wayland/X11 support. Compatible with Arch Linux, Ubuntu, Debian, Fedora, openSUSE, and Manjaro.</p>
+          <ul class="card-meta">
             <li><span>Format</span><span>Compressed Tarball (.tar.gz)</span></li>
             <li><span>File Size</span><span>~93.4 MB</span></li>
             <li><span>Architecture</span><span>x86_64 (64-bit)</span></li>
             <li><span>Dependencies</span><span>Standard GTK3 / libmpv</span></li>
           </ul>
-          <button class="download-btn-direct cyan" onclick="triggerDirectDownload('linux-tar')" id="btn-dl-linux-tar">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <button class="download-btn primary" onclick="triggerDirectDownload('linux-tar')" id="btn-dl-linux-tar">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             <span>Download Linux Tarball (.tar.gz)</span>
           </button>
         </div>
 
         <!-- Linux Zip Archive -->
         <div class="download-card">
-          <div class="download-card-header">
-            <span class="card-os-tag">Universal Archive</span>
-            <h3 class="card-title">Linux Zip (.zip)</h3>
-            <p class="card-desc">
-              Standard zip format containing all required binary executables and shared runtime libraries.
-            </p>
-          </div>
-          <ul class="card-meta-list">
+          <span class="card-tag">Universal Archive</span>
+          <h3 class="card-title">Linux Zip (.zip)</h3>
+          <p class="card-desc">Standard zip format containing all required binary executables and shared runtime libraries.</p>
+          <ul class="card-meta">
             <li><span>Format</span><span>Standard Zip (.zip)</span></li>
             <li><span>File Size</span><span>~93.4 MB</span></li>
             <li><span>Architecture</span><span>x86_64 (64-bit)</span></li>
             <li><span>Permissions</span><span>chmod +x kurox</span></li>
           </ul>
-          <button class="download-btn-direct" onclick="triggerDirectDownload('linux-zip')" id="btn-dl-linux-zip">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <button class="download-btn" onclick="triggerDirectDownload('linux-zip')" id="btn-dl-linux-zip">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             <span>Download Linux Zip (.zip)</span>
           </button>
         </div>
@@ -452,46 +414,38 @@
     </section>
 
     <!-- ==================== MACOS PANEL ==================== -->
-    <section class="download-platform-panel" id="panel-macos">
-      <div class="download-cards-grid" style="grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));">
+    <section class="download-panel" id="panel-macos" role="tabpanel" aria-labelledby="tab-macos" hidden>
+      <div class="download-grid" style="grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));">
         <!-- macOS Universal Bundle -->
-        <div class="download-card recommended">
-          <div class="badge-recommended">Recommended</div>
-          <div class="download-card-header">
-            <span class="card-os-tag">Apple Silicon & Intel</span>
-            <h3 class="card-title">macOS Universal (.zip)</h3>
-            <p class="card-desc">
-              Universal binary compiled for both Apple Silicon (M1/M2/M3/M4) and Intel Macs. Includes native macOS window controls, keyboard shortcuts, and Discord RPC.
-            </p>
-          </div>
-          <ul class="card-meta-list">
+        <div class="download-card featured">
+          <span class="badge-featured">Recommended</span>
+          <span class="card-tag">Apple Silicon &amp; Intel</span>
+          <h3 class="card-title">macOS Universal (.zip)</h3>
+          <p class="card-desc">Universal binary compiled for both Apple Silicon (M1/M2/M3/M4) and Intel Macs. Includes native macOS window controls, keyboard shortcuts, and Discord RPC.</p>
+          <ul class="card-meta">
             <li><span>Architecture</span><span>Universal Binary (arm64 + x86_64)</span></li>
             <li><span>File Size</span><span>~67.0 MB</span></li>
             <li><span>Minimum macOS</span><span>macOS 10.15 Catalina or newer</span></li>
-            <li><span>Tested On</span><span>macOS Sonoma (14) & Sequoia (15)</span></li>
+            <li><span>Tested On</span><span>macOS Sonoma (14) &amp; Sequoia (15)</span></li>
           </ul>
-          <button class="download-btn-direct cyan" onclick="triggerDirectDownload('macos-zip')" id="btn-dl-macos-zip">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <button class="download-btn primary" onclick="triggerDirectDownload('macos-zip')" id="btn-dl-macos-zip">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             <span>Download macOS Universal (.zip)</span>
           </button>
         </div>
 
         <!-- macOS Gatekeeper Note Card -->
         <div class="download-card">
-          <div class="download-card-header">
-            <span class="card-os-tag">First Run Guide</span>
-            <h3 class="card-title">Open-Source Gatekeeper Tip</h3>
-            <p class="card-desc">
-              Because KuroX is community-driven open source without paid Apple Developer notarization, macOS may show an unverified developer prompt.
-            </p>
-          </div>
-          <ul class="card-meta-list">
+          <span class="card-tag">First Run Guide</span>
+          <h3 class="card-title">Open-Source Gatekeeper Tip</h3>
+          <p class="card-desc">Because KuroX is community-driven open source without paid Apple Developer notarization, macOS may show an unverified developer prompt.</p>
+          <ul class="card-meta">
             <li><span>Quick Fix</span><span>Right-click app → select <strong>Open</strong></span></li>
             <li><span>Terminal Option</span><span><code>xattr -cr /Applications/KuroX.app</code></span></li>
-            <li><span>Security</span><span>100% open source & inspectable code</span></li>
+            <li><span>Security</span><span>100% open source &amp; inspectable code</span></li>
             <li><span>License</span><span>GPL-3.0 Free Software</span></li>
           </ul>
-          <a href="#guide-macos" class="download-btn-direct" style="text-align: center; text-decoration: none;">
+          <a href="#guide-macos" class="download-btn" style="text-align: center; text-decoration: none; background: var(--accent-light); color: var(--accent);">
             <span>Read macOS Setup Guide ↓</span>
           </a>
         </div>
@@ -499,46 +453,38 @@
     </section>
 
     <!-- ==================== IOS PANEL ==================== -->
-    <section class="download-platform-panel" id="panel-ios">
-      <div class="download-cards-grid" style="grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));">
+    <section class="download-panel" id="panel-ios" role="tabpanel" aria-labelledby="tab-ios" hidden>
+      <div class="download-grid" style="grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));">
         <!-- iOS Sideload IPA -->
-        <div class="download-card recommended">
-          <div class="badge-recommended">Lightweight (~36 MB)</div>
-          <div class="download-card-header">
-            <span class="card-os-tag">iPhone & iPad</span>
-            <h3 class="card-title">iOS Sideload IPA (.ipa)</h3>
-            <p class="card-desc">
-              Ultra-lightweight native iOS package compiled with symbol obfuscation and icon tree-shaking. Compatible with all popular sideloading utilities.
-            </p>
-          </div>
-          <ul class="card-meta-list">
+        <div class="download-card featured">
+          <span class="badge-featured">Lightweight (~36 MB)</span>
+          <span class="card-tag">iPhone &amp; iPad</span>
+          <h3 class="card-title">iOS Sideload IPA (.ipa)</h3>
+          <p class="card-desc">Ultra-lightweight native iOS package compiled with symbol obfuscation and icon tree-shaking. Compatible with all popular sideloading utilities.</p>
+          <ul class="card-meta">
             <li><span>File Format</span><span>Standard Sideload IPA (.ipa)</span></li>
-            <li><span>File Size</span><span>~36.0 MB (Stripped & Optimized)</span></li>
+            <li><span>File Size</span><span>~36.0 MB (Stripped &amp; Optimized)</span></li>
             <li><span>Minimum iOS</span><span>iOS 14.0 or newer</span></li>
             <li><span>Features</span><span>Gesture controls, AniSkip, Background Audio, P2P QR scanner</span></li>
           </ul>
-          <button class="download-btn-direct cyan" onclick="triggerDirectDownload('ios-ipa')" id="btn-dl-ios-ipa">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <button class="download-btn primary" onclick="triggerDirectDownload('ios-ipa')" id="btn-dl-ios-ipa">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             <span>Download iOS IPA (.ipa)</span>
           </button>
         </div>
 
         <!-- Sideloading Compatibility Guide -->
         <div class="download-card">
-          <div class="download-card-header">
-            <span class="card-os-tag">Installation Tools</span>
-            <h3 class="card-title">Compatible Sideloaders</h3>
-            <p class="card-desc">
-              Install the IPA file using any of the following free tools with your personal Apple ID:
-            </p>
-          </div>
-          <ul class="card-meta-list">
-            <li><span>AltStore / SideStore</span><span>Wirelessly sign & auto-refresh</span></li>
-            <li><span>Sideloadly</span><span>Simple drag & drop via PC or Mac</span></li>
+          <span class="card-tag">Installation Tools</span>
+          <h3 class="card-title">Compatible Sideloaders</h3>
+          <p class="card-desc">Install the IPA file using any of the following free tools with your personal Apple ID:</p>
+          <ul class="card-meta">
+            <li><span>AltStore / SideStore</span><span>Wirelessly sign &amp; auto-refresh</span></li>
+            <li><span>Sideloadly</span><span>Simple drag &amp; drop via PC or Mac</span></li>
             <li><span>TrollStore</span><span>Permanent signing (iOS 14.0–17.0)</span></li>
             <li><span>Scarlet / Feather / Esign</span><span>Direct on-device signing</span></li>
           </ul>
-          <a href="#guide-ios" class="download-btn-direct" style="text-align: center; text-decoration: none;">
+          <a href="#guide-ios" class="download-btn" style="text-align: center; text-decoration: none; background: var(--accent-light); color: var(--accent);">
             <span>Read Sideload Instructions ↓</span>
           </a>
         </div>
@@ -546,113 +492,147 @@
     </section>
 
     <!-- Installation & Verification Guide -->
-    <section class="section" style="padding-top: 40px;">
-      <div class="section-header">
-        <div class="section-tag">Quick Start</div>
-        <h2 class="section-title">Installation Guides</h2>
+    <section class="section" style="padding-top: 2rem; padding-bottom: 0;" aria-labelledby="guides-title">
+      <div class="container">
+        <header class="section-header">
+          <span class="section-tag">Quick Start</span>
+          <h2 class="section-title" id="guides-title">Installation Guides</h2>
+        </header>
+
+        <div class="guide-grid">
+          <div class="guide-card reveal reveal-1">
+            <div class="guide-icon" aria-hidden="true">📱</div>
+            <h3 class="guide-title">Android &amp; Android TV</h3>
+            <ol class="guide-steps" style="counter-reset: step-counter;">
+              <li>Tap the download button above to save the APK directly.</li>
+              <li>When opening, tap "Settings" and toggle <strong>"Allow from this source"</strong> if prompted.</li>
+              <li>Tap <strong>Install</strong>. Future updates install cleanly without deleting old versions thanks to our permanent release keystore.</li>
+            </ol>
+          </div>
+
+          <div class="guide-card reveal reveal-2">
+            <div class="guide-icon" aria-hidden="true">🪟</div>
+            <h3 class="guide-title">Windows 10 &amp; 11</h3>
+            <ol class="guide-steps" style="counter-reset: step-counter;">
+              <li>Download <strong>KuroX-windows-setup.exe</strong>.</li>
+              <li>If Windows SmartScreen displays "Windows protected your PC", click <strong>"More info"</strong> and select <strong>"Run anyway"</strong>.</li>
+              <li>Follow the quick setup wizard. KuroX will automatically register with Discord for Rich Presence!</li>
+            </ol>
+          </div>
+
+          <div class="guide-card reveal reveal-3">
+            <div class="guide-icon" aria-hidden="true">🐧</div>
+            <h3 class="guide-title">Linux Desktop</h3>
+            <ol class="guide-steps" style="counter-reset: step-counter;">
+              <li>Extract the tarball: <code>tar -xzf KuroX-v2.1.56-linux-x86_64.tar.gz</code></li>
+              <li>Navigate to directory: <code>cd bundle</code></li>
+              <li>Grant execution rights and launch: <code>chmod +x kurox && ./kurox</code></li>
+            </ol>
+          </div>
+
+          <div class="guide-card reveal reveal-4" id="guide-macos">
+            <div class="guide-icon" aria-hidden="true">🍏</div>
+            <h3 class="guide-title">macOS (Apple Silicon &amp; Intel)</h3>
+            <ol class="guide-steps" style="counter-reset: step-counter;">
+              <li>Download <strong>KuroX-macos-universal.zip</strong> and extract it.</li>
+              <li>Drag <strong>KuroX.app</strong> into your <strong>/Applications</strong> folder.</li>
+              <li>Right-click <strong>KuroX.app</strong> and click <strong>Open</strong> (or run <code>xattr -cr /Applications/KuroX.app</code> in Terminal to bypass Gatekeeper).</li>
+            </ol>
+          </div>
+
+          <div class="guide-card reveal reveal-5" id="guide-ios">
+            <div class="guide-icon" aria-hidden="true">📱</div>
+            <h3 class="guide-title">iOS &amp; iPadOS (Sideloading)</h3>
+            <ol class="guide-steps" style="counter-reset: step-counter;">
+              <li>Download <strong>KuroX-ios-unsigned.ipa</strong> to your iPhone/iPad or computer.</li>
+              <li>Open <strong>AltStore</strong>, <strong>Sideloadly</strong>, or <strong>SideStore</strong> and select the downloaded IPA.</li>
+              <li>Sign in with your free Apple ID to sign and install. On your iPhone, go to <strong>Settings → General → VPN &amp; Device Management</strong> and tap "Trust".</li>
+            </ol>
+          </div>
+        </div>
       </div>
+    </section>
 
-      <div class="features-grid" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));">
-        <div class="feature-card">
-          <div class="feature-icon-wrapper">📱</div>
-          <h3 class="feature-title">Android & Android TV</h3>
-          <p class="feature-text">
-            1. Tap the download button above to save the APK directly.<br>
-            2. When opening, tap "Settings" and toggle <strong>"Allow from this source"</strong> if prompted.<br>
-            3. Tap <strong>Install</strong>. Future updates install cleanly without deleting old versions thanks to our permanent release keystore.
-          </p>
-        </div>
+    <!-- FAQ -->
+    <section class="section" id="faq" style="padding-top: 1rem;" aria-labelledby="faq-title">
+      <div class="container">
+        <header class="section-header">
+          <span class="section-tag">Need Help?</span>
+          <h2 class="section-title" id="faq-title">Download &amp; Installation FAQ</h2>
+        </header>
 
-        <div class="feature-card">
-          <div class="feature-icon-wrapper">🪟</div>
-          <h3 class="feature-title">Windows 10 & 11</h3>
-          <p class="feature-text">
-            1. Download <strong>KuroX-windows-setup.exe</strong>.<br>
-            2. If Windows SmartScreen displays "Windows protected your PC", click <strong>"More info"</strong> and select <strong>"Run anyway"</strong>.<br>
-            3. Follow the quick setup wizard. KuroX will automatically register with Discord for Rich Presence!
-          </p>
-        </div>
+        <div class="faq-list" role="region" aria-label="Frequently asked questions">
+          <details class="faq-item" role="group">
+            <summary class="faq-question" role="button" aria-expanded="false">
+              <span>Is KuroX safe to download and install?</span>
+              <span class="faq-chevron" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+            </summary>
+            <div class="faq-answer" role="content"><p>Yes. KuroX is 100% open-source under GPL-3.0 — every build is compiled from publicly auditable code with a verified stable release keystore. Downloads come directly from the official GitHub releases; there are no third-party mirrors or bundled installers.</p></div>
+          </details>
 
-        <div class="feature-card">
-          <div class="feature-icon-wrapper">🐧</div>
-          <h3 class="feature-title">Linux Desktop</h3>
-          <p class="feature-text">
-            1. Extract the tarball: <code>tar -xzf KuroX-v2.1.25+1-linux-x86_64.tar.gz</code><br>
-            2. Navigate to directory: <code>cd bundle</code><br>
-            3. Grant execution rights and launch: <code>chmod +x kurox && ./kurox</code>
-          </p>
-        </div>
+          <details class="faq-item" role="group">
+            <summary class="faq-question" role="button" aria-expanded="false">
+              <span>Which Android APK should I choose?</span>
+              <span class="faq-chevron" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+            </summary>
+            <div class="faq-answer" role="content"><p>Pick the Arm64-v8a APK if you have a phone made after 2018 (the vast majority today). Choose Universal APK for Android TV, tablets, or if you are unsure — it works on every device. Armeabi-v7a is for legacy 32-bit hardware, and x86_64 is for Chromebooks and emulators.</p></div>
+          </details>
 
-        <div class="feature-card" id="guide-macos">
-          <div class="feature-icon-wrapper">🍏</div>
-          <h3 class="feature-title">macOS (Apple Silicon & Intel)</h3>
-          <p class="feature-text">
-            1. Download <strong>KuroX-macos-universal.zip</strong> and extract it.<br>
-            2. Drag <strong>KuroX.app</strong> into your <strong>/Applications</strong> folder.<br>
-            3. Right-click <strong>KuroX.app</strong> and click <strong>Open</strong> (or run <code>xattr -cr /Applications/KuroX.app</code> in Terminal to bypass Gatekeeper).
-          </p>
-        </div>
+          <details class="faq-item" role="group">
+            <summary class="faq-question" role="button" aria-expanded="false">
+              <span>Why does Windows SmartScreen warn me about the installer?</span>
+              <span class="faq-chevron" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+            </summary>
+            <div class="faq-answer" role="content"><p>KuroX is free open-source software without a paid code-signing certificate, so Windows shows its standard "unrecognized app" notice. Click "More info" → "Run anyway". The installer is the same verified build published on GitHub for every user.</p></div>
+          </details>
 
-        <div class="feature-card" id="guide-ios">
-          <div class="feature-icon-wrapper">📱</div>
-          <h3 class="feature-title">iOS & iPadOS (Sideloading)</h3>
-          <p class="feature-text">
-            1. Download <strong>KuroX-ios-unsigned.ipa</strong> to your iPhone/iPad or computer.<br>
-            2. Open <strong>AltStore</strong>, <strong>Sideloadly</strong>, or <strong>SideStore</strong> and select the downloaded IPA.<br>
-            3. Sign in with your free Apple ID to sign and install. On your iPhone, go to <strong>Settings → General → VPN & Device Management</strong> and tap "Trust".
-          </p>
+          <details class="faq-item" role="group">
+            <summary class="faq-question" role="button" aria-expanded="false">
+              <span>How do I install the iOS IPA on my iPhone or iPad?</span>
+              <span class="faq-chevron" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+            </summary>
+            <div class="faq-answer" role="content"><p>Download the IPA and sideload it with a free tool such as AltStore, SideStore, or Sideloadly using your personal Apple ID, then trust the developer profile under Settings → General → VPN &amp; Device Management. TrollStore offers permanent signing on iOS 14.0–17.0.</p></div>
+          </details>
+
+          <details class="faq-item" role="group">
+            <summary class="faq-question" role="button" aria-expanded="false">
+              <span>Is KuroX really free? Are there ads or subscriptions?</span>
+              <span class="faq-chevron" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+            </summary>
+            <div class="faq-answer" role="content"><p>KuroX is completely free under the GPL-3.0 license. There are no subscriptions, paywalls, banner ads, popup ads, or tracking cookies — the project is maintained by the community for the anime and manga community.</p></div>
+          </details>
+
+          <details class="faq-item" role="group">
+            <summary class="faq-question" role="button" aria-expanded="false">
+              <span>Does KuroX support manga, manhua, and manhwa reading?</span>
+              <span class="faq-chevron" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+            </summary>
+            <div class="faq-answer" role="content"><p>Yes! KuroX includes a built-in reader with offline download support for manga, manhua, and manhwa, and syncs reading progress with AniList, MyAnimeList, and Simkl alongside your anime watch history.</p></div>
+          </details>
+
+          <details class="faq-item" role="group">
+            <summary class="faq-question" role="button" aria-expanded="false">
+              <span>Does KuroX support community extensions?</span>
+              <span class="faq-chevron" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+            </summary>
+            <div class="faq-answer" role="content"><p>Yes. KuroX supports community extensions for Aniyomi, CloudStream, Kotatsu, Mangayomi, and Sora engines via the extension bridge in Settings → Extensions.</p></div>
+          </details>
         </div>
       </div>
     </section>
 
   </main>
 
-  <!-- Frequently Asked Questions -->
-  <section class="section" id="faq" style="padding-top: 0;">
-    <div class="container">
-      <div class="section-header">
-        <div class="section-tag">Need Help?</div>
-        <h2 class="section-title">Download &amp; Installation FAQ</h2>
-      </div>
-      <div class="faq-list">
-        <div class="faq-item">
-          <button class="faq-question"><span>Is KuroX safe to download and install?</span><span class="faq-chevron">▼</span></button>
-          <div class="faq-answer"><p>Yes. KuroX is 100% open-source under GPL-3.0 — every build is compiled from publicly auditable code with a verified stable release keystore. Downloads come directly from the official GitHub releases; there are no third-party mirrors or bundled installers.</p></div>
-        </div>
-        <div class="faq-item">
-          <button class="faq-question"><span>Which Android APK should I choose?</span><span class="faq-chevron">▼</span></button>
-          <div class="faq-answer"><p>Pick the Arm64-v8a APK if you have a phone made after 2018 (the vast majority today). Choose Universal APK for Android TV, tablets, or if you are unsure — it works on every device. Armeabi-v7a is for legacy 32-bit hardware, and x86_64 is for Chromebooks and emulators.</p></div>
-        </div>
-        <div class="faq-item">
-          <button class="faq-question"><span>Why does Windows SmartScreen warn me about the installer?</span><span class="faq-chevron">▼</span></button>
-          <div class="faq-answer"><p>KuroX is free open-source software without a paid code-signing certificate, so Windows shows its standard "unrecognized app" notice. Click "More info" → "Run anyway". The installer is the same verified build published on GitHub for every user.</p></div>
-        </div>
-        <div class="faq-item">
-          <button class="faq-question"><span>How do I install the iOS IPA on my iPhone or iPad?</span><span class="faq-chevron">▼</span></button>
-          <div class="faq-answer"><p>Download the IPA and sideload it with a free tool such as AltStore, SideStore, or Sideloadly using your personal Apple ID, then trust the developer profile under Settings → General → VPN &amp; Device Management. TrollStore offers permanent signing on iOS 14.0–17.0.</p></div>
-        </div>
-        <div class="faq-item">
-          <button class="faq-question"><span>Is KuroX really free? Are there ads or subscriptions?</span><span class="faq-chevron">▼</span></button>
-          <div class="faq-answer"><p>KuroX is completely free under the GPL-3.0 license. There are no subscriptions, paywalls, banner ads, popup ads, or tracking cookies — the project is maintained by the community for the anime and manga community.</p></div>
-        </div>
-        <div class="faq-item">
-          <button class="faq-question"><span>Does KuroX support manga, manhua, and manhwa reading?</span><span class="faq-chevron">▼</span></button>
-          <div class="faq-answer"><p>Yes! KuroX includes a built-in reader with offline download support for manga, manhua, and manhwa, and syncs reading progress with AniList, MyAnimeList, and Simkl alongside your anime watch history.</p></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <!-- Footer -->
-  <footer class="footer">
+  <footer class="footer" role="contentinfo">
     <div class="container">
-      <div class="footer-bottom" style="border-top: none; padding-top: 0;">
+      <div class="footer-bottom">
         <div>
           <a href="index.html" class="brand-logo" style="display: inline-flex; font-size: 1.1rem; margin-right: 16px;">
-            <img src="assets/images/app_icon.png" alt="KuroX Logo" class="brand-icon" style="width: 26px; height: 26px;">
+            <img src="assets/images/app_icon.png" alt="KuroX Logo" class="brand-icon" style="width: 26px; height: 26px;" aria-hidden="true">
             <span>Kuro<span class="text-gradient">X</span></span>
           </a>
-          © 2026 KuroX Project • Free & Open Source under GPL-3.0
+          © 2026 KuroX Project • Free &amp; Open Source under GPL-3.0
         </div>
         <div style="display: flex; gap: 20px;">
           <a href="https://github.com/Zcross091/KuroX" target="_blank" rel="noopener noreferrer" style="color: rgba(247, 243, 236, 0.7); text-decoration: none;">GitHub</a>
@@ -662,6 +642,9 @@
       </div>
     </div>
   </footer>
+
+  <!-- Toast Container -->
+  <div id="download-toast" class="toast" role="status" aria-live="polite" aria-hidden="true"></div>
 
   <script src="main.js"></script>
 </body>
