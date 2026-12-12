@@ -1,7 +1,7 @@
 {
   "name": "KuroX Community Trackers Registry",
   "version": "1.0.0",
-  "lastUpdated": "2026-12-11T22:48:25.162Z",
+  "lastUpdated": "2026-12-12T21:29:37.748Z",
   "defaultPrimary": "anilist",
   "fallbackOrder": [
     "anilist",
