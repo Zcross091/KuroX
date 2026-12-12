@@ -6,8 +6,9 @@ reading the source.
 
 KuroX resolves media through **two layers**:
 
-1. **Built-in native sources** — compiled into the app (`HiAnime`, `HStream`,
-   `MangaDex`, `RareToon`, and a public API provider). They use the same
+1. **Built-in native sources** — compiled into the app. The **Public API** source
+   (backed by `HiAnime` for anime and `RareToon` for cartoons), **HStream** for
+   anime, and **MangaDex** for manga. They use the same
    normalized contract described below but ship with the app.
 2. **Community extensions** — third-party providers loaded at runtime through
    the extension bridge (`packages/anymex_extension_bridge`).

@@ -4,7 +4,7 @@
 
 # KuroX
 
-### Next-Gen Anime & Manga Client • Fast, Modern & Ad-Free
+### Open-source Anime & Manga Client
 
 [![Total Downloads](https://img.shields.io/github/downloads/Zcross091/KuroX/total?style=for-the-badge&color=22c55e&logo=github&label=Downloads)](https://github.com/Zcross091/KuroX/releases)
 [![Latest Release](https://img.shields.io/github/v/release/Zcross091/KuroX?style=for-the-badge&color=6366f1&logo=github&label=Release)](https://github.com/Zcross091/KuroX/releases/latest)
@@ -21,9 +21,9 @@
 [![GitHub stars](https://img.shields.io/github/stars/Zcross091/KuroX?style=social)](https://github.com/Zcross091/KuroX/stargazers)
 [![GitHub forks](https://img.shields.io/github/forks/Zcross091/KuroX?style=social)](https://github.com/Zcross091/KuroX/network/members)
 
-**KuroX** is a high-performance, open-source anime streaming and manga reading client built with Flutter. Engineered for speed, privacy, and visual elegance, KuroX delivers instant out-of-the-box playback, deep multi-tracker synchronization, and an extensible source architecture.
+**KuroX** is an open-source anime and manga client built with Flutter. It ships with built-in streaming sources, supports user-installed extensions, and syncs watch progress with AniList, MyAnimeList, and Simkl.
 
-[✨ Features](#-key-features) • [📸 Screenshots](#-screenshots) • [📊 Live Stats](#-live-community--download-stats) • [⚙️ Extensions](#-extensions--sources) • [📥 Downloads](#-downloads--installation) • [🛠️ Building](#-building-from-source) • [🤝 Contributing](#-contributing) • [⚖️ License](#-license)
+[✨ Features](#-key-features) • [📸 Screenshots](#-screenshots) • [📊 Live Stats](#-live-community--download-stats) • [⚙️ Extensions](#-extensions--sources) • [📥 Downloads](#-downloads--installation) • [🛠️ Building](#-building-from-source) • [🤝 Contributing](#-contributing) • [⚖️ License](#-license) • [📄 Disclaimer](#-disclaimer)
 
 </div>
 
@@ -118,14 +118,14 @@ Check out all available downloads on the **[GitHub Releases Page](https://github
 
 ## ✨ Key Features
 
-- ⚡ **Instant streaming out of the box**: a built-in Public API provider plus native HiAnime, HStream, MangaDex, and RareToon sources let you watch or read immediately — no setup required.
+- 📡 **Built-in streaming sources**: watch and read without any setup. The built-in **Public API** source covers anime through HiAnime and western cartoons through RareToon; **HStream** adds another anime source, and **MangaDex** provides manga.
 - 🔌 **Community extensions**: install third-party repositories for the Aniyomi, CloudStream, Kotatsu, Mangayomi, and Sora engines (anime, manga, and light novels) from **Settings → Extensions**.
-- 📊 **Multi-tracker sync**: keep your progress in sync with AniList, MyAnimeList, Kitsu, Simkl, and Trakt, plus an offline local tracker.
+- 📊 **Progress sync**: keep watch and read progress in sync with AniList, MyAnimeList, and Simkl, with offline local tracking as a fallback.
 - 🧭 **Season navigator**: jump between seasons, sequels, and spin-offs directly from a title page.
 - 🔒 **App lock**: protect your library and history with biometric or PIN unlock.
 - 📥 **Offline downloads**: save full episodes and manga chapters for offline viewing.
-- 🖥️ **Cross-platform**: tailored builds for Android (phones, tablets, Android TV), Windows (installer & portable), Linux, macOS, and iOS.
-- 🧰 **Power features**: debrid stream resolution, Discord Rich Presence, airing calendar, episode comments, and WebDAV / Google Drive backup & restore.
+- 🖥️ **Cross-platform**: builds for Android (phones, tablets, Android TV), Windows (installer & portable), Linux, macOS, and iOS.
+- 🧰 **Additional features**: debrid stream resolution, Discord Rich Presence, airing calendar, episode comments, and WebDAV / Google Drive backup & restore.
 
 ---
 
@@ -133,7 +133,7 @@ Check out all available downloads on the **[GitHub Releases Page](https://github
 
 KuroX resolves media through two complementary layers:
 
-1. **Built-in sources** — always available with no setup: a public API provider plus native HiAnime, HStream, MangaDex, and RareToon sources.
+1. **Built-in sources** — always available with no setup: the **Public API** source (HiAnime for anime, RareToon for cartoons), **HStream** for anime, and **MangaDex** for manga.
 2. **Community extensions** — loaded at runtime through the extension bridge. Supported engines: **Aniyomi**, **CloudStream**, **Kotatsu**, **Mangayomi**, and **Sora**.
 
 ### Installing community extensions
@@ -279,9 +279,9 @@ KuroX is a fork of the GPLv3-licensed [ShonenX](https://github.com/roshancodespa
 
 ---
 
-## 📄 Legal & DMCA Disclaimer
+## 📄 Disclaimer
 
-KuroX is purely a client application and does not host, upload, or own any media or video content. All metadata, synopses, and covers are fetched from public APIs (AniList, MyAnimeList, Kitsu, Simkl, Trakt). All media links are resolved client-side from publicly available web sources.
+KuroX is a client application. It does not host, upload, or own any media. Metadata, synopses, and cover art are provided by AniList, MyAnimeList, and Simkl. Users are responsible for the sources and extensions they choose and for complying with local law and the terms of the services they use.
 
 ---
 
