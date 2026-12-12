@@ -4,14 +4,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>KuroX | Free Open-Source Anime & Manga Client — Watch, Read, Track</title>
+  <title>KuroX | Free Open-Source Anime & Manga Client — Stream, Read, Sync</title>
 
   <!-- Primary SEO Meta Tags -->
-  <meta name="title" content="KuroX | Free Open-Source Anime & Manga Client — Watch, Read, Track">
+  <meta name="title" content="KuroX | Free Open-Source Anime & Manga Client — Stream, Read, Sync">
   <meta name="description"
-    content="KuroX is a 100% free, open-source anime and manga client. Stream anime in 1–3 seconds via native Public API, read manga & manhua & manhwa offline, sync progress with AniList/MyAnimeList/Simkl via decentralized P2P. Zero ads, no tracking, GPL-3.0.">
+    content="KuroX is a free, open-source anime and manga client. Stream anime via built-in Public API (HiAnime, HStream), read manga from MangaDex, sync watch progress with AniList, MyAnimeList & Simkl. Zero ads, no tracking, GPL-3.0. Supports Android, Windows, Linux, macOS, iOS.">
   <meta name="keywords"
-    content="kurox, anime client, manga reader, manhua, manhwa, free anime streaming app, open source anime app, anime tracker, manga tracker, public api streaming, anilist sync, myanimelist sync, simkl sync, p2p sync, zero ads, gpl-3.0, android, windows, linux, macos, ios">
+    content="kurox, anime client, manga reader, manhua, manhwa, free anime streaming app, open source anime app, anime tracker, manga tracker, public api streaming, anilist sync, myanimelist sync, simkl sync, zero ads, gpl-3.0, android, windows, linux, macos, ios">
   <meta name="robots" content="index, follow">
   <meta name="author" content="Zcross091">
   <link rel="canonical" href="https://zcross091.github.io/KuroX/">
@@ -20,17 +20,20 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="KuroX">
   <meta property="og:url" content="https://zcross091.github.io/KuroX/">
-  <meta property="og:title" content="KuroX | Free Open-Source Anime & Manga Client — Watch, Read, Track">
+  <meta property="og:title" content="KuroX | Free Open-Source Anime & Manga Client — Stream, Read, Sync">
   <meta property="og:description"
-    content="100% free & open-source anime/manga/manhua/manhwa client. Native Public API streaming (1–3s start), offline reading, triple tracker sync (AniList/MyAnimeList/Simkl), decentralized P2P sync. No ads, no tracking. GPL-3.0.">
+    content="100% free & open-source anime/manga/manhua/manhwa client. Built-in Public API (HiAnime, HStream) & MangaDex, offline reading, AniList/MyAnimeList/Simkl sync. No ads, no tracking. GPL-3.0.">
   <meta property="og:image" content="https://zcross091.github.io/KuroX/assets/images/app_icon.png">
+  <meta property="og:image:width" content="512">
+  <meta property="og:image:height" content="512">
+  <meta property="og:locale" content="en_US">
 
   <!-- Twitter -->
   <meta property="twitter:card" content="summary_large_image">
   <meta property="twitter:url" content="https://zcross091.github.io/KuroX/">
   <meta property="twitter:title" content="KuroX | Free Open-Source Anime & Manga Client">
   <meta property="twitter:description"
-    content="Watch anime & read manga/manhua/manhwa free. 1–3s native streaming, offline reading, AniList/MyAnimeList/Simkl sync, P2P decentralized sync. Zero ads. Open source GPL-3.0.">
+    content="Watch anime & read manga/manhua/manhwa free. Native Public API streaming, offline reading, AniList/MyAnimeList/Simkl sync. Zero ads. Open source GPL-3.0.">
   <meta property="twitter:image" content="https://zcross091.github.io/KuroX/assets/images/app_icon.png">
 
   <!-- Google Fonts: Outfit & JetBrains Mono -->
@@ -45,8 +48,35 @@
   <!-- Privacy-friendly Web Analytics -->
   <script data-goatcounter="https://kurox.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 
-  <!-- JSON-LD Structured Data: SoftwareApplication + FAQPage -->
+  <!-- JSON-LD Structured Data: Organization + WebSite + SoftwareApplication + FAQPage + BreadcrumbList -->
   <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "KuroX",
+    "url": "https://zcross091.github.io/KuroX/",
+    "logo": "https://zcross091.github.io/KuroX/assets/images/app_icon.png",
+    "sameAs": [
+      "https://github.com/Zcross091/KuroX",
+      "https://discord.gg/WXrCUpGG2"
+    ],
+    "description": "Free, open-source anime and manga client built with Flutter."
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "KuroX",
+    "url": "https://zcross091.github.io/KuroX/",
+    "potentialAction": {
+      "@type": "SearchAction",
+      "target": "https://zcross091.github.io/KuroX/download.html",
+      "query-input": "required name=search_term_string"
+    }
+  }
+  </script>
+  <script type="application/ld+json>
   {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
@@ -62,12 +92,16 @@
       "priceCurrency": "USD",
       "availability": "https://schema.org/InStock"
     },
-    "description": "KuroX is a 100% free, open-source anime and manga client for watching anime and reading manga, manhua, and manhwa. Features native Public API streaming (1–3s playback start), offline reading, triple tracker sync (AniList, MyAnimeList, Simkl), decentralized P2P sync via 12-word mnemonic, biometric/PIN app lock, and zero ads or tracking. Licensed under GPL-3.0.",
-    "softwareVersion": "v2.1.25+1",
+    "description": "KuroX is a 100% free, open-source anime and manga client for watching anime and reading manga, manhua, and manhwa. Features built-in Public API streaming via HiAnime and HStream, MangaDex manga source, offline reading, AniList/MyAnimeList/Simkl progress sync, biometric/PIN app lock, and zero ads or tracking. Licensed under GPL-3.0.",
+    "softwareVersion": "v2.1.56",
     "downloadUrl": "https://zcross091.github.io/KuroX/download.html",
     "installUrl": "https://zcross091.github.io/KuroX/download.html",
     "permissions": "No special permissions required",
-    "keywords": "anime, manga, manhua, manhwa, streaming, tracker, anilist, myanimelist, simkl, p2p sync, open source, free"
+    "keywords": "anime, manga, manhua, manhwa, streaming, tracker, anilist, myanimelist, simkl, open source, free",
+    "publisher": {
+      "@type": "Organization",
+      "name": "Zcross091"
+    }
   }
   </script>
   <script type="application/ld+json">
@@ -80,7 +114,7 @@
         "name": "What is KuroX?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "KuroX is a high-speed, open-source anime and manga client. It resolves playback failures with an instant native Public API parser, adds decentralized P2P user synchronization, fixes extension bridge extractors, and delivers consistent release keystore signatures."
+          "text": "KuroX is a free, open-source anime and manga client built with Flutter. It provides built-in streaming via Public API (HiAnime, HStream) and MangaDex, offline downloads, and syncs watch/read progress with AniList, MyAnimeList, and Simkl."
         }
       },
       {
@@ -88,7 +122,7 @@
         "name": "Is KuroX completely free with zero ads?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Yes! KuroX is 100% free and open-source under the GPL-v3 license. There are no subscriptions, paywalls, banner ads, popup ads, or tracking cookies."
+          "text": "Yes. KuroX is 100% free and open-source under the GPL-3.0 license. There are no subscriptions, paywalls, banner ads, popup ads, or tracking cookies."
         }
       },
       {
@@ -96,15 +130,7 @@
         "name": "How do I install KuroX on Android and Android TV?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Visit our Download Page, tap on Universal APK (or Arm64 for modern phones), and your browser will immediately download the APK. Enable 'Install from Unknown Sources' if prompted. For Android TV, sideload using apps like 'Send Files to TV' or a USB drive."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "How does Decentralized P2P User Sync work?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "When you sign up, the app generates a 12-word cryptographic mnemonic phrase. Your watch history, favorites, and custom settings are end-to-end encrypted with your private key and shared as encrypted chunks across the active peer swarm."
+          "text": "Visit the Download page, tap Universal APK (or Arm64 for modern phones), and your browser downloads the APK. Enable 'Install from Unknown Sources' if prompted. For Android TV, sideload using apps like 'Send Files to TV' or a USB drive."
         }
       },
       {
@@ -112,7 +138,7 @@
         "name": "Which platforms does KuroX support?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "KuroX supports Android (phones, tablets, TV), Android TV, Windows 10/11, Linux (AppImage/tar.gz/zip), macOS (Universal arm64+x86_64), and iOS/iPadOS via sideload IPA (AltStore, Sideloadly, TrollStore, Scarlet)."
+          "text": "KuroX supports Android (phones, tablets, TV), Android TV, Windows 10/11, Linux (tar.gz/zip), macOS (Universal arm64+x86_64), and iOS/iPadOS via sideload IPA (AltStore, Sideloadly, TrollStore, Scarlet)."
         }
       },
       {
@@ -120,8 +146,30 @@
         "name": "Does KuroX support manga, manhua, and manhwa reading?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Yes! KuroX includes a built-in manga reader with offline download support for manga, manhua, and manhwa. You can track reading progress and sync it with AniList, MyAnimeList, and Simkl."
+          "text": "Yes. KuroX includes a built-in manga reader with offline download support for manga, manhua, and manhwa, and syncs reading progress with AniList, MyAnimeList, and Simkl alongside anime watch history."
         }
+      },
+      {
+        "@type": "Question",
+        "name": "Does KuroX support community extensions?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. KuroX supports community extensions for Aniyomi, CloudStream, Kotatsu, Mangayomi, and Sora engines via the extension bridge in Settings → Extensions."
+        }
+      }
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://zcross091.github.io/KuroX/"
       }
     ]
   }
@@ -168,7 +216,7 @@
   <header class="hero-section">
     <div class="container hero-content">
       <h1 class="hero-title">Stream Anime &amp; Read Manga<br><span class="text-gradient">at Hyperspeed</span></h1>
-      <p class="hero-description">Zero ads. Native Public API streaming. Decentralized P2P sync across devices.</p>
+      <p class="hero-description">Zero ads. Built-in Public API streaming (HiAnime, HStream) & MangaDex. AniList, MyAnimeList & Simkl sync.</p>
       <div class="hero-cta">
         <a href="download.html" class="btn btn-primary">Get KuroX Free</a>
         <a href="https://github.com/Zcross091/KuroX" target="_blank" rel="noopener noreferrer"
@@ -192,7 +240,7 @@
         <div class="opxy-overlay">
           <div class="opxy-top-bar">
             <span class="opxy-badge">KURO-X // MK-II</span>
-            <p class="opxy-tagline">an anime player, a manga reader,<br>and a sync engine. one client, all platforms.</p>
+            <p class="opxy-tagline">an anime player, a manga reader,<br>and a tracker sync engine. one client, all platforms.</p>
           </div>
           <div class="opxy-bottom-bar">
             <div class="opxy-brand-block">
@@ -201,9 +249,9 @@
             </div>
             <div class="opxy-mode-bar" role="tablist" aria-label="Deck Modes">
               <button class="opxy-mode-btn active" data-mode="0" type="button">01 STREAM</button>
-              <button class="opxy-mode-btn" data-mode="1" type="button">02 SYNC</button>
+              <button class="opxy-mode-btn" data-mode="1" type="button">02 TRACK</button>
               <button class="opxy-mode-btn" data-mode="2" type="button">03 VAULT</button>
-              <button class="opxy-mode-btn" data-mode="3" type="button">04 TRACK</button>
+              <button class="opxy-mode-btn" data-mode="3" type="button">04 EXTEND</button>
             </div>
           </div>
         </div>
@@ -226,9 +274,9 @@
           <p class="module-text">1s–3s playback start via native Public API — no scraper lag.</p>
         </div>
         <div class="module-card reveal">
-          <div class="module-icon">🌐</div>
-          <h3 class="module-title">P2P Sync</h3>
-          <p class="module-text">12-word mnemonic keeps watch history synced peer-to-peer.</p>
+          <div class="module-icon">📊</div>
+          <h3 class="module-title">Tracker Sync</h3>
+          <p class="module-text">Two-way sync with AniList, MyAnimeList & Simkl.</p>
         </div>
         <div class="module-card reveal">
           <div class="module-icon">🔒</div>
@@ -259,10 +307,9 @@
             webview timeouts.</p>
         </article>
         <article class="feature-card">
-          <div class="feature-icon-wrapper">🌐</div>
-          <h3 class="feature-title">Decentralized P2P Sync</h3>
-          <p class="feature-text">12-word recovery phrase syncs watch history, favorites, and settings across devices
-            via peer swarm — no central servers.</p>
+          <div class="feature-icon-wrapper">🔌</div>
+          <h3 class="feature-title">Community Extensions</h3>
+          <p class="feature-text">Install Aniyomi, CloudStream, Kotatsu, Mangayomi, Sora repositories from Settings → Extensions for more sources.</p>
         </article>
         <article class="feature-card">
           <div class="feature-icon-wrapper">🔒</div>
@@ -272,7 +319,7 @@
         </article>
         <article class="feature-card">
           <div class="feature-icon-wrapper">📊</div>
-          <h3 class="feature-title">Triple Tracker Sync</h3>
+          <h3 class="feature-title">Tracker Sync</h3>
           <p class="feature-text">Two-way progress tracking with AniList, MyAnimeList, and Simkl. Automatic sync the
             moment credits roll.</p>
         </article>
@@ -322,35 +369,42 @@
         <div class="faq-item">
           <button class="faq-question"><span>What is KuroX?</span><span class="faq-chevron">▼</span></button>
           <div class="faq-answer">
-            <p>KuroX is a high-speed, open-source anime and manga client. It resolves playback failures with an instant
-              native Public API parser, adds decentralized P2P user synchronization, fixes extension bridge extractors,
-              and delivers consistent release keystore signatures.</p>
+            <p>KuroX is a free, open-source anime and manga client built with Flutter. It provides built-in streaming via Public API (HiAnime, HStream) and MangaDex, offline downloads, and syncs watch/read progress with AniList, MyAnimeList, and Simkl.</p>
           </div>
         </div>
         <div class="faq-item">
           <button class="faq-question"><span>Is KuroX completely free with zero ads?</span><span
               class="faq-chevron">▼</span></button>
           <div class="faq-answer">
-            <p>Yes! KuroX is 100% free and open-source under the GPL-v3 license. There are no subscriptions, paywalls,
-              banner ads, popup ads, or tracking cookies.</p>
+            <p>Yes. KuroX is 100% free and open-source under the GPL-3.0 license. There are no subscriptions, paywalls, banner ads, popup ads, or tracking cookies.</p>
           </div>
         </div>
         <div class="faq-item">
           <button class="faq-question"><span>How do I install KuroX on Android and Android TV?</span><span
               class="faq-chevron">▼</span></button>
           <div class="faq-answer">
-            <p>Visit our Download Page, tap on Universal APK (or Arm64 for modern phones), and your browser will
-              immediately download the APK. Enable "Install from Unknown Sources" if prompted. For Android TV, sideload
-              using apps like "Send Files to TV" or a USB drive.</p>
+            <p>Visit the Download page, tap Universal APK (or Arm64 for modern phones), and your browser downloads the APK. Enable 'Install from Unknown Sources' if prompted. For Android TV, sideload using apps like 'Send Files to TV' or a USB drive.</p>
           </div>
         </div>
         <div class="faq-item">
-          <button class="faq-question"><span>How does Decentralized P2P User Sync work?</span><span
+          <button class="faq-question"><span>Which platforms does KuroX support?</span><span
               class="faq-chevron">▼</span></button>
           <div class="faq-answer">
-            <p>When you sign up, the app generates a 12-word cryptographic mnemonic phrase. Your watch history,
-              favorites, and custom settings are end-to-end encrypted with your private key and shared as encrypted
-              chunks across the active peer swarm.</p>
+            <p>KuroX supports Android (phones, tablets, TV), Android TV, Windows 10/11, Linux (tar.gz/zip), macOS (Universal arm64+x86_64), and iOS/iPadOS via sideload IPA (AltStore, Sideloadly, TrollStore, Scarlet).</p>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question"><span>Does KuroX support manga, manhua, and manhwa reading?</span><span
+              class="faq-chevron">▼</span></button>
+          <div class="faq-answer">
+            <p>Yes. KuroX includes a built-in manga reader with offline download support for manga, manhua, and manhwa, and syncs reading progress with AniList, MyAnimeList, and Simkl alongside anime watch history.</p>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question"><span>Does KuroX support community extensions?</span><span
+              class="faq-chevron">▼</span></button>
+          <div class="faq-answer">
+            <p>Yes. KuroX supports community extensions for Aniyomi, CloudStream, Kotatsu, Mangayomi, and Sora engines via the extension bridge in Settings → Extensions.</p>
           </div>
         </div>
       </div>
@@ -366,8 +420,7 @@
             <img src="assets/images/app_icon.png" alt="KuroX Logo" class="brand-icon">
             <span>Kuro<span class="text-gradient">X</span></span>
           </a>
-          <p>The next-generation open-source anime streaming and manga reading client. Fast, private, ad-free, and
-            cross-platform.</p>
+          <p>Free, open-source anime streaming and manga reading client. Fast, private, ad-free, and cross-platform.</p>
         </div>
         <div class="footer-col">
           <h4>Download</h4>
@@ -402,8 +455,7 @@
       </div>
       <div class="footer-bottom">
         <div>© 2026 KuroX Project. Released under the GNU General Public License v3.0.</div>
-        <div>KuroX does not host media content on its own servers. All streams and catalogs are aggregated from
-          decentralized community plugins.</div>
+        <div>KuroX does not host media content. All streams and catalogs are provided by community sources and public APIs.</div>
       </div>
     </div>
   </footer>
