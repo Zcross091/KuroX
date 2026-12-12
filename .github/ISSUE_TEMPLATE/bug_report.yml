@@ -41,9 +41,9 @@ body:
       options:
         - "Video Playback & Media Player"
         - "Manga Reader"
-        - "Native Sources (HiAnime, GogoAnime, etc.)"
+        - "Native Sources (HiAnime, HStream, MangaDex, RareToon, Public API)"
         - "Extension Bridge & Community Sources"
-        - "Tracker Sync (AniList, MAL, Simkl)"
+        - "Tracker Sync (AniList, MyAnimeList, Kitsu, Simkl, Trakt)"
         - "Downloads & Offline Storage"
         - "Discord Rich Presence (RPC)"
         - "Theme & UI / Navigation"
