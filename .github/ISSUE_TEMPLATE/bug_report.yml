@@ -1,4 +1,4 @@
-name: "🐛 Bug Report"
+﻿name: "ðŸ› Bug Report"
 description: "Report a bug or unexpected behavior in KuroX"
 title: "[Bug]: "
 labels: ["bug", "triage"]
@@ -7,7 +7,7 @@ body:
     attributes:
       value: |
         Thank you for reporting an issue! Please search existing issues first to avoid duplicates.
-        For general questions or community support, join our **[Discord Server](https://discord.gg/WXrCUpGG2)**.
+        For general questions or community support, join our **[Discord Server](https://discord.gg/c2ZD8yEs4D)**.
 
   - type: input
     id: version
@@ -112,3 +112,4 @@ body:
           required: true
         - label: "I have provided all requested information above."
           required: true
+

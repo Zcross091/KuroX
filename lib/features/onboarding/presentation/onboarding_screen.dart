@@ -1,4 +1,4 @@
-import 'dart:io';
+﻿import 'dart:io';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/foundation.dart'; // FIXED: Added to access kIsWeb
 import 'package:shonenx/features/tracking/domain/models/tracker_type.dart';
@@ -222,7 +222,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           children: [
             FilledButton.icon(
               onPressed: () => launchUrl(
-                Uri.parse('https://discord.gg/WXrCUpGG2'),
+                Uri.parse('https://discord.gg/c2ZD8yEs4D'),
                 mode: LaunchMode.externalApplication,
               ),
               icon: const SvgIcon(
@@ -421,8 +421,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             const SizedBox(height: 6),
             Text(
               isTrackerMode
-                  ? '• Tracker Mode: Shows discovery rows (Trending, Popular, etc.) powered by AniList/MAL metadata.'
-                  : '• Source Mode: Directly queries installed extension sources for discovery rows on your home feed.',
+                  ? 'â€¢ Tracker Mode: Shows discovery rows (Trending, Popular, etc.) powered by AniList/MAL metadata.'
+                  : 'â€¢ Source Mode: Directly queries installed extension sources for discovery rows on your home feed.',
               style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
             ),
             const SizedBox(height: 20),
@@ -816,7 +816,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    '• External Runtime Engines: Connect to Mangayomi, Aniyomi, CloudStream, Kotatsu, and Sora via the extension runtime bridge.\n• Inbuilt Sources: KuroX also comes with custom native sources directly integrated into the app.\n\nNote: KuroX uses a minimal customized fork of AnymeXExtensionRuntimeBridge originally created by RyanYuuki.',
+                    'â€¢ External Runtime Engines: Connect to Mangayomi, Aniyomi, CloudStream, Kotatsu, and Sora via the extension runtime bridge.\nâ€¢ Inbuilt Sources: KuroX also comes with custom native sources directly integrated into the app.\n\nNote: KuroX uses a minimal customized fork of AnymeXExtensionRuntimeBridge originally created by RyanYuuki.',
                     style: TextStyle(
                       fontSize: 13,
                       color: cs.onSurfaceVariant,
@@ -1228,3 +1228,4 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     );
   }
 }
+

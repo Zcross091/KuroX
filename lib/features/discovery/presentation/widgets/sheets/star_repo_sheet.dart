@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:shonenx/shared/widgets/app_bottom_sheet.dart';
 
@@ -68,7 +68,7 @@ class StarRepoSheet extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         Text(
-          'Support the project with a star on GitHub ⭐',
+          'Support the project with a star on GitHub â­',
           style: theme.textTheme.titleMedium?.copyWith(
             color: cs.primary,
             fontWeight: FontWeight.w700,
@@ -110,7 +110,7 @@ class StarRepoSheet extends StatelessWidget {
           ),
           icon: const Icon(Icons.star_rounded, size: 20, color: Colors.black),
           label: const Text(
-            'Star on GitHub ⭐',
+            'Star on GitHub â­',
             style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
           ),
         ),
@@ -118,7 +118,7 @@ class StarRepoSheet extends StatelessWidget {
         OutlinedButton.icon(
           onPressed: () {
             Navigator.of(context, rootNavigator: true).pop();
-            _launch('https://discord.gg/WXrCUpGG2');
+            _launch('https://discord.gg/c2ZD8yEs4D');
           },
           style: OutlinedButton.styleFrom(
             padding: const EdgeInsets.symmetric(vertical: 13),
@@ -144,3 +144,4 @@ class StarRepoSheet extends StatelessWidget {
     );
   }
 }
+

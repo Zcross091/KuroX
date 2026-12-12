@@ -1,10 +1,10 @@
-# Contributing to KuroX
+﻿# Contributing to KuroX
 
 Thanks for taking the time to contribute! This guide covers the development
 setup, the branch/commit workflow, and the checks every pull request must pass.
 
 By participating you agree to keep discussion respectful and constructive. For
-real-time help, join the [Discord community](https://discord.gg/WXrCUpGG2).
+real-time help, join the [Discord community](https://discord.gg/c2ZD8yEs4D).
 
 ---
 
@@ -47,7 +47,7 @@ Studio with the C++ desktop workload on Windows).
 ```
 lib/
   core/          # shared infrastructure: HTTP, routing, security, utilities
-  features/      # feature-first modules (player, discovery, tracking, …)
+  features/      # feature-first modules (player, discovery, tracking, â€¦)
   shared/        # cross-feature models and widgets
   source_engine/ # built-in sources + unified source abstraction
 packages/
@@ -68,7 +68,7 @@ See [`docs/architecture.md`](docs/architecture.md) and
 1. Fork the repository and create a topic branch from **`main`**:
    `git checkout -b fix/anilist-token-refresh`
 2. Use a short, descriptive prefix: `feat/`, `fix/`, `docs/`, `chore/`, `refactor/`.
-3. Keep pull requests focused — one logical change per PR.
+3. Keep pull requests focused â€” one logical change per PR.
 4. Rebase on `main` before requesting review; avoid merge commits in the branch.
 
 ---
@@ -94,7 +94,7 @@ Common types: `feat`, `fix`, `docs`, `refactor`, `perf`, `test`, `build`, `ci`,
 Every pull request must pass the same checks the release pipeline runs:
 
 ```bash
-# Static analysis — errors are blocking
+# Static analysis â€” errors are blocking
 flutter analyze --no-fatal-infos --no-fatal-warnings
 
 # Unit tests
@@ -106,7 +106,7 @@ flutter test
 - Add tests under `test/` for new logic where practical.
 
 The `Tests` GitHub Actions workflow runs on every pull request, and the
-`Release Build → quality-gate` job re-runs both before any release is published.
+`Release Build â†’ quality-gate` job re-runs both before any release is published.
 
 ---
 
@@ -142,3 +142,4 @@ To propose a repository for the curated defaults, add an entry to
 KuroX is released under the **GNU General Public License v3.0**
 (see [LICENSE](LICENSE)). By submitting a contribution you agree that it is
 licensed under the same terms.
+

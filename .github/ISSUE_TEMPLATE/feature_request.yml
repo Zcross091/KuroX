@@ -1,4 +1,4 @@
-name: "✨ Feature Request"
+﻿name: "âœ¨ Feature Request"
 description: "Suggest a new idea or improvement for KuroX"
 title: "[Feature]: "
 labels: ["enhancement"]
@@ -7,7 +7,7 @@ body:
     attributes:
       value: |
         Have an idea to make KuroX even better? We'd love to hear it!
-        Feel free to also discuss ideas in our **[Discord Server](https://discord.gg/WXrCUpGG2)** or **[GitHub Discussions](https://github.com/Zcross091/KuroX/discussions)**.
+        Feel free to also discuss ideas in our **[Discord Server](https://discord.gg/c2ZD8yEs4D)** or **[GitHub Discussions](https://github.com/Zcross091/KuroX/discussions)**.
 
   - type: textarea
     id: problem
@@ -53,3 +53,4 @@ body:
           required: true
         - label: "I understand that features are implemented based on community interest and maintainer capacity."
           required: true
+

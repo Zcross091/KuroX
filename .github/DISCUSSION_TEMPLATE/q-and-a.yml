@@ -1,11 +1,11 @@
-title: "Question & Answer"
+﻿title: "Question & Answer"
 labels: ["question"]
 body:
   - type: markdown
     attributes:
       value: |
         Need help setting up KuroX, adding extension providers, or troubleshooting playback?
-        Ask your question below! You can also ask directly in our **[Discord Server](https://discord.gg/WXrCUpGG2)**.
+        Ask your question below! You can also ask directly in our **[Discord Server](https://discord.gg/c2ZD8yEs4D)**.
 
   - type: textarea
     id: question
@@ -33,3 +33,4 @@ body:
       placeholder: "I tried updating the extension runtime..."
     validations:
       required: false
+
