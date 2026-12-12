@@ -4,66 +4,66 @@
  */
 
 const GITHUB_REPO = 'Zcross091/KuroX';
-const FALLBACK_VERSION = 'v2.1.56';
+const FALLBACK_VERSION = 'v2.1.60';
 
 // Direct GitHub release asset mappings
 const RELEASE_ASSETS = {
   'android-universal': {
-    name: 'KuroX-v2.1.56-android-universal.apk',
+    name: 'KuroX-v2.1.60-android-universal.apk',
     os: 'Android (Universal & TV)',
     size: '85.4 MB',
     desc: 'Compatible with all Android phones, tablets, TV sticks, and Android TV.'
   },
   'android-arm64': {
-    name: 'KuroX-v2.1.56-android-arm64-v8a.apk',
+    name: 'KuroX-v2.1.60-android-arm64-v8a.apk',
     os: 'Android (64-bit Phones)',
     size: '33.7 MB',
     desc: 'Optimized high-speed build for modern Android smartphones.'
   },
   'android-armv7': {
-    name: 'KuroX-v2.1.56-android-armeabi-v7a.apk',
+    name: 'KuroX-v2.1.60-android-armeabi-v7a.apk',
     os: 'Android (32-bit Legacy)',
     size: '32.8 MB',
     desc: 'For older 32-bit smartphones and legacy tablets.'
   },
   'android-x86': {
-    name: 'KuroX-v2.1.56-android-x86_64.apk',
+    name: 'KuroX-v2.1.60-android-x86_64.apk',
     os: 'Android (x86_64)',
     size: '35.3 MB',
     desc: 'For Chromebooks, Android x86 PCs, and desktop emulators.'
   },
   'windows-setup': {
-    name: 'KuroX-v2.1.56-windows-setup.exe',
+    name: 'KuroX-v2.1.60-windows-setup.exe',
     os: 'Windows (Setup Installer)',
     size: '35.9 MB',
     desc: 'Recommended. Full installer with start menu, desktop shortcut & Discord RPC.'
   },
   'windows-portable': {
-    name: 'KuroX-v2.1.56-windows-portable.zip',
+    name: 'KuroX-v2.1.60-windows-portable.zip',
     os: 'Windows (Portable ZIP)',
     size: '46.0 MB',
     desc: 'Standalone executable. Extract and run without installation.'
   },
   'linux-tar': {
-    name: 'KuroX-v2.1.56-linux-x86_64.tar.gz',
+    name: 'KuroX-v2.1.60-linux-x86_64.tar.gz',
     os: 'Linux (tar.gz)',
     size: '93.4 MB',
     desc: 'Universal Linux standalone package for Arch, Ubuntu, Fedora, Debian.'
   },
   'linux-zip': {
-    name: 'KuroX-v2.1.56-linux-x86_64.zip',
+    name: 'KuroX-v2.1.60-linux-x86_64.zip',
     os: 'Linux (zip)',
     size: '93.4 MB',
     desc: 'Standard compressed standalone zip bundle for Linux desktops.'
   },
   'macos-zip': {
-    name: 'KuroX-v2.1.56-macos-universal.zip',
+    name: 'KuroX-v2.1.60-macos-universal.zip',
     os: 'macOS (Universal)',
     size: '67.0 MB',
     desc: 'Universal macOS package for Apple Silicon and Intel Macs.'
   },
   'ios-ipa': {
-    name: 'KuroX-v2.1.56-ios-unsigned.ipa',
+    name: 'KuroX-v2.1.60-ios-unsigned.ipa',
     os: 'iOS (Sideload IPA)',
     size: '36.0 MB',
     desc: 'Lightweight IPA for iPhone and iPad via AltStore, Sideloadly, or TrollStore.'
@@ -180,7 +180,7 @@ function initOsDetection() {
   // Update OS detection banner if present
   const banner = document.getElementById('detected-os-badge');
   if (banner) {
-    banner.innerHTML = `<span class="badge-pulse"></span> Detected OS: <strong>${osName}</strong>. Recommended download is highlighted below!`;
+    banner.innerHTML = `<span class="badge-pulse" aria-hidden="true"></span><span>Detected OS: <strong>${osName}</strong>. Recommended download is highlighted below.</span>`;
   }
 
   // Switch tab on download page if tab switcher is present

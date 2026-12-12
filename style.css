@@ -464,6 +464,25 @@ p { color: var(--fg-secondary); font-size: 1rem; line-height: 1.7; }
 
 .os-badge strong { color: var(--fg-primary); }
 
+.os-badge .badge-pulse {
+  flex: 0 0 auto;
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 0 rgba(180, 83, 9, 0.45);
+  animation: badge-pulse 2.4s ease-out infinite;
+}
+
+@keyframes badge-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(180, 83, 9, 0.45); }
+  70% { box-shadow: 0 0 0 7px rgba(180, 83, 9, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(180, 83, 9, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .os-badge .badge-pulse { animation: none; }
+}
+
 .download-tabs {
   display: flex; justify-content: center; gap: 0.5rem;
   flex-wrap: wrap; margin-top: 2rem;
