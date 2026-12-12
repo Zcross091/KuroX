@@ -123,7 +123,7 @@ class ExtensionGuideSheet extends ConsumerWidget {
               ),
               icon: const Icon(Icons.help_outline_rounded),
               label: const Text(
-                'Retarded? Interactive Beginner Guide',
+                'New here? Open the interactive beginner guide',
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
