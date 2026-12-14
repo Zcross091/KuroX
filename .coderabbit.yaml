@@ -19,7 +19,7 @@ chat:
 
 reviews:
   # "chill" keeps feedback focused on real problems instead of style nits.
-  profile: chill
+  profile: aggressive
 
   auto_review:
     # Review pull requests automatically when they are opened or updated.
