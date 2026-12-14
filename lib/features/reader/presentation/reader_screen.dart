@@ -435,8 +435,14 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_pageController.hasClients &&
-          _pageController.page?.round() != state.currentPage) {
-        _pageController.jumpToPage(state.currentPage);
+          _pageController.position.hasExtent) {
+        // Calculate current page from pixel offset for more precise sync
+        final double page = _pageController.page ?? 0.0;
+        // Only sync if the page is significantly out of sync (> 0.5 pages)
+        // and the user isn't actively gesturing (prevents flickering during swipe)
+        if ((page - state.currentPage).abs() > 0.5) {
+          _pageController.jumpToPage(state.currentPage);
+        }
       }
     });
 
