@@ -435,7 +435,8 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_pageController.hasClients &&
-          _pageController.position.hasExtent) {
+          _pageController.position.maxScrollExtent >
+              _pageController.position.minScrollExtent) {
         // Calculate current page from pixel offset for more precise sync
         final double page = _pageController.page ?? 0.0;
         // Only sync if the page is significantly out of sync (> 0.5 pages)
