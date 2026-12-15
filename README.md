@@ -1,10 +1,6 @@
 <div align="center">
 
-   <img src="assets/images/app_icon.png" alt="KuroX Logo" width="130" style="border-radius: 28px;"/>
-
-# KuroX
-
-### Open-source Anime & Manga Client
+   <img src="assets/images/banner.png" alt="KuroX — Open-source Anime & Manga Client" width="100%"/>
 
 [![Total Downloads](https://img.shields.io/github/downloads/Zcross091/KuroX/total?style=for-the-badge&color=22c55e&logo=github&label=Downloads)](https://github.com/Zcross091/KuroX/releases)
 [![Latest Release](https://img.shields.io/github/v/release/Zcross091/KuroX?style=for-the-badge&color=6366f1&logo=github&label=Release)](https://github.com/Zcross091/KuroX/releases/latest)
