@@ -1,0 +1,28 @@
+KUROX
+
+Open source. Six platforms. Zero drama.
+
+Watch any anime. In your language.
+
+KuroX is a next-gen anime & manga client:
+- Live AI subtitle translation with provider failover — Google, Gemini, DeepL, OpenAI, so it never breaks mid-episode
+- One tap, all in sync across AniList, MyAnimeList, Kitsu, Simkl & Trakt
+- Windows, Android, Linux, macOS, iOS + Web
+
+The media hub that keeps up with everything, at once.
+
+---
+
+SHORT CAPTION (for Shorts / Reels):
+One app. Every anime you love. Translated live, synced everywhere. No drama.
+KUROX — open source. Six platforms.
+
+HASHTAGS:
+#KuroX #AnimeApp #OpenSource #LiveSubs #Manga #AnimeTracker #SelfHosted #Flutter #Dev #AnimeLife
+
+---
+
+Notes for the team:
+- Repo: github.com/KuroX (no personal usernames used in the video or this copy)
+- Screenshots are the real app UI; the "Endeavour" header was cropped out so no real account names appear
+- All tracker/library records shown are placeholder data, not real user data
