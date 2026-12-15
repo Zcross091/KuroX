@@ -29,6 +29,16 @@
 
 ---
 
+## 🎬 Demo
+
+<div align="center">
+
+<img src="assets/screenshots/kurox-launch.gif" alt="KuroX launch demo" width="960" style="border-radius: 12px;"/>
+
+</div>
+
+---
+
 ## 📸 Screenshots
 
 <div align="center">
