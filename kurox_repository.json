@@ -457,18 +457,6 @@
       ]
     },
     {
-      "name": "Keiyoushi Extensions (Mihon / Tachiyomi / Aniyomi)",
-      "engine": "aniyomi",
-      "url": "https://raw.githubusercontent.com/keiyoushi/extensions/repo/index.min.json",
-      "types": [
-        "manga",
-        "manhwa",
-        "manhua",
-        "webtoons",
-        "anime"
-      ]
-    },
-    {
       "name": "CloudStream Providers Repository (Official)",
       "engine": "cloudstream",
       "url": "https://raw.githubusercontent.com/recloudstream/extensions/master/repo.json",
@@ -538,5 +526,5 @@
       }
     }
   },
-  "lastSynced": "2026-12-16T01:51:27.010Z"
+  "lastSynced": "2026-12-16T16:39:01.689Z"
 }
