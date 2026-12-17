@@ -644,7 +644,7 @@ class _BottomControlsState extends ConsumerState<BottomControls> {
     bool isStreamDub(VideoStream? s) {
       if (s == null) return false;
       final q = s.quality.toLowerCase();
-      return q.contains('dub') || q.contains('english');
+      return q.contains('dub');
     }
 
     // Check if streams have both sub and dub options in their labels

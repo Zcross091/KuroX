@@ -647,7 +647,7 @@ class PlayerController extends Notifier<PlayerState> {
     bool targetDub = isDub ?? false;
     if (toggle && isDub == null) {
       final q = currentStream.quality.toLowerCase();
-      targetDub = !(q.contains('dub') || q.contains('english'));
+      targetDub = !q.contains('dub');
     }
 
     _resolver.preferredServerType = targetDub ? ServerType.dub : ServerType.sub;
@@ -659,7 +659,7 @@ class PlayerController extends Notifier<PlayerState> {
     if (targetDub) {
       targetStream = state.streams.firstWhereOrNull((s) {
         final sq = s.quality.toLowerCase();
-        return sq.contains('dub') || sq.contains('english');
+        return sq.contains('dub');
       });
     } else {
       // Prefer explicit "sub" / "japanese", fall back to anything non-dub
@@ -669,7 +669,7 @@ class PlayerController extends Notifier<PlayerState> {
       });
       targetStream ??= state.streams.firstWhereOrNull((s) {
         final sq = s.quality.toLowerCase();
-        return !sq.contains('dub') && !sq.contains('english');
+        return !sq.contains('dub');
       });
     }
 

@@ -138,7 +138,6 @@ class SelectionResolver {
     return streams.where((s) {
       final q = s.quality.toLowerCase();
       final streamIsDub = q.contains('dub') ||
-          q.contains('english') ||
           q.contains('hindi') ||
           q.contains('dual');
       return isDub ? streamIsDub : !streamIsDub;
