@@ -77,13 +77,6 @@ jobs:
           print(f"{data['tests_passed']}/{data['tests_total']} tests passed")
           PY
 
-      - name: CodeRabbit Review
-        if: github.event_name == 'pull_request'
-        continue-on-error: true
-        uses: coderabbitai/action@v1
-        with:
-          api-key: ${{ secrets.CODERABBIT_API_KEY }}
-
       - name: Upload Test Artifacts
         if: always()
         uses: actions/upload-artifact@v4
