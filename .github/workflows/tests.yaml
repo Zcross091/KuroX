@@ -78,7 +78,8 @@ jobs:
           PY
 
       - name: CodeRabbit Review
-        if: github.event_name == 'pull_request' && secrets.CODERABBIT_API_KEY != ''
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
         uses: coderabbitai/action@v1
         with:
           api-key: ${{ secrets.CODERABBIT_API_KEY }}
