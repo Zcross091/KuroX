@@ -601,9 +601,39 @@ jobs:
             flutter build windows --release --obfuscate --split-debug-info=build/symbols --tree-shake-icons --dart-define-from-file=keys.json
           }
 
-      - name: Build Installer (InnoBundle)
+      - name: Build Installer (InnoBundle + Patched ISS)
         shell: bash
-        run: dart run inno_bundle --release --no-app
+        run: |
+          dart run inno_bundle --release --no-app --no-installer
+          ISS_FILE="build/windows/x64/installer/Release/inno-script.iss"
+          if [ ! -f "$ISS_FILE" ]; then
+            echo "::error::Expected $ISS_FILE not found"
+            exit 1
+          fi
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("build/windows/x64/installer/Release/inno-script.iss")
+          text = p.read_text(encoding="utf-8")
+          patch = (
+              "DisableProgramGroupPage=auto\n"
+              "AppendDefaultDirName=no\n"
+              "UsePreviousAppDir=yes\n"
+              "CloseApplications=force\n"
+              "CloseApplicationsFilter=*.exe,*.dll\n"
+              "RestartApplications=yes"
+          )
+          assert "DisableProgramGroupPage=auto" in text, "DisableProgramGroupPage=auto not found in ISS"
+          p.write_text(text.replace("DisableProgramGroupPage=auto", patch, 1), encoding="utf-8")
+          PY
+          ISCC="/c/Program Files (x86)/Inno Setup 6/ISCC.exe"
+          if [ ! -f "$ISCC" ]; then
+            ISCC="/c/Program Files/Inno Setup 6/ISCC.exe"
+          fi
+          if [ ! -f "$ISCC" ]; then
+            winget install -e --id JRSoftware.InnoSetup --accept-source-agreements --accept-package-agreements
+            ISCC="/c/Program Files (x86)/Inno Setup 6/ISCC.exe"
+          fi
+          "$ISCC" "$ISS_FILE"
 
       - name: Package Windows PC Artifacts (Setup & Portable)
         shell: bash
