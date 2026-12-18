@@ -187,6 +187,33 @@ class ReaderWebtoonViewState extends State<ReaderWebtoonView>
     _prefetchCurrent();
   }
 
+  /// Smoothly scrolls the webtoon viewport by [delta] logical pixels.
+  void scrollBy(double delta) {
+    if (!_scrollController.hasClients) return;
+    final pos = _scrollController.position;
+    final target = (pos.pixels + delta).clamp(
+      pos.minScrollExtent,
+      pos.maxScrollExtent,
+    );
+    _scrollController.animateTo(
+      target,
+      duration: const Duration(milliseconds: 180),
+      curve: Curves.easeOutCubic,
+    );
+  }
+
+  /// Animates zoom to [targetScale] anchored at the viewport center.
+  void zoomToScale(double targetScale) {
+    if (_viewportSize == Size.zero) return;
+    _zoomAnimStartScale = _zoom.scale;
+    _zoomAnimTargetScale = targetScale.clamp(_zoom.minScale, _zoom.maxScale);
+    _zoomAnimFocal = Offset(
+      _viewportSize.width * 0.5,
+      _viewportSize.height * 0.5,
+    );
+    _zoomAnimController.forward(from: 0);
+  }
+
   void _prefetchCurrent() {
     if (!mounted || widget.pages.isEmpty) return;
     ReaderImage.prefetchPages(

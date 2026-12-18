@@ -7,6 +7,7 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 import 'package:shonenx/features/discovery/domain/media_args.dart';
 import 'package:shonenx/features/discovery/providers/episodes_provider.dart';
 import 'package:shonenx/features/reader/domain/reader_mode.dart';
+import 'package:shonenx/features/reader/engine/reader_zoom_controller.dart';
 import 'package:shonenx/features/reader/providers/preferred_scanlator_provider.dart';
 import 'package:shonenx/features/reader/providers/reader_prefs_provider.dart';
 import 'package:shonenx/features/reader/providers/reader_provider.dart';
@@ -37,6 +38,7 @@ class ReaderScreen extends ConsumerStatefulWidget {
 class _ReaderScreenState extends ConsumerState<ReaderScreen> {
   late final FocusNode _focusNode;
   late final MediaArgs _matchArgs;
+  late final ReaderZoomController _zoomController;
   late PageController _pageController;
   GlobalKey<ReaderWebtoonViewState> _webtoonKey = GlobalKey();
 
@@ -49,6 +51,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
     _tryEnableWakelock();
 
     _focusNode = FocusNode()..requestFocus();
+    _zoomController = ReaderZoomController();
     HardwareKeyboard.instance.addHandler(_onKeyEvent);
 
     final startPage = widget.mode.startPosition == -1
@@ -67,6 +70,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.mode.episode.id != widget.mode.episode.id) {
       _webtoonKey = GlobalKey<ReaderWebtoonViewState>();
+      _zoomController.reset();
       final startPage = widget.mode.startPosition == -1
           ? 0
           : (widget.mode.startPosition > 0 ? widget.mode.startPosition - 1 : 0);
@@ -79,6 +83,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
   void dispose() {
     HardwareKeyboard.instance.removeHandler(_onKeyEvent);
     _focusNode.dispose();
+    _zoomController.dispose();
     _pageController.dispose();
     _disableImmersiveMode();
     try {
@@ -155,24 +160,105 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
 
   // ──────────────── Keyboard ────────────────
 
+  void _stepZoom(double delta, ReaderDirection direction) {
+    final nextScale = (_zoomController.scale + delta).clamp(
+      _zoomController.minScale,
+      _zoomController.maxScale,
+    );
+    if (direction == ReaderDirection.webtoon) {
+      _webtoonKey.currentState?.zoomToScale(nextScale);
+      return;
+    }
+    final size = MediaQuery.sizeOf(context);
+    final res = _zoomController.computePagedZoom(
+      targetScale: nextScale,
+      focalPoint: Offset(size.width * 0.5, size.height * 0.5),
+      viewportSize: size,
+    );
+    _zoomController.setZoom(scale: res.scale, pan: res.pan);
+  }
+
+  void _resetZoom(ReaderDirection direction) {
+    if (direction == ReaderDirection.webtoon) {
+      _webtoonKey.currentState?.zoomToScale(1.0);
+    } else {
+      _zoomController.reset();
+    }
+  }
+
+  void _advancePage(ReaderState state, ReaderDirection direction, int delta) {
+    final next = state.currentPage + delta;
+    if (next >= 0 && next < state.totalPages) {
+      _goToPage(next, direction);
+    } else if (delta > 0 && next >= state.totalPages) {
+      _skipToChapter(next: true);
+    }
+  }
+
   bool _onKeyEvent(KeyEvent event) {
     if (event is! KeyDownEvent) return false;
     final prefs = ref.read(readerPrefsProvider);
     final state = ref.read(readerProvider(widget.mode));
     final key = event.logicalKey;
+    final isWebtoon = prefs.direction == ReaderDirection.webtoon;
+    final isRtl = prefs.direction == ReaderDirection.rtl;
 
-    if (key == LogicalKeyboardKey.arrowLeft || key == LogicalKeyboardKey.keyA) {
-      _goToPage(state.currentPage - 1, prefs.direction);
+    if (key == LogicalKeyboardKey.equal ||
+        key == LogicalKeyboardKey.add ||
+        key == LogicalKeyboardKey.numpadAdd) {
+      _stepZoom(0.35, prefs.direction);
       return true;
     }
-    if (key == LogicalKeyboardKey.arrowRight ||
-        key == LogicalKeyboardKey.keyD ||
-        key == LogicalKeyboardKey.space) {
-      if (state.currentPage < state.totalPages - 1) {
-        _goToPage(state.currentPage + 1, prefs.direction);
-      } else {
-        _skipToChapter(next: true);
+    if (key == LogicalKeyboardKey.minus ||
+        key == LogicalKeyboardKey.numpadSubtract) {
+      _stepZoom(-0.35, prefs.direction);
+      return true;
+    }
+    if (key == LogicalKeyboardKey.digit0 ||
+        key == LogicalKeyboardKey.numpad0 ||
+        key == LogicalKeyboardKey.keyR) {
+      _resetZoom(prefs.direction);
+      return true;
+    }
+
+    if (isWebtoon) {
+      if (key == LogicalKeyboardKey.arrowDown || key == LogicalKeyboardKey.keyS) {
+        _webtoonKey.currentState?.scrollBy(280);
+        return true;
       }
+      if (key == LogicalKeyboardKey.arrowUp || key == LogicalKeyboardKey.keyW) {
+        _webtoonKey.currentState?.scrollBy(-280);
+        return true;
+      }
+      if (key == LogicalKeyboardKey.pageDown || key == LogicalKeyboardKey.space) {
+        _webtoonKey.currentState?.scrollBy(600);
+        return true;
+      }
+      if (key == LogicalKeyboardKey.pageUp) {
+        _webtoonKey.currentState?.scrollBy(-600);
+        return true;
+      }
+    }
+
+    if (key == LogicalKeyboardKey.home && state.totalPages > 0) {
+      _goToPage(0, prefs.direction);
+      return true;
+    }
+    if (key == LogicalKeyboardKey.end && state.totalPages > 0) {
+      _goToPage(state.totalPages - 1, prefs.direction);
+      return true;
+    }
+
+    if (key == LogicalKeyboardKey.arrowLeft || key == LogicalKeyboardKey.keyA) {
+      _advancePage(state, prefs.direction, isRtl ? 1 : -1);
+      return true;
+    }
+    if (key == LogicalKeyboardKey.arrowRight || key == LogicalKeyboardKey.keyD) {
+      _advancePage(state, prefs.direction, isRtl ? -1 : 1);
+      return true;
+    }
+    if (key == LogicalKeyboardKey.space) {
+      _advancePage(state, prefs.direction, 1);
       return true;
     }
     if (key == LogicalKeyboardKey.keyF || key == LogicalKeyboardKey.f11) {
@@ -373,6 +459,86 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
               ),
             ),
 
+          // ── Zoom Indicator Pill ──
+          ListenableBuilder(
+            listenable: _zoomController,
+            builder: (context, _) {
+              final isZoomed = _zoomController.isZoomed;
+              return AnimatedPositioned(
+                duration: const Duration(milliseconds: 220),
+                curve: Curves.easeOutCubic,
+                top: state.showOverlay ? 92 : 16,
+                right: 16,
+                child: IgnorePointer(
+                  ignoring: !isZoomed,
+                  child: AnimatedOpacity(
+                    duration: const Duration(milliseconds: 180),
+                    opacity: isZoomed ? 1.0 : 0.0,
+                    child: Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        onTap: () => _resetZoom(prefs.direction),
+                        borderRadius: BorderRadius.circular(
+                          GlobalUI.uiRoundness,
+                        ),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            color: themeInfo.appBarBg.withValues(alpha: 0.88),
+                            borderRadius: BorderRadius.circular(
+                              GlobalUI.uiRoundness,
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.18),
+                                blurRadius: 8,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.zoom_in_rounded,
+                                size: 14,
+                                color: themeInfo.textColor.withValues(
+                                  alpha: 0.85,
+                                ),
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                '${_zoomController.scale.toStringAsFixed(1)}x',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  color: themeInfo.textColor.withValues(
+                                    alpha: 0.92,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              Icon(
+                                Icons.close_rounded,
+                                size: 13,
+                                color: themeInfo.textColor.withValues(
+                                  alpha: 0.65,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+
           // ── Mini Status Pill ──
           if (!state.showOverlay &&
               prefs.showMiniStatus &&
@@ -428,6 +594,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
         initialPage: state.currentPage,
         scaleType: prefs.scaleType,
         textColor: themeInfo.textColor,
+        zoomController: _zoomController,
         onPageChanged: (page) =>
             ref.read(readerProvider(widget.mode).notifier).setPage(page),
       );
@@ -454,6 +621,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
       direction: prefs.direction,
       scaleType: prefs.scaleType,
       textColor: themeInfo.textColor,
+      zoomController: _zoomController,
       onPageChanged: (page) =>
           ref.read(readerProvider(widget.mode).notifier).setPage(page),
     );
