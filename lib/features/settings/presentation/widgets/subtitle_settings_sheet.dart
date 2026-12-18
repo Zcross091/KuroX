@@ -307,16 +307,42 @@ class _SubtitleSettingsSheetState extends ConsumerState<SubtitleSettingsSheet> {
     ColorScheme cs,
   ) {
     return [
-      SettingsSwitchTile(
-        icon: Icons.subtitles_outlined,
-        title: 'Custom Overlay Engine',
-        subtitle: 'Overrides default player subtitles',
-        value: prefs.useCustomSubtitle,
-        onChanged: (value) {
-          notifier.updatePrefs(prefs.copyWith(useCustomSubtitle: value));
+      SettingsSegmentedTile<SubtitleEngineMode>(
+        title: 'Subtitle Engine',
+        segments: const [
+          ButtonSegment(
+            value: SubtitleEngineMode.auto,
+            label: Text('Auto'),
+            icon: Icon(Icons.auto_awesome_rounded),
+          ),
+          ButtonSegment(
+            value: SubtitleEngineMode.customOverlay,
+            label: Text('Overlay'),
+            icon: Icon(Icons.layers_outlined),
+          ),
+          ButtonSegment(
+            value: SubtitleEngineMode.nativePlayer,
+            label: Text('Internal'),
+            icon: Icon(Icons.subtitles_outlined),
+          ),
+        ],
+        selected: {prefs.engineMode},
+        onSelectionChanged: (selection) {
+          if (selection.isEmpty) return;
+          notifier.updatePrefs(prefs.copyWith(engineMode: selection.first));
         },
       ),
-      if (!prefs.useCustomSubtitle) ...[
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+        child: Text(
+          prefs.engineMode.description,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: cs.onSurfaceVariant,
+            height: 1.4,
+          ),
+        ),
+      ),
+      if (prefs.engineMode == SubtitleEngineMode.nativePlayer) ...[
         const SizedBox(height: 8),
         Container(
           margin: const EdgeInsets.symmetric(horizontal: 14),
@@ -347,6 +373,35 @@ class _SubtitleSettingsSheetState extends ConsumerState<SubtitleSettingsSheet> {
           ),
         ),
       ],
+      const SizedBox(height: 12),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        child: Text(
+          'PRESETS',
+          style: theme.textTheme.labelMedium?.copyWith(
+            color: cs.primary,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0.5,
+          ),
+        ),
+      ),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        child: Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final preset in kSubtitlePresets)
+              ChoiceChip(
+                label: Text(preset.name),
+                selected: preset.matches(prefs),
+                onSelected: (_) {
+                  notifier.updatePrefs(preset.applyTo(prefs));
+                },
+              ),
+          ],
+        ),
+      ),
       const SizedBox(height: 12),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -430,6 +485,24 @@ class _SubtitleSettingsSheetState extends ConsumerState<SubtitleSettingsSheet> {
         value: prefs.bold,
         onChanged: (value) {
           notifier.updatePrefs(prefs.copyWith(bold: value));
+        },
+      ),
+      SettingsSwitchTile(
+        icon: Icons.format_italic_rounded,
+        title: 'Italic Text',
+        subtitle: 'Slant the subtitle glyphs',
+        value: prefs.italic,
+        onChanged: (value) {
+          notifier.updatePrefs(prefs.copyWith(italic: value));
+        },
+      ),
+      SettingsSwitchTile(
+        icon: Icons.format_underline_rounded,
+        title: 'Underline Text',
+        subtitle: 'Draw a line under each subtitle line',
+        value: prefs.underline,
+        onChanged: (value) {
+          notifier.updatePrefs(prefs.copyWith(underline: value));
         },
       ),
       SettingsSliderTile(

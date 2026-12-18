@@ -2,14 +2,158 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+enum SubtitleEngineMode {
+  auto,
+  customOverlay,
+  nativePlayer;
+
+  String get label => switch (this) {
+    SubtitleEngineMode.auto => 'Auto',
+    SubtitleEngineMode.customOverlay => 'Overlay',
+    SubtitleEngineMode.nativePlayer => 'Internal',
+  };
+
+  String get description => switch (this) {
+    SubtitleEngineMode.auto =>
+      'Internal player for embedded tracks, custom overlay for external tracks.',
+    SubtitleEngineMode.customOverlay =>
+      'Always render external subtitle tracks with the custom overlay.',
+    SubtitleEngineMode.nativePlayer =>
+      'Always let the internal player render subtitles. Appearance options do not apply.',
+  };
+}
+
+class SubtitlePreset {
+  final String id;
+  final String name;
+  final double fontSize;
+  final int fontColor;
+  final int backgroundColor;
+  final int outlineColor;
+  final bool bold;
+  final double outlineSize;
+  final int shadowColor;
+  final double shadowBlur;
+  final double padding;
+
+  const SubtitlePreset({
+    required this.id,
+    required this.name,
+    required this.fontSize,
+    required this.fontColor,
+    required this.backgroundColor,
+    required this.outlineColor,
+    required this.bold,
+    required this.outlineSize,
+    required this.shadowColor,
+    required this.shadowBlur,
+    required this.padding,
+  });
+
+  SubtitlePrefs applyTo(SubtitlePrefs prefs) {
+    return prefs.copyWith(
+      fontSize: fontSize,
+      fontColor: fontColor,
+      backgroundColor: backgroundColor,
+      outlineColor: outlineColor,
+      bold: bold,
+      outlineSize: outlineSize,
+      shadowColor: shadowColor,
+      shadowBlur: shadowBlur,
+      padding: padding,
+    );
+  }
+
+  bool matches(SubtitlePrefs prefs) =>
+      prefs.fontSize == fontSize &&
+      prefs.fontColor == fontColor &&
+      prefs.backgroundColor == backgroundColor &&
+      prefs.outlineColor == outlineColor &&
+      prefs.bold == bold &&
+      prefs.outlineSize == outlineSize &&
+      prefs.shadowColor == shadowColor &&
+      prefs.shadowBlur == shadowBlur &&
+      prefs.padding == padding;
+}
+
+const kSubtitlePresets = <SubtitlePreset>[
+  SubtitlePreset(
+    id: 'clean',
+    name: 'Clean',
+    fontSize: 1.0,
+    fontColor: 0xFFFFFFFF,
+    backgroundColor: 0x00000000,
+    outlineColor: 0xFF000000,
+    bold: true,
+    outlineSize: 2.5,
+    shadowColor: 0xB3000000,
+    shadowBlur: 4.0,
+    padding: 4.0,
+  ),
+  SubtitlePreset(
+    id: 'classic_yellow',
+    name: 'Classic Yellow',
+    fontSize: 1.05,
+    fontColor: 0xFFFFEB3B,
+    backgroundColor: 0x00000000,
+    outlineColor: 0xFF000000,
+    bold: true,
+    outlineSize: 2.8,
+    shadowColor: 0xB3000000,
+    shadowBlur: 4.0,
+    padding: 4.0,
+  ),
+  SubtitlePreset(
+    id: 'cinema_box',
+    name: 'Cinema Box',
+    fontSize: 1.0,
+    fontColor: 0xFFFFFFFF,
+    backgroundColor: 0xA6000000,
+    outlineColor: 0x00000000,
+    bold: false,
+    outlineSize: 0.0,
+    shadowColor: 0x00000000,
+    shadowBlur: 0.0,
+    padding: 6.0,
+  ),
+  SubtitlePreset(
+    id: 'minimal_shadow',
+    name: 'Minimal Shadow',
+    fontSize: 1.0,
+    fontColor: 0xFFF5F5F5,
+    backgroundColor: 0x00000000,
+    outlineColor: 0x00000000,
+    bold: false,
+    outlineSize: 0.0,
+    shadowColor: 0xCC000000,
+    shadowBlur: 6.0,
+    padding: 4.0,
+  ),
+  SubtitlePreset(
+    id: 'high_contrast',
+    name: 'High Contrast',
+    fontSize: 1.2,
+    fontColor: 0xFFFFFFFF,
+    backgroundColor: 0xCC000000,
+    outlineColor: 0xFF000000,
+    bold: true,
+    outlineSize: 3.5,
+    shadowColor: 0xFF000000,
+    shadowBlur: 4.0,
+    padding: 6.0,
+  ),
+];
+
 class SubtitlePrefs {
-  final bool useCustomSubtitle;
+  final SubtitleEngineMode engineMode;
   final double fontSize;
   final int fontColor;
   final int backgroundColor;
   final int outlineColor;
   final double bottomPadding;
   final bool bold;
+  final bool italic;
+  final bool underline;
   final double outlineSize;
   final int shadowColor;
   final double shadowOffsetX;
@@ -22,13 +166,15 @@ class SubtitlePrefs {
   final double padding;
 
   const SubtitlePrefs({
-    this.useCustomSubtitle = true,
+    this.engineMode = SubtitleEngineMode.auto,
     this.fontSize = 1.0,
     this.fontColor = 0xFFFFFFFF, // White
     this.backgroundColor = 0x80000000, // Semi-transparent black
     this.outlineColor = 0xFF000000, // Black
     this.bottomPadding = 20.0,
     this.bold = true,
+    this.italic = false,
+    this.underline = false,
     this.outlineSize = 1.5,
     this.shadowColor = 0x00000000, // Transparent
     this.shadowOffsetX = 2.0,
@@ -42,13 +188,15 @@ class SubtitlePrefs {
   });
 
   SubtitlePrefs copyWith({
-    bool? useCustomSubtitle,
+    SubtitleEngineMode? engineMode,
     double? fontSize,
     int? fontColor,
     int? backgroundColor,
     int? outlineColor,
     double? bottomPadding,
     bool? bold,
+    bool? italic,
+    bool? underline,
     double? outlineSize,
     int? shadowColor,
     double? shadowOffsetX,
@@ -61,13 +209,15 @@ class SubtitlePrefs {
     double? padding,
   }) {
     return SubtitlePrefs(
-      useCustomSubtitle: useCustomSubtitle ?? this.useCustomSubtitle,
+      engineMode: engineMode ?? this.engineMode,
       fontSize: fontSize ?? this.fontSize,
       fontColor: fontColor ?? this.fontColor,
       backgroundColor: backgroundColor ?? this.backgroundColor,
       outlineColor: outlineColor ?? this.outlineColor,
       bottomPadding: bottomPadding ?? this.bottomPadding,
       bold: bold ?? this.bold,
+      italic: italic ?? this.italic,
+      underline: underline ?? this.underline,
       outlineSize: outlineSize ?? this.outlineSize,
       shadowColor: shadowColor ?? this.shadowColor,
       shadowOffsetX: shadowOffsetX ?? this.shadowOffsetX,
@@ -88,14 +238,28 @@ class SubtitlePrefs {
       savedFontSize = 1.0;
     }
 
+    // Legacy boolean: false meant "use the internal player renderer".
+    final legacyUseCustom = map['useCustomSubtitle'] as bool?;
+    final rawMode = map['engineMode']?.toString();
+    final engineMode = rawMode != null
+        ? SubtitleEngineMode.values.firstWhere(
+            (m) => m.name == rawMode,
+            orElse: () => SubtitleEngineMode.auto,
+          )
+        : (legacyUseCustom == false
+              ? SubtitleEngineMode.nativePlayer
+              : SubtitleEngineMode.auto);
+
     return SubtitlePrefs(
-      useCustomSubtitle: map['useCustomSubtitle'] ?? true,
+      engineMode: engineMode,
       fontSize: savedFontSize.clamp(0.5, 3.0),
       fontColor: map['fontColor'] ?? 0xFFFFFFFF,
       backgroundColor: map['backgroundColor'] ?? 0x80000000,
       outlineColor: map['outlineColor'] ?? 0xFF000000,
       bottomPadding: map['bottomPadding']?.toDouble() ?? 20.0,
       bold: map['bold'] ?? true,
+      italic: map['italic'] ?? false,
+      underline: map['underline'] ?? false,
       outlineSize: map['outlineSize']?.toDouble() ?? 1.5,
       shadowColor: map['shadowColor'] ?? 0x00000000,
       shadowOffsetX: map['shadowOffsetX']?.toDouble() ?? 2.0,
@@ -111,6 +275,7 @@ class SubtitlePrefs {
 
   Map<String, dynamic> toMap() {
     return {
+      'engineMode': engineMode.name,
       'useCustomSubtitle': useCustomSubtitle,
       'fontSize': fontSize,
       'fontColor': fontColor,
@@ -118,6 +283,8 @@ class SubtitlePrefs {
       'outlineColor': outlineColor,
       'bottomPadding': bottomPadding,
       'bold': bold,
+      'italic': italic,
+      'underline': underline,
       'outlineSize': outlineSize,
       'shadowColor': shadowColor,
       'shadowOffsetX': shadowOffsetX,
@@ -130,6 +297,10 @@ class SubtitlePrefs {
       'padding': padding,
     };
   }
+
+  /// Whether the custom Flutter overlay should render subtitles.
+  /// Derived from [engineMode] so the setting has a single source of truth.
+  bool get useCustomSubtitle => engineMode != SubtitleEngineMode.nativePlayer;
 
   Color get color => Color(fontColor);
   Color get bg => Color(backgroundColor);
@@ -222,6 +393,9 @@ TextStyle getSubtitleTextStyle(SubtitlePrefs prefs, double responsiveFontSize) {
     fontSize: responsiveFontSize,
     color: prefs.color,
     fontWeight: prefs.bold ? FontWeight.w700 : FontWeight.w500,
+    fontStyle: prefs.italic ? FontStyle.italic : FontStyle.normal,
+    decoration: prefs.underline ? TextDecoration.underline : TextDecoration.none,
+    decorationColor: prefs.color,
     height: prefs.lineHeight,
     letterSpacing: prefs.letterSpacing,
     wordSpacing: prefs.wordSpacing,
@@ -253,6 +427,9 @@ TextStyle? getSubtitleStrokeStyle(
   final baseStyle = TextStyle(
     fontSize: responsiveFontSize,
     fontWeight: prefs.bold ? FontWeight.w700 : FontWeight.w500,
+    fontStyle: prefs.italic ? FontStyle.italic : FontStyle.normal,
+    decoration: prefs.underline ? TextDecoration.underline : TextDecoration.none,
+    decorationColor: prefs.color,
     height: prefs.lineHeight,
     letterSpacing: prefs.letterSpacing,
     wordSpacing: prefs.wordSpacing,
@@ -291,6 +468,9 @@ TextStyle getSubtitleStrokeStyleInShadowForm(
     fontSize: responsiveFontSize,
     color: prefs.color,
     fontWeight: prefs.bold ? FontWeight.w700 : FontWeight.w500,
+    fontStyle: prefs.italic ? FontStyle.italic : FontStyle.normal,
+    decoration: prefs.underline ? TextDecoration.underline : TextDecoration.none,
+    decorationColor: prefs.color,
     height: prefs.lineHeight,
     letterSpacing: prefs.letterSpacing,
     wordSpacing: prefs.wordSpacing,
