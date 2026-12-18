@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=KuroX
+GenericName=Anime & Manga Client
+Comment=Fast, modern Anime & Manga client with native instant streaming and multi-tracker sync
+Exec=kurox %u
+Icon=com.zcross.kurox
+Terminal=false
+Categories=AudioVideo;Video;Network;
+Keywords=anime;manga;streaming;anilist;mal;kurox;
+StartupWMClass=kurox
+MimeType=x-scheme-handler/kurox;x-scheme-handler/anilistlogin;x-scheme-handler/mallogin;x-scheme-handler/aniyomi;x-scheme-handler/tachiyomi;x-scheme-handler/cloudstream;x-scheme-handler/cloudstreamrepo;x-scheme-handler/kotatsu;x-scheme-handler/sora;

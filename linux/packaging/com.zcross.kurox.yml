@@ -1,0 +1,40 @@
+app-id: com.zcross.kurox
+runtime: org.freedesktop.Platform
+runtime-version: '24.08'
+sdk: org.freedesktop.Sdk
+command: kurox
+separate-locales: false
+
+finish-args:
+  - --share=ipc
+  - --share=network
+  - --socket=fallback-x11
+  - --socket=wayland
+  - --socket=pulseaudio
+  - --device=dri
+  - --filesystem=xdg-download
+  - --filesystem=xdg-videos
+  - --talk-name=org.freedesktop.Notifications
+  - --talk-name=org.freedesktop.secrets
+
+modules:
+  - name: kurox
+    buildsystem: simple
+    build-commands:
+      - mkdir -p /app/kurox /app/bin
+      - cp -r bundle/* /app/kurox/
+      - chmod +x /app/kurox/kurox
+      - ln -s /app/kurox/kurox /app/bin/kurox
+      - install -Dm644 com.zcross.kurox.desktop /app/share/applications/com.zcross.kurox.desktop
+      - install -Dm644 com.zcross.kurox.metainfo.xml /app/share/metainfo/com.zcross.kurox.metainfo.xml
+      - install -Dm644 app_icon.png /app/share/icons/hicolor/512x512/apps/com.zcross.kurox.png
+    sources:
+      - type: dir
+        path: ../../build/linux/x64/release/bundle
+        dest: bundle
+      - type: file
+        path: com.zcross.kurox.desktop
+      - type: file
+        path: com.zcross.kurox.metainfo.xml
+      - type: file
+        path: ../../assets/images/app_icon.png

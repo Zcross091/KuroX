@@ -700,7 +700,10 @@ do_install() {
     fi
 
     local download_url version
-    download_url=$(echo "$release_json" | grep -o '"browser_download_url": "[^"]*' | grep -i "linux" | sed 's/"browser_download_url": "//' | head -n 1)
+    download_url=$(echo "$release_json" | grep -o '"browser_download_url": "[^"]*' | grep -iE "linux.*\.zip$" | sed 's/"browser_download_url": "//' | head -n 1)
+    if [ -z "$download_url" ]; then
+        download_url=$(echo "$release_json" | grep -o '"browser_download_url": "[^"]*' | grep -i "linux" | sed 's/"browser_download_url": "//' | head -n 1)
+    fi
     version=$(echo "$release_json" | grep -o '"tag_name": "[^"]*' | sed 's/"tag_name": "//' | head -n 1)
 
     if [ -z "$download_url" ]; then
@@ -763,6 +766,74 @@ EOF
     do_manager_quiet
     save_cache
     log_panel_add ok "KuroX $version installed -- run: $EXE_NAME"
+}
+
+do_install_appimage() {
+    local target_tag="${1:-}"
+    check_mpv
+
+    log_panel_add step "Querying GitHub releases for $REPO..."
+    local release_json
+    if [ -n "$target_tag" ] && [ "$target_tag" != "latest" ]; then
+        log_panel_add step "Fetching release $target_tag..."
+        release_json=$(curl -s "https://api.github.com/repos/$REPO/releases/tags/$target_tag")
+    else
+        release_json=$(curl -s "https://api.github.com/repos/$REPO/releases/latest")
+    fi
+
+    if echo "$release_json" | grep -q '"message": "Not Found"'; then
+        log_panel_add err "Repository '$REPO' not found or has no releases"
+        return 1
+    fi
+
+    local download_url version
+    download_url=$(echo "$release_json" | grep -o '"browser_download_url": "[^"]*' | grep -iE "linux.*\.AppImage$" | sed 's/"browser_download_url": "//' | head -n 1)
+    version=$(echo "$release_json" | grep -o '"tag_name": "[^"]*' | sed 's/"tag_name": "//' | head -n 1)
+
+    if [ -z "$download_url" ]; then
+        log_panel_add err "No Linux AppImage asset found in release $version"
+        return 1
+    fi
+
+    log_panel_add ok "Latest version: $version"
+    log_panel_add step "Downloading AppImage from GitHub..."
+
+    rm -rf "$INSTALL_DIR" && mkdir -p "$INSTALL_DIR" "$BIN_DIR"
+    local appimage_path="$INSTALL_DIR/kurox.AppImage"
+    curl -L --silent "$download_url" -o "$appimage_path"
+    chmod +x "$appimage_path"
+    ln -sf "$appimage_path" "$BIN_DIR/$EXE_NAME"
+    log_panel_add ok "Linked: $BIN_DIR/$EXE_NAME > $appimage_path"
+
+    if [ -n "$DESKTOP_DIR" ]; then
+        log_panel_add step "Setting up desktop integration..."
+        mkdir -p "$ICON_DIR" "$DESKTOP_DIR"
+        local expanded_icon="${ICON_INPUT/#\~/$HOME}"
+        if [ -f "$expanded_icon" ]; then
+            cp -f "$expanded_icon" "$ICON_DIR/KuroX.png" && log_panel_add ok "Icon copied from local path"
+        elif [[ "$ICON_INPUT" =~ ^https?:// ]]; then
+            curl -sL "$ICON_INPUT" -o "$ICON_DIR/KuroX.png" && log_panel_add ok "Icon downloaded"
+        fi
+        cat > "$DESKTOP_DIR/KuroX.desktop" <<EOF
+[Desktop Entry]
+Version=1.0
+Name=KuroX
+Comment=Anilist & MAL Client for Anime and Manga
+Exec=$BIN_DIR/$EXE_NAME %u
+Icon=$ICON_DIR/KuroX.png
+Terminal=false
+Type=Application
+Categories=AudioVideo;Video;Network;
+MimeType=x-scheme-handler/kurox;x-scheme-handler/anilistlogin;x-scheme-handler/mallogin;x-scheme-handler/aniyomi;x-scheme-handler/tachiyomi;x-scheme-handler/cloudstream;x-scheme-handler/cloudstreamrepo;x-scheme-handler/kotatsu;x-scheme-handler/sora;
+EOF
+        command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database "$DESKTOP_DIR" || true
+        log_panel_add ok "Desktop entry created"
+    fi
+
+    setup_path
+    do_manager_quiet
+    save_cache
+    log_panel_add ok "KuroX AppImage $version installed -- run: $EXE_NAME"
 }
 
 do_manager() {
@@ -1244,6 +1315,7 @@ if [ $# -gt 0 ]; then
     while [[ $# -gt 0 ]]; do
         case "$1" in
             --install)     ACTION="install";   shift ;;
+            --appimage)    ACTION="appimage";  shift ;;
             --repo)        REPO="$2";          shift 2 ;;
             --icon)        ICON_INPUT="$2";    shift 2 ;;
             --tag|--release) SELECTED_RELEASE_TAG="$2"; shift 2 ;;
@@ -1252,7 +1324,8 @@ if [ $# -gt 0 ]; then
             --status)      ACTION="status";    shift ;;
             --help|-h)
                 printf '\nUsage: %s [OPTIONS]\n\n' "$0"
-                printf '  --install           Quick install\n'
+                printf '  --install           Quick install (bundle zip)\n'
+                printf '  --appimage          Install portable AppImage\n'
                 printf '  --repo <user/repo>  Custom repository\n'
                 printf '  --icon <path|url>   Custom icon\n'
                 printf '  --tag, --release    Specify release tag (e.g. v1.9.0-beta)\n'
@@ -1269,6 +1342,10 @@ if [ $# -gt 0 ]; then
         install)
             LOG_LINES=()
             do_install "$SELECTED_RELEASE_TAG"
+            ;;
+        appimage)
+            LOG_LINES=()
+            do_install_appimage "$SELECTED_RELEASE_TAG"
             ;;
         manager)
             LOG_LINES=()

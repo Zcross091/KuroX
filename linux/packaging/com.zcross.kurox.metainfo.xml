@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.zcross.kurox</id>
+  <name>KuroX</name>
+  <summary>Fast, modern Anime &amp; Manga client with native instant streaming</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <description>
+    <p>
+      KuroX is an open-source anime streaming and manga reading client built with Flutter,
+      featuring native playback, multi-tracker sync (AniList, MyAnimeList, Simkl, Kitsu, Trakt),
+      decentralized P2P sync, and extensible sources.
+    </p>
+  </description>
+  <launchable type="desktop-id">com.zcross.kurox.desktop</launchable>
+  <url type="homepage">https://github.com/Zcross091/KuroX</url>
+  <url type="bugtracker">https://github.com/Zcross091/KuroX/issues</url>
+  <provides>
+    <binary>kurox</binary>
+  </provides>
+  <content_rating type="oars-1.1" />
+</component>
