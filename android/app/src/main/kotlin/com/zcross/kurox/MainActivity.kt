@@ -4,13 +4,13 @@ import android.app.PictureInPictureParams
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import android.util.Rational
 import androidx.core.content.FileProvider
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
-import java.util.Rational
 
 class MainActivity : FlutterActivity() {
     private var installerChannel: MethodChannel? = null
@@ -67,16 +67,16 @@ class MainActivity : FlutterActivity() {
             when (call.method) {
                 "enterPictureInPicture" -> {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                        val args = call.arguments as? Map<*, *> ?: emptyMap()
+                        val args = call.arguments as? Map<*, *> ?: emptyMap<Any?, Any?>()
                         val aspectRatio = args["aspectRatio"] as? Double ?: 16.0 / 9.0
                         try {
                             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                                 val params = PictureInPictureParams.Builder()
-                                    .setAspectRatio(Rational(aspectRatio.toInt(), 1))
+                                    .setAspectRatio(Rational((aspectRatio * 1000).toInt(), 1000))
                                     .build()
-                                enterPictureInPicture(params)
+                                enterPictureInPictureMode(params)
                             } else {
-                                enterPictureInPicture()
+                                enterPictureInPictureMode()
                             }
                             result.success(true)
                         } catch (e: Exception) {
@@ -98,7 +98,7 @@ class MainActivity : FlutterActivity() {
             val params = PictureInPictureParams.Builder()
                 .setAspectRatio(Rational(16, 9))
                 .build()
-            enterPictureInPicture(params)
+            enterPictureInPictureMode(params)
         }
     }
 }
