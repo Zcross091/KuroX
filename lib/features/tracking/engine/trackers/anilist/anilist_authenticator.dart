@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
+import 'package:crypto/crypto.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_web_auth_2/flutter_web_auth_2.dart';
 import 'package:shonenx/core/network/auth/authenticator.dart';
@@ -219,7 +220,7 @@ class AnilistAuthenticator implements Authenticator {
       Map<String, dynamic> responseJson;
       try {
         responseJson =
-            tokenResponse.json as Map<String, dynamic>?;
+            tokenResponse.json as Map<String, dynamic>;
       } catch (_) {
         responseJson =
             jsonDecode(tokenResponse.body) as Map<String, dynamic>;
