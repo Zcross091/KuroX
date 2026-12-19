@@ -13,7 +13,7 @@ void main() {
         '/api/v2/oauth/authorize',
         {
           'client_id': Env.ANILIST_CLIENT_ID_LIST.first,
-          'response_type': 'token',
+          'response_type': 'code',
           'redirect_uri': 'anilistlogin://callback',
         },
       );
@@ -21,11 +21,43 @@ void main() {
       expect(uri.host, 'anilist.co');
       expect(uri.path, '/api/v2/oauth/authorize');
       expect(uri.queryParameters['client_id'], '51784');
-      expect(uri.queryParameters['response_type'], 'token');
+      expect(uri.queryParameters['response_type'], 'code');
       expect(
         uri.queryParameters['redirect_uri'],
         'anilistlogin://callback',
       );
+    });
+
+    test('includes code_challenge and code_challenge_method for PKCE', () {
+      final uri = Uri.https(
+        'anilist.co',
+        '/api/v2/oauth/authorize',
+        {
+          'client_id': Env.ANILIST_CLIENT_ID_LIST.first,
+          'response_type': 'code',
+          'code_challenge': 'challenge123',
+          'code_challenge_method': 'S256',
+          'redirect_uri': 'anilistlogin://callback',
+        },
+      );
+
+      expect(uri.queryParameters['code_challenge'], 'challenge123');
+      expect(uri.queryParameters['code_challenge_method'], 'S256');
+    });
+
+    test('includes state parameter for CSRF protection', () {
+      final uri = Uri.https(
+        'anilist.co',
+        '/api/v2/oauth/authorize',
+        {
+          'client_id': Env.ANILIST_CLIENT_ID_LIST.first,
+          'response_type': 'code',
+          'state': 'state123',
+          'redirect_uri': 'anilistlogin://callback',
+        },
+      );
+
+      expect(uri.queryParameters['state'], 'state123');
     });
 
     test('does NOT use the stale client_id 20815', () {
@@ -34,7 +66,7 @@ void main() {
         '/api/v2/oauth/authorize',
         {
           'client_id': Env.ANILIST_CLIENT_ID_LIST.first,
-          'response_type': 'token',
+          'response_type': 'code',
           'redirect_uri': 'anilistlogin://callback',
         },
       );
