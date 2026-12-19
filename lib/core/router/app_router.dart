@@ -37,6 +37,7 @@ import 'package:shonenx/features/settings/presentation/ui_settings_screen.dart';
 import 'package:shonenx/features/settings/presentation/backup_settings_screen.dart';
 import 'package:shonenx/features/settings/presentation/import_preview_screen.dart';
 import 'package:shonenx/features/settings/presentation/debug_settings_screen.dart';
+import 'package:shonenx/features/settings/presentation/subtitle_debug_screen.dart';
 import 'package:shonenx/features/notifications/presentation/notifications_settings_screen.dart';
 import 'package:shonenx/features/settings/presentation/content_settings_screen.dart';
 import 'package:shonenx/features/settings/presentation/logs_screen.dart';
@@ -421,6 +422,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: 'debug',
             builder: (context, state) => const DebugSettingsScreen(),
+          ),
+          GoRoute(
+            path: 'subtitle-debug',
+            builder: (context, state) => const SubtitleDebugScreen(),
           ),
           GoRoute(
             path: 'logs',

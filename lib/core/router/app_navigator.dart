@@ -54,6 +54,7 @@ extension AppNavigator on BuildContext {
       push('/settings/backup/preview', extra: manifest);
   void pushSettingsTroubleshoot() => push('/settings/troubleshoot');
   void pushSettingsDebug() => push('/settings/debug');
+  void pushSettingsSubtitleDebug() => push('/settings/subtitle-debug');
   void pushSettingsLogs() => push('/settings/logs');
   void pushSettingsUpdates() => push('/settings/updates');
   void pushSettingsAbout() => push('/settings/about');

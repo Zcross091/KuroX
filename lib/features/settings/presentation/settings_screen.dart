@@ -210,6 +210,12 @@ class SettingsScreen extends ConsumerWidget {
                 onTap: () => context.pushSettingsDebug(),
               ),
               SettingsNavTile(
+                icon: Icons.subtitles_outlined,
+                title: 'Subtitle Debug',
+                subtitle: 'Test SRT/ASS parsing, engine modes, and rendering',
+                onTap: () => context.pushSettingsSubtitleDebug(),
+              ),
+              SettingsNavTile(
                 icon: Icons.article_outlined,
                 title: 'Logs',
                 subtitle: 'View, copy, and export app logs',
