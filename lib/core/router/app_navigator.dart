@@ -59,6 +59,7 @@ extension AppNavigator on BuildContext {
   void pushSettingsAbout() => push('/settings/about');
   void pushSettingsPrivacy() => push('/settings/privacy');
   void pushSettingsDiscord() => push('/settings/discord');
+  void pushSettingsShell() => push('/settings/shell');
 
   // Details
   void pushDetails({

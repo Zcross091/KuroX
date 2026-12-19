@@ -48,6 +48,9 @@ import 'package:shonenx/core/services/backup_service.dart';
 import 'package:shonenx/features/security/presentation/app_lock_screen.dart';
 import 'package:shonenx/features/security/presentation/security_settings_screen.dart';
 import 'package:shonenx/features/settings/presentation/google_drive_sync_settings_screen.dart';
+import 'package:shonenx/core/shell/app_shell.dart'
+    show ShellCustomizerScreen;
+import 'package:shonenx/features/tracking/presentation/profile/profile_screen.dart';
 import 'package:shonenx/shared/models/unified_media.dart';
 import 'package:shonenx/core/network/cf_client.dart';
 
@@ -331,6 +334,10 @@ final routerProvider = Provider<GoRouter>((ref) {
             builder: (context, state) => const TrackingSettingsScreen(),
           ),
           GoRoute(
+            path: 'tracking/profiles',
+            builder: (context, state) => const ProfileScreen(),
+          ),
+          GoRoute(
             path: 'security',
             builder: (context, state) => const SecuritySettingsScreen(),
           ),
@@ -385,6 +392,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: 'ui',
             builder: (context, state) => const UiSettingsScreen(),
+          ),
+          GoRoute(
+            path: 'shell',
+            builder: (context, state) => const ShellCustomizerScreen(),
           ),
           GoRoute(
             path: 'backup',

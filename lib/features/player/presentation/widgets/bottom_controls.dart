@@ -11,6 +11,7 @@ import 'package:window_manager/window_manager.dart';
 import 'package:shonenx/features/discovery/presentation/widgets/episodes_panel/episode_list_panel.dart';
 import 'package:shonenx/features/player/domain/aniskip_prefs.dart';
 import 'package:shonenx/features/player/engine/video_engine.dart';
+import 'package:shonenx/features/player/engine/video_engine_pip.dart';
 import 'package:shonenx/features/player/domain/player_mode.dart';
 import 'package:shonenx/features/player/presentation/widgets/progress_bar.dart';
 import 'package:shonenx/features/player/providers/video_engine_provider.dart';
@@ -105,6 +106,13 @@ class _BottomControlsState extends ConsumerState<BottomControls> {
           ? [DeviceOrientation.portraitUp]
           : [DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight],
     );
+  }
+
+  Future<void> _enterPiP() async {
+    final pip = VideoEnginePip(edge: PipEdge.bottomRight);
+    if (pip.isSupported) {
+      await pip.enterPiP();
+    }
   }
 
   @override
@@ -627,6 +635,14 @@ class _BottomControlsState extends ConsumerState<BottomControls> {
                 ? Icons.fullscreen_exit_rounded
                 : Icons.fullscreen_rounded,
             _toggleFullScreen,
+          ),
+        ],
+
+        if (Platform.isAndroid) ...[
+          const SizedBox(width: 14),
+          _buildActionIcon(
+            Icons.picture_in_picture_rounded,
+            _enterPiP,
           ),
         ],
       ],

@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shonenx/features/player/engine/better_player/better_player_engine.dart';
 import 'package:shonenx/features/player/engine/media_kit/media_kit_engine.dart';
 import 'package:shonenx/features/player/engine/video_engine.dart';
 import 'package:shonenx/features/player/engine/video_player/video_player_engine.dart';
@@ -97,7 +98,7 @@ final videoEngineStateProvider =
       EngineStateNotifier.new,
     );
 
-// Selects and initializes the preferred video backend (MediaKit or native VideoPlayer)
+// Selects and initializes the preferred video backend (MediaKit, BetterPlayer, or native VideoPlayer)
 final videoEngineProvider = Provider.autoDispose<VideoEngine>((ref) {
   final playerType = ref.watch(playerPrefsProvider.select((s) => s.playerType));
 
@@ -107,11 +108,17 @@ final videoEngineProvider = Provider.autoDispose<VideoEngine>((ref) {
       final engine = MediaKitEngine(prefs, ref);
 
       ref.listen(mediaKitPrefsProvider, (previous, next) async {
-        await engine.updatePrefs(next);
+        await engine.applyPrefs();
       });
 
       ref.onDispose(engine.dispose);
       return engine;
+
+    case PlayerType.betterPlayer:
+      final engine = BetterPlayerEngine(ref);
+      ref.onDispose(engine.dispose);
+      return engine;
+
     case PlayerType.videoPlayer:
       final engine = VideoPlayerEngine(ref);
       ref.onDispose(engine.dispose);

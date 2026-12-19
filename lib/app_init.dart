@@ -11,8 +11,10 @@ import 'package:isar_community/isar.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:rhttp/rhttp.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shonenx/core/caching/cache_manager.dart';
 import 'package:shonenx/core/caching/domain/cache_entry.dart';
+import 'package:shonenx/core/services/legacy_cleanup_service.dart';
 import 'package:shonenx/core/network/cf_client.dart';
 import 'package:shonenx/core/network/http_adapter.dart';
 import 'package:shonenx/core/network/http_client.dart';
@@ -57,28 +59,21 @@ class AppInit {
     await _initDatabase();
     log.s('Database initialized');
 
-    unawaited(_cleanupOldDslProviders());
+    unawaited(_runLegacyCleanup());
     unawaited(_initNotifications());
-
     log.section('DONE');
 
     return this;
   }
 
-  Future<void> _cleanupOldDslProviders() async {
-    final log = _log.child('_cleanupOldDslProviders');
+  Future<void> _runLegacyCleanup() async {
+    final log = _log.child('_runLegacyCleanup');
     try {
-      final dir = await getApplicationDocumentsDirectory();
-      final dslDir = Platform.isAndroid || Platform.isIOS || Platform.isMacOS
-          ? Directory(p.join(dir.path, 'dsl_providers'))
-          : Directory(p.join(dir.path, 'KuroX', 'dsl_providers'));
-
-      if (await dslDir.exists()) {
-        await dslDir.delete(recursive: true);
-        log.i('Deleted old dsl_providers directory');
-      }
-    } catch (e) {
-      log.w('Failed to delete dsl_providers: $e');
+      final prefs = await SharedPreferences.getInstance();
+      await LegacyCleanupService(prefs).runAll();
+      log.s('Legacy cleanup complete');
+    } catch (e, st) {
+      log.w('Legacy cleanup failed (non-fatal)', e, st);
     }
   }
 

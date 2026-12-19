@@ -10,14 +10,29 @@ import 'package:shonenx/shared/models/video_server.dart';
 
 enum PlayerType {
   mediakit,
+  betterPlayer,
   videoPlayer;
 
   factory PlayerType.fromString(String? value) {
-    if (value == 'betterplayer' || value == 'mdk' || value == 'videoPlayer') {
-      return PlayerType.videoPlayer;
-    }
+    if (value == 'betterPlayer') return PlayerType.betterPlayer;
+    if (value == 'videoPlayer') return PlayerType.videoPlayer;
     return PlayerType.mediakit;
   }
+
+  String get displayName => switch (this) {
+    PlayerType.mediakit => 'Media Kit (libmpv)',
+    PlayerType.betterPlayer => 'Better Player',
+    PlayerType.videoPlayer => 'Native Video Player',
+  };
+
+  String get description => switch (this) {
+    PlayerType.mediakit =>
+      'Full-featured libmpv engine. Best compatibility and subtitle support.',
+    PlayerType.betterPlayer =>
+      'HLS/DASH adaptive streaming with automatic quality selection.',
+    PlayerType.videoPlayer =>
+      'Flutter native engine. Lightweight, minimal features.',
+  };
 }
 
 class PlayerPrefsState {

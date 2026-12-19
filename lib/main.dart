@@ -13,7 +13,10 @@ import 'package:shonenx/shared/providers/database_provider.dart';
 import 'package:shonenx/shared/providers/storage_provider.dart';
 import 'package:shonenx/shared/providers/theme_prefs_provider.dart';
 import 'package:shonenx/shared/providers/ui_prefs_provider.dart';
+import 'package:shonenx/core/localization/cantonese_localizations_delegate.dart'
+    show kLocalizationDelegates, kSupportedLocales;
 import 'package:shonenx/core/router/app_router.dart';
+import 'package:shonenx/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shonenx/core/network/doh/doh_resolver.dart';
 import 'package:shonenx/core/remote_config/ui/remote_config_listener.dart';
@@ -170,6 +173,14 @@ class ShonenXApp extends ConsumerWidget {
           themeMode: themePrefs.themeMode,
           theme: lightTheme,
           darkTheme: darkTheme,
+          localizationsDelegates: [
+            ...kLocalizationDelegates,
+            ...AppLocalizations.localizationsDelegates,
+          ],
+          supportedLocales: [
+            ...kSupportedLocales,
+            ...AppLocalizations.supportedLocales,
+          ],
           scrollBehavior: const MaterialScrollBehavior().copyWith(
             scrollbars: false,
             dragDevices: {

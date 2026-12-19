@@ -1,21 +1,21 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
+import 'package:shonenx/core/utils/app_logger.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
 import 'package:shonenx/features/player/domain/media_kit_prefs.dart';
 import 'package:shonenx/features/player/domain/subtitle_prefs.dart';
+import 'package:shonenx/features/player/engine/mpv_engine_service.dart';
 import 'package:shonenx/features/player/engine/video_engine.dart';
 import 'package:shonenx/features/player/presentation/widgets/media_kit/media_kit_settings.dart';
 import 'package:shonenx/shared/models/video_stream.dart' as stream;
-import 'package:shonenx/core/utils/app_logger.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shonenx/features/player/providers/video_engine_provider.dart';
 import 'package:shonenx/features/player/providers/subtitle_prefs_provider.dart';
-import 'package:shonenx/core/utils/swallowed_error.dart';
 
 class MediaKitEngine implements VideoEngine {
   static final _log = AppLogger.scope('MediaKitEngine');
@@ -25,116 +25,21 @@ class MediaKitEngine implements VideoEngine {
 
   MediaKitPrefs prefs;
   final Ref ref;
+  final MpvEngineService mpvService;
 
   bool _disposed = false;
 
   StreamSubscription<Duration>? _positionSubscription;
-
-  Future<void> updatePrefs(MediaKitPrefs newPrefs) async {
-    _log.d('Updating preferences');
-    if (_disposed) return;
-    prefs = newPrefs;
-
-    final player = _player.platform;
-    if (player is! NativePlayer) return;
-
-    Future<void> setPropSafe(String key, String value) async {
-      if (_disposed) return;
-      try {
-        await player.setProperty(key, value);
-      } catch (e) {
-        _log.w('Failed to set property $key=$value: $e');
-      }
-    }
-
-    await setPropSafe('audio-channels', prefs.audioChannel.value);
-    await setPropSafe('volume-max', '200');
-
-    try {
-      await _player.setVolume(prefs.boostVolume ? 140 : 100);
-    } catch (e, st) {
-      logSwallowedError(e, st);
-    }
-
-    if (prefs.audioNormalizePreset != MediaKitAudioNormalizePreset.none) {
-      await setPropSafe('af', prefs.audioNormalizePreset.filter);
-    } else {
-      await setPropSafe('af', '');
-    }
-
-    await setPropSafe('cache', 'yes');
-    await setPropSafe('demuxer-seekable-cache', 'yes');
-    await setPropSafe('force-seekable', 'yes');
-    await setPropSafe('hr-seek', prefs.preciseSeek ? 'yes' : 'no');
-
-    bool isMobile = false;
-    try {
-      isMobile = Platform.isAndroid || Platform.isIOS;
-    } catch (e, st) {
-      logSwallowedError(e, st);
-    }
-    final bufferScale =
-        (prefs.maxBuffer.inSeconds / 30).clamp(1.0, 10.0);
-    final baseMaxBytes = isMobile ? 150 * 1024 * 1024 : 300 * 1024 * 1024;
-    final maxBackBase = isMobile ? 50 * 1024 * 1024 : 100 * 1024 * 1024;
-
-    final maxBytes = (baseMaxBytes * bufferScale).toInt().clamp(
-      baseMaxBytes,
-      isMobile ? 400 * 1024 * 1024 : 1024 * 1024 * 1024,
-    );
-    final backBytes = (maxBackBase * bufferScale).toInt().clamp(
-      maxBackBase,
-      isMobile ? 150 * 1024 * 1024 : 400 * 1024 * 1024,
-    );
-
-    await setPropSafe('demuxer-max-bytes', maxBytes.toString());
-    await setPropSafe('demuxer-max-back-bytes', backBytes.toString());
-    await setPropSafe('demuxer-lavf-probesize', '5000000');
-    await setPropSafe('demuxer-lavf-analyzeduration', '5000000');
-
-    final readaheadSecs = prefs.maxBuffer.inSeconds.clamp(60, 300).toString();
-    await setPropSafe('cache-secs', readaheadSecs);
-    await setPropSafe('demuxer-readahead-secs', readaheadSecs);
-    await setPropSafe('cache-on-disk', 'yes');
-    await setPropSafe('autosync', '30');
-    await setPropSafe('framedrop', 'no');
-    await setPropSafe('seg_max_retry', '5');
-
-    await setPropSafe('brightness', prefs.colorPreset.brightness.toString());
-    await setPropSafe('contrast', prefs.colorPreset.contrast.toString());
-    await setPropSafe('saturation', prefs.colorPreset.saturation.toString());
-    await setPropSafe('gamma', prefs.colorPreset.gamma.toString());
-    await setPropSafe('hue', prefs.colorPreset.hue.toString());
-
-    if (prefs.rawConfiguration.isNotEmpty) {
-      for (final line in prefs.rawConfiguration.split('\n')) {
-        final trimmed = line.trim();
-        if (trimmed.isEmpty || trimmed.startsWith('#')) continue;
-        final index = trimmed.indexOf('=');
-
-        if (index != -1) {
-          final key = trimmed.substring(0, index).trim();
-          final value = trimmed.substring(index + 1).trim();
-
-          await setPropSafe(key, value);
-        }
-      }
-    }
-  }
-
   final List<StreamSubscription> _subscriptions = [];
 
-  MediaKitEngine(this.prefs, this.ref) {
+  MediaKitEngine(this.prefs, this.ref)
+      : mpvService = MpvEngineService(prefs) {
     _player = Player();
     _controller = VideoController(
       _player,
-      configuration: VideoControllerConfiguration(
-        hwdec: prefs.hwdec,
-        enableHardwareAcceleration: prefs.enableHardwareAcceleration,
-        vo: prefs.vo != 'auto' ? prefs.vo : null,
-      ),
+      configuration: mpvService.buildControllerConfiguration(),
     );
-    updatePrefs(prefs);
+    applyPrefs();
 
     _subscriptions.addAll([
       _player.stream.position.listen((pos) {
@@ -474,6 +379,13 @@ class MediaKitEngine implements VideoEngine {
       await sub.cancel();
     }
     await _player.dispose();
+  }
+
+  /// Re-applies MPV preferences after they change at runtime.
+  Future<void> applyPrefs() async {
+    _log.d('Applying MPV preferences');
+    if (_disposed) return;
+    await mpvService.applyProperties(_player.platform);
   }
 
   @override

@@ -1,16 +1,20 @@
 package com.zcross.kurox
 
+import android.app.PictureInPictureParams
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import androidx.core.content.FileProvider
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
+import java.util.Rational
 
 class MainActivity : FlutterActivity() {
     private var installerChannel: MethodChannel? = null
+    private var pipChannel: MethodChannel? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -36,8 +40,6 @@ class MainActivity : FlutterActivity() {
                                     FileProvider.getUriForFile(context, "${context.packageName}.fileProvider", file)
                                 val intent = Intent(Intent.ACTION_INSTALL_PACKAGE).apply {
                                     data = contentUri
-                                    // Required so the system installer can read the APK
-                                    // exposed by our FileProvider.
                                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                                 }
@@ -55,6 +57,48 @@ class MainActivity : FlutterActivity() {
                 }
                 else -> result.notImplemented()
             }
+        }
+
+        pipChannel = MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "shonenx/pip",
+        )
+        pipChannel?.setMethodCallHandler { call: MethodCall, result: MethodChannel.Result ->
+            when (call.method) {
+                "enterPictureInPicture" -> {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                        val args = call.arguments as? Map<*, *> ?: emptyMap()
+                        val aspectRatio = args["aspectRatio"] as? Double ?: 16.0 / 9.0
+                        try {
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                                val params = PictureInPictureParams.Builder()
+                                    .setAspectRatio(Rational(aspectRatio.toInt(), 1))
+                                    .build()
+                                enterPictureInPicture(params)
+                            } else {
+                                enterPictureInPicture()
+                            }
+                            result.success(true)
+                        } catch (e: Exception) {
+                            result.error("PIP_FAILED", e.message ?: "Failed to enter PiP", null)
+                        }
+                    } else {
+                        result.error("UNSUPPORTED", "PiP requires API level 24+", null)
+                    }
+                }
+                else -> result.notImplemented()
+            }
+        }
+    }
+
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        // Auto-enter PiP when user presses home (if PiP is supported)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val params = PictureInPictureParams.Builder()
+                .setAspectRatio(Rational(16, 9))
+                .build()
+            enterPictureInPicture(params)
         }
     }
 }

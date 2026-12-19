@@ -118,6 +118,12 @@ class SettingsScreen extends ConsumerWidget {
                 onTap: () => context.pushSettingsUi(),
               ),
               SettingsNavTile(
+                icon: Icons.navigation_rounded,
+                title: 'Shell Customizer',
+                subtitle: 'Navigation bar style, presets, and module layout',
+                onTap: () => context.pushSettingsShell(),
+              ),
+              SettingsNavTile(
                 icon: Icons.home_outlined,
                 title: 'Home',
                 subtitle: 'Home screen settings',

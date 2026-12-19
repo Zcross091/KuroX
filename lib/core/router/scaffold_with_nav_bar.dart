@@ -1,6 +1,6 @@
+import 'dart:async';
 import 'dart:ui';
 
-import 'dart:async';
 import 'package:app_links/app_links.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -24,6 +24,8 @@ import 'package:shonenx/features/extensions/presentation/widgets/runtime_setup_s
 import 'package:shonenx/features/extensions/providers/runtime_update_provider.dart';
 import 'package:shonenx/features/tv_mode/presentation/tv_shell.dart';
 import 'package:shonenx/core/utils/swallowed_error.dart';
+import 'package:shonenx/core/shell/shell_prefs_provider.dart';
+import 'package:shonenx/core/shell/shell_theme.dart' show ShellTheme;
 
 final _navBreakpoints = ResponsiveBreakpoints.defaults.copyWith(
   heightNormal: 750,
@@ -317,8 +319,11 @@ class _BottomNavBar extends ConsumerWidget {
     final r = context.responsive;
     final cs = Theme.of(context).colorScheme;
     final navState = ref.watch(navBarProvider);
+    // Derive navBarStyle: shellPrefsProvider is the source of truth; fall back
+    // to uiPrefsProvider for users who have not yet opened shell customizer.
+    final shellStyle = ref.watch(shellPrefsProvider.select((s) => s.style));
     final uiPrefs = ref.watch(uiPrefsProvider);
-    final navBarStyle = uiPrefs.navBarStyle;
+    final navBarStyle = ShellTheme.toNavBarStyle(shellStyle);
 
     if (navState.customBar != null) {
       return SafeArea(
@@ -811,7 +816,8 @@ class _SideNavBar extends ConsumerWidget {
     final cs = Theme.of(context).colorScheme;
     final h = r.heightTier;
     final uiPrefs = ref.watch(uiPrefsProvider);
-    final navBarStyle = uiPrefs.navBarStyle;
+    final shellStyle = ref.watch(shellPrefsProvider.select((s) => s.style));
+    final navBarStyle = ShellTheme.toNavBarStyle(shellStyle);
 
     final barWidth = h.pick(
       spacious: 72.0,
