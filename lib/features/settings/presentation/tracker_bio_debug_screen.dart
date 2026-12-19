@@ -4,6 +4,7 @@ import 'package:shonenx/features/tracking/domain/models/tracker_profile.dart';
 import 'package:shonenx/features/tracking/domain/models/tracker_type.dart';
 import 'package:shonenx/features/tracking/providers/tracker_profile_provider.dart';
 import 'package:shonenx/shared/widgets/app_scaffold.dart';
+import 'package:shonenx/shared/widgets/frosted_card.dart';
 
 /// Debug screen for viewing tracker profile bios and metadata.
 ///
@@ -59,11 +60,11 @@ class _TrackerBioCard extends ConsumerWidget {
 
     // Not connected — show placeholder
     if (profile == null) {
-      return Card(
-        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
+      return FrostedCard(
+        radius: 12,
+        blurSigma: 6,
+        padding: const EdgeInsets.all(16),
+        child: Row(
             children: [
               type.getIconWidget(size: 32, color: cs.primary),
               const SizedBox(width: 12),
@@ -94,15 +95,16 @@ class _TrackerBioCard extends ConsumerWidget {
               ),
             ],
           ),
-        ),
-      );
+        );
     }
 
     final p = profile!;
 
-    return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: Padding(
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: FrostedCard(
+        radius: 12,
+        blurSigma: 6,
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

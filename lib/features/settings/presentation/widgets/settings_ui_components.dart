@@ -2,20 +2,36 @@
 
 import 'package:flutter/material.dart';
 
+import 'package:shonenx/core/utils/focus_hover_detector.dart';
+import 'package:shonenx/shared/widgets/staggered_fade_in.dart';
+
 class SettingsSection extends StatelessWidget {
   final String title;
   final String? subtitle;
   final List<Widget> children;
+  final bool stagger;
 
   const SettingsSection({
     super.key,
     required this.title,
     this.subtitle,
     required this.children,
+    this.stagger = false,
   });
 
   @override
   Widget build(BuildContext context) {
+    final widgetChildren = <Widget>[];
+    if (stagger) {
+      for (var i = 0; i < children.length; i++) {
+        widgetChildren.add(
+          StaggeredFadeIn(index: i, child: children[i]),
+        );
+      }
+    } else {
+      widgetChildren.addAll(children);
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -46,7 +62,7 @@ class SettingsSection extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: children,
+            children: widgetChildren,
           ),
         ),
       ],
@@ -75,29 +91,42 @@ class SettingsNavTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final cs = theme.colorScheme;
 
-    return ListTile(
+    Widget tile = ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 10.0),
       leading:
           leading ??
-          (icon != null ? Icon(icon, color: theme.colorScheme.primary) : null),
+          (icon != null ? Icon(icon, color: cs.primary) : null),
       title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
       subtitle: subtitle != null
           ? Text(
               subtitle!,
               style: TextStyle(
                 fontSize: 12,
-                color: theme.colorScheme.onSurfaceVariant,
+                color: cs.onSurfaceVariant,
               ),
             )
           : null,
       trailing: Icon(
         Icons.chevron_right,
         size: 20,
-        color: theme.colorScheme.onSurfaceVariant,
+        color: cs.onSurfaceVariant,
       ),
       onTap: onTap,
       onLongPress: onLongPress,
+    );
+
+    return FocusHoverDetector(
+      builder: (_, isFocused, isHovered) {
+        final active = isFocused || isHovered;
+        return AnimatedScale(
+          scale: active ? 1.02 : 1.0,
+          duration: const Duration(milliseconds: 120),
+          curve: Curves.easeOutCubic,
+          child: tile,
+        );
+      },
     );
   }
 }

@@ -23,6 +23,7 @@ class SettingsScreen extends ConsumerWidget {
         children: [
           SettingsSection(
             title: 'General',
+            stagger: true,
             children: [
               SettingsNavTile(
                 icon: Icons.palette_outlined,
@@ -80,6 +81,7 @@ class SettingsScreen extends ConsumerWidget {
 
           SettingsSection(
             title: 'Data & Sync',
+            stagger: true,
             children: [
               SettingsNavTile(
                 icon: Icons.sync_outlined,
@@ -110,6 +112,7 @@ class SettingsScreen extends ConsumerWidget {
 
           SettingsSection(
             title: 'UI',
+            stagger: true,
             children: [
               SettingsNavTile(
                 icon: Icons.view_comfortable_outlined,
@@ -141,6 +144,7 @@ class SettingsScreen extends ConsumerWidget {
           if (Platform.isAndroid || Platform.isIOS || Platform.isMacOS)
             SettingsSection(
               title: 'Notifications',
+              stagger: true,
               children: [
                 SettingsNavTile(
                   icon: Icons.notifications_active_outlined,
@@ -153,6 +157,7 @@ class SettingsScreen extends ConsumerWidget {
 
           SettingsSection(
             title: 'Misc',
+            stagger: true,
             children: [
               SettingsNavTile(
                 icon: Icons.storage_outlined,
@@ -183,6 +188,7 @@ class SettingsScreen extends ConsumerWidget {
 
           SettingsSection(
             title: 'Integrations',
+            stagger: true,
             children: [
               SettingsNavTile(
                 leading: SvgIcon(
@@ -202,6 +208,7 @@ class SettingsScreen extends ConsumerWidget {
 
           SettingsSection(
             title: 'Advanced',
+            stagger: true,
             children: [
               SettingsNavTile(
                 icon: Icons.auto_fix_high_outlined,
@@ -237,6 +244,7 @@ class SettingsScreen extends ConsumerWidget {
           ),
           SettingsSection(
             title: 'Support',
+            stagger: true,
             children: [
               SettingsActionTile(
                 leading: SvgIcon(
