@@ -124,6 +124,12 @@ class SettingsScreen extends ConsumerWidget {
                 onTap: () => context.pushSettingsShell(),
               ),
               SettingsNavTile(
+                icon: Icons.touch_app_rounded,
+                title: 'Gesture Customization',
+                subtitle: 'Adjust active zones for volume and brightness swipes',
+                onTap: () => context.pushSettingsGesture(),
+              ),
+              SettingsNavTile(
                 icon: Icons.home_outlined,
                 title: 'Home',
                 subtitle: 'Home screen settings',
@@ -214,6 +220,12 @@ class SettingsScreen extends ConsumerWidget {
                 title: 'Subtitle Debug',
                 subtitle: 'Test SRT/ASS parsing, engine modes, and rendering',
                 onTap: () => context.pushSettingsSubtitleDebug(),
+              ),
+              SettingsNavTile(
+                icon: Icons.people_outline_rounded,
+                title: 'Tracker Bio Debug',
+                subtitle: 'View tracker profile bios, stats, and raw data',
+                onTap: () => context.pushSettingsTrackerBioDebug(),
               ),
               SettingsNavTile(
                 icon: Icons.article_outlined,

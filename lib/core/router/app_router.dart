@@ -38,6 +38,8 @@ import 'package:shonenx/features/settings/presentation/backup_settings_screen.da
 import 'package:shonenx/features/settings/presentation/import_preview_screen.dart';
 import 'package:shonenx/features/settings/presentation/debug_settings_screen.dart';
 import 'package:shonenx/features/settings/presentation/subtitle_debug_screen.dart';
+import 'package:shonenx/features/settings/presentation/gesture_customization_screen.dart';
+import 'package:shonenx/features/settings/presentation/tracker_bio_debug_screen.dart';
 import 'package:shonenx/features/notifications/presentation/notifications_settings_screen.dart';
 import 'package:shonenx/features/settings/presentation/content_settings_screen.dart';
 import 'package:shonenx/features/settings/presentation/logs_screen.dart';
@@ -397,6 +399,14 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: 'shell',
             builder: (context, state) => const ShellCustomizerScreen(),
+          ),
+          GoRoute(
+            path: 'gesture',
+            builder: (context, state) => const GestureCustomizationScreen(),
+          ),
+          GoRoute(
+            path: 'tracker-bio-debug',
+            builder: (context, state) => const TrackerBioDebugScreen(),
           ),
           GoRoute(
             path: 'backup',
