@@ -175,6 +175,10 @@ class DiscordRpcNotifier extends Notifier<DiscordRpcState>
     int? timeStampMs,
     int? durationMs,
     int? totalEpisodes,
+    bool isPlaying = true,
+    bool showProgress = true,
+    bool showMediaImage = true,
+    bool showButtons = true,
   }) async {
     if (!state.isEnabled) return;
     if (!state.customSettings.enablePlayerPresence) return;
@@ -186,6 +190,10 @@ class DiscordRpcNotifier extends Notifier<DiscordRpcState>
       timeStampMs: timeStampMs,
       durationMs: durationMs,
       totalEpisodes: totalEpisodes,
+      isPlaying: isPlaying,
+      showProgress: showProgress,
+      showMediaImage: showMediaImage,
+      showButtons: showButtons,
     );
     state = state.copyWith(isConnected: _rpcService.isConnected);
   }

@@ -297,6 +297,10 @@ class DiscordRpcService {
     int? timeStampMs,
     int? durationMs,
     int? totalEpisodes,
+    bool isPlaying = true,
+    bool showProgress = true,
+    bool showMediaImage = true,
+    bool showButtons = true,
   }) async {
     final currentSeconds = timeStampMs != null
         ? (timeStampMs / 1000).round()
@@ -312,7 +316,7 @@ class DiscordRpcService {
     if (_activeMediaId != anime.id ||
         _activeEpisodeNumber != episodeNumber ||
         _animeStartTimeMs == null ||
-        (_animeStartTimeMs! - calcStartMs).abs() > 3000 ||
+        (_animeStartTimeMs! - calcStartMs).abs() > 2500 ||
         (_animeEndTimeMs == null && calcEndMs != null)) {
       _activeMediaId = anime.id;
       _activeEpisodeNumber = episodeNumber;
@@ -328,14 +332,32 @@ class DiscordRpcService {
     final title = anime.title.availableTitle;
     final epString =
         'Episode $episodeNumber${totalEpisodes != null ? '/$totalEpisodes' : ''}';
-    final stateString = episodeTitle != null && episodeTitle.isNotEmpty
+    final baseState = episodeTitle != null && episodeTitle.isNotEmpty
         ? '$epString – $episodeTitle'
         : epString;
 
-    final coverUrl = anime.cover ?? anime.banner;
+    final progressText = (!isPlaying && showProgress && currentSeconds > 0 && totalSeconds > 0)
+        ? ' • ${_formatDuration(Duration(seconds: currentSeconds))} / ${_formatDuration(Duration(seconds: totalSeconds))}'
+        : '';
+
+    final stateString = isPlaying
+        ? baseState
+        : '$baseState$progressText (Paused)';
+
+    final coverUrl = showMediaImage ? (anime.cover ?? anime.banner) : null;
     final mediaUrl = 'https://anilist.co/anime/${anime.id}';
 
-    _log.i('Updating Anime presence: $title ($epString)');
+    _log.i('Updating Anime presence: $title ($stateString)');
+
+    final desktopButtons = showButtons
+        ? [
+            RPCButton(label: 'View Anime', url: mediaUrl),
+            const RPCButton(
+              label: 'Watch on KuroX',
+              url: 'https://github.com/Zcross091/KuroX',
+            ),
+          ]
+        : <RPCButton>[];
 
     final desktopActivity = RPCActivity(
       details: title,
@@ -347,14 +369,10 @@ class DiscordRpcService {
         smallImage: customAppIconKey ?? _appIconUrl,
         smallText: 'KuroX',
       ),
-      buttons: [
-        RPCButton(label: 'View Anime', url: mediaUrl),
-        const RPCButton(
-          label: 'Watch on KuroX',
-          url: 'https://github.com/Zcross091/KuroX',
-        ),
-      ],
+      buttons: desktopButtons,
     );
+
+    final gatewayButtons = showButtons ? ['View Anime', 'Watch on KuroX'] : <String>[];
 
     final gatewayPayload = {
       'op': 3,
@@ -377,13 +395,14 @@ class DiscordRpcService {
               'small_image': await _processImageUrl(_appIconUrl),
               'small_text': 'KuroX',
             },
-            'buttons': ['View Anime', 'Watch on KuroX'],
-            'metadata': {
-              'button_urls': [
-                mediaUrl,
-                'https://github.com/Zcross091/KuroX',
-              ],
-            },
+            if (showButtons) 'buttons': gatewayButtons,
+            if (showButtons)
+              'metadata': {
+                'button_urls': [
+                  mediaUrl,
+                  'https://github.com/Zcross091/KuroX',
+                ],
+              },
           },
         ],
         'status': 'online',
@@ -403,70 +422,12 @@ class DiscordRpcService {
     int? timeStampMs,
     int? durationMs,
   }) async {
-    final currentSec = timeStampMs != null ? (timeStampMs / 1000).round() : 0;
-    final totalSec = durationMs != null ? (durationMs / 1000).round() : 0;
-    final timeDisplay = (currentSec > 0 && totalSec > 0)
-        ? ' • ${_formatDuration(Duration(seconds: currentSec))} / ${_formatDuration(Duration(seconds: totalSec))}'
-        : '';
-
-    final title = anime.title.availableTitle;
-    final coverUrl = anime.cover ?? anime.banner;
-    final mediaUrl = 'https://anilist.co/anime/${anime.id}';
-
-    _log.i('Updating Anime presence (Paused): $title');
-
-    final desktopActivity = RPCActivity(
-      details: title,
-      state: 'Episode $episodeNumber$timeDisplay (Paused)',
-      assets: RPCAssets(
-        largeImage: coverUrl ?? _appIconUrl,
-        largeText: title,
-        smallImage: _appIconUrl,
-        smallText: 'KuroX',
-      ),
-      buttons: [
-        RPCButton(label: 'View Anime', url: mediaUrl),
-        const RPCButton(
-          label: 'Watch on KuroX',
-          url: 'https://github.com/Zcross091/KuroX',
-        ),
-      ],
-    );
-
-    final gatewayPayload = {
-      'op': 3,
-      'd': {
-        'since': null,
-        'activities': [
-          {
-            'application_id': applicationId,
-            'name': 'KuroX',
-            'type': 3,
-            'details': title,
-            'state': 'Episode $episodeNumber$timeDisplay (Paused)',
-            'assets': {
-              'large_image': await _processImageUrl(coverUrl),
-              'large_text': title,
-              'small_image': await _processImageUrl(_appIconUrl),
-              'small_text': 'KuroX',
-            },
-            'buttons': ['View Anime', 'Watch on KuroX'],
-            'metadata': {
-              'button_urls': [
-                mediaUrl,
-                'https://github.com/Zcross091/KuroX',
-              ],
-            },
-          },
-        ],
-        'status': 'online',
-        'afk': false,
-      },
-    };
-
-    _dispatchPresence(
-      desktopActivity: desktopActivity,
-      gatewayPayload: gatewayPayload,
+    await updateAnimePresence(
+      anime: anime,
+      episodeNumber: episodeNumber,
+      timeStampMs: timeStampMs,
+      durationMs: durationMs,
+      isPlaying: false,
     );
   }
 
