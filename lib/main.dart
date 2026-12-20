@@ -11,6 +11,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:shonenx/app_init.dart';
 import 'package:shonenx/shared/providers/database_provider.dart';
 import 'package:shonenx/shared/providers/storage_provider.dart';
+import 'package:shonenx/shared/providers/locale_prefs_provider.dart';
 import 'package:shonenx/shared/providers/theme_prefs_provider.dart';
 import 'package:shonenx/shared/providers/ui_prefs_provider.dart';
 import 'package:shonenx/core/localization/cantonese_localizations_delegate.dart'
@@ -154,7 +155,8 @@ class ShonenXApp extends ConsumerWidget {
     });
 
     final themePrefs = ref.watch(themePrefsProvider);
-    log.d('Theme changed: ${themePrefs.themeMode}');
+    final appLocale = ref.watch(appLocaleProvider);
+    log.d('Theme changed: ${themePrefs.themeMode}, Locale: $appLocale');
 
     return DynamicColorBuilder(
       builder: (ColorScheme? lightDynamic, ColorScheme? darkDynamic) {
@@ -170,6 +172,7 @@ class ShonenXApp extends ConsumerWidget {
         return MaterialApp.router(
           debugShowCheckedModeBanner: false,
           title: 'KuroX',
+          locale: appLocale,
           themeMode: themePrefs.themeMode,
           theme: lightTheme,
           darkTheme: darkTheme,

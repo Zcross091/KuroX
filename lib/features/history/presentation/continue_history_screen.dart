@@ -1,4 +1,4 @@
-import 'package:cached_network_image/cached_network_image.dart';
+import 'package:shonenx/shared/widgets/smart_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -521,7 +521,7 @@ class _ContinueHistoryItemsScreenState
                             ).createShader(rect);
                           },
                           blendMode: BlendMode.dstIn,
-                          child: CachedNetworkImage(
+                          child: SmartImage(
                             imageUrl: imageUrl,
                             fit: BoxFit.cover,
                             errorWidget: (_, __, ___) => const SizedBox(),

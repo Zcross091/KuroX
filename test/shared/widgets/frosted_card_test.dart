@@ -60,13 +60,38 @@ void main() {
       expect(find.byType(Divider), findsOneWidget);
     });
 
-    testWidgets('SettingsSection wraps items in FrostedSettingsSection by default', (
+    testWidgets('SettingsSection avoids blur by default', (tester) async {
+      await tester.pumpWidget(
+        wrap(
+          SettingsSection(
+            title: 'General',
+            children: [
+              SettingsNavTile(
+                icon: Icons.palette_outlined,
+                title: 'Appearance',
+                subtitle: 'Theme settings',
+                onTap: () {},
+              ),
+            ],
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(FrostedSettingsSection), findsNothing);
+      expect(find.byType(FrostedCard), findsNothing);
+      expect(find.text('GENERAL'), findsOneWidget);
+      expect(find.text('Appearance'), findsOneWidget);
+    });
+
+    testWidgets('SettingsSection opts into FrostedSettingsSection', (
       tester,
     ) async {
       await tester.pumpWidget(
         wrap(
           SettingsSection(
             title: 'General',
+            frosted: true,
             children: [
               SettingsNavTile(
                 icon: Icons.palette_outlined,

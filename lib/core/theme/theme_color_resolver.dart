@@ -1,6 +1,7 @@
 import 'package:flex_color_scheme/flex_color_scheme.dart';
 import 'package:flutter/material.dart';
 import 'package:shonenx/core/theme/exclusive_schemes.dart';
+import 'package:shonenx/core/theme/standard_schemes.dart';
 import 'package:shonenx/shared/providers/theme_prefs_provider.dart';
 
 /// Resolves the effective [ColorScheme] from [ThemePrefsState] for a given
@@ -95,10 +96,11 @@ class ThemeColorResolver {
 
     // Standard FlexScheme preview — approximate with fromSeed using the
     // scheme's primary color.
+    final schemeData =
+        FlexColor.schemesWithCustom[prefs.flexScheme] ??
+        FlexColor.schemesWithCustom[kStandardSchemes.first]!;
     final flexColors = FlexSchemeColor.from(
-      primary: FlexColor.schemesWithCustom[prefs.flexScheme]!
-          .light
-          .primary,
+      primary: schemeData.light.primary,
       brightness: brightness,
     );
     return ColorScheme.fromSeed(

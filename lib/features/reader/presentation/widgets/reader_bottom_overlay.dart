@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shonenx/core/localization/l10n_extension.dart';
 
 class ReaderBottomOverlay extends StatefulWidget {
   final int currentPage;
@@ -38,6 +39,7 @@ class _ReaderBottomOverlayState extends State<ReaderBottomOverlay> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final displayPage = (_draggingPage ?? widget.currentPage) + 1;
     final maxPage = widget.totalPages > 1 ? widget.totalPages - 1 : 1;
     final sliderValue = (_draggingPage ?? widget.currentPage)
@@ -68,7 +70,7 @@ class _ReaderBottomOverlayState extends State<ReaderBottomOverlay> {
                         onPressed: widget.hasPrevChapter
                             ? widget.onPrevChapter
                             : null,
-                        tooltip: 'Previous Chapter',
+                        tooltip: l10n.previousChapter,
                       ),
                       _navButton(
                         icon: Icons.chevron_left_rounded,
@@ -76,7 +78,7 @@ class _ReaderBottomOverlayState extends State<ReaderBottomOverlay> {
                         onPressed: widget.currentPage > 0
                             ? () => widget.onPageChanged(widget.currentPage - 1)
                             : null,
-                        tooltip: 'Previous Page',
+                        tooltip: l10n.previousPage,
                       ),
                     ],
                   ),
@@ -88,7 +90,7 @@ class _ReaderBottomOverlayState extends State<ReaderBottomOverlay> {
                         onPressed: widget.currentPage < maxPage
                             ? () => widget.onPageChanged(widget.currentPage + 1)
                             : null,
-                        tooltip: 'Next Page',
+                        tooltip: l10n.nextPage,
                       ),
                       _navButton(
                         icon: Icons.skip_next_rounded,
@@ -96,13 +98,13 @@ class _ReaderBottomOverlayState extends State<ReaderBottomOverlay> {
                         onPressed: widget.hasNextChapter
                             ? widget.onNextChapter
                             : null,
-                        tooltip: 'Next Chapter',
+                        tooltip: l10n.nextChapter,
                       ),
                       _navButton(
                         icon: Icons.format_list_bulleted_rounded,
                         size: 18,
                         onPressed: widget.onChaptersTap,
-                        tooltip: 'Chapters List',
+                        tooltip: l10n.chaptersList,
                       ),
                     ],
                   ),
@@ -160,6 +162,8 @@ class _ReaderBottomOverlayState extends State<ReaderBottomOverlay> {
                           setState(() => _draggingPage = null);
                           widget.onPageChanged(value.toInt());
                         },
+                        semanticFormatterCallback: (value) =>
+                            l10n.pageOf(value.round() + 1, widget.totalPages),
                       ),
                     ),
                   ),

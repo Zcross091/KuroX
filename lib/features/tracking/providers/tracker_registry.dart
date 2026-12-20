@@ -23,7 +23,7 @@ class TrackerRegistry {
       case TrackerType.trakt:
         return TraktTracker(ref);
       case TrackerType.local:
-        return LocalTracker(ref.watch(databaseProvider));
+        return LocalTracker(ref.watch(databaseProvider), ref);
     }
   }
 

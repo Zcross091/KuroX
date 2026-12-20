@@ -15,6 +15,13 @@ class FocusHoverDetector extends StatefulWidget {
 
   final MouseCursor cursor;
 
+  /// Optional accessibility label announced for the interactive area.
+  final String? semanticLabel;
+
+  /// Whether to expose the area as a button to accessibility services.
+  /// Defaults to true when a tap or long-press handler is provided.
+  final bool? isButton;
+
   const FocusHoverDetector({
     super.key,
     required this.builder,
@@ -23,6 +30,8 @@ class FocusHoverDetector extends StatefulWidget {
     this.onLongPress,
     this.actions,
     this.cursor = SystemMouseCursors.click,
+    this.semanticLabel,
+    this.isButton,
   });
 
   @override
@@ -55,17 +64,44 @@ class _FocusHoverDetectorState extends State<FocusHoverDetector> {
 
   @override
   Widget build(BuildContext context) {
-    return FocusableActionDetector(
-      onShowFocusHighlight: _setFocused,
-      onShowHoverHighlight: _setHovered,
-      mouseCursor: widget.cursor,
-      actions: widget.actions,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: widget.onTap,
-        onSecondaryTap: widget.onSecondaryTap,
-        onLongPress: widget.onLongPress,
-        child: widget.builder(context, _isFocused, _isHovered),
+    final onTap = widget.onTap;
+    final actions =
+        widget.actions ??
+        (onTap == null
+            ? null
+            : <Type, Action<Intent>>{
+                ActivateIntent: CallbackAction<ActivateIntent>(
+                  onInvoke: (_) {
+                    onTap();
+                    return null;
+                  },
+                ),
+                ButtonActivateIntent: CallbackAction<ButtonActivateIntent>(
+                  onInvoke: (_) {
+                    onTap();
+                    return null;
+                  },
+                ),
+              });
+    final isButton =
+        widget.isButton ?? (onTap != null || widget.onLongPress != null);
+
+    return Semantics(
+      button: isButton,
+      label: widget.semanticLabel,
+      excludeSemantics: widget.semanticLabel != null,
+      child: FocusableActionDetector(
+        onShowFocusHighlight: _setFocused,
+        onShowHoverHighlight: _setHovered,
+        mouseCursor: widget.cursor,
+        actions: actions,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          onSecondaryTap: widget.onSecondaryTap,
+          onLongPress: widget.onLongPress,
+          child: widget.builder(context, _isFocused, _isHovered),
+        ),
       ),
     );
   }

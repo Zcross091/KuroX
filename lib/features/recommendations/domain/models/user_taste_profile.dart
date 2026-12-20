@@ -1,3 +1,4 @@
+import 'package:shonenx/features/recommendations/domain/models/media_identity.dart';
 import 'package:shonenx/shared/models/unified_media.dart';
 
 /// Represents a user's taste profile built from local signals (watch history,
@@ -49,6 +50,11 @@ class UserTasteProfile {
       planningCount > 0 ||
       droppedCount > 0 ||
       bingeWatchedCount > 0;
+
+  /// Whether [media] should be filtered out of the feed. Matches across
+  /// provider id namespaces, not just the bare media id.
+  bool isExcluded(UnifiedMedia media) =>
+      MediaIdentity.intersects(media, excludedIds);
 
   /// Returns genres sorted by descending affinity (strongest preferences first).
   List<String> get topPositiveGenres {

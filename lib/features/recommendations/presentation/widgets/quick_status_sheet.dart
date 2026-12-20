@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shonenx/features/library/providers/cloud_library_provider.dart';
 import 'package:shonenx/features/recommendations/presentation/widgets/like_button.dart';
+import 'package:shonenx/features/recommendations/providers/recommendation_revision_provider.dart';
 import 'package:shonenx/features/recommendations/providers/recommendations_provider.dart';
 import 'package:shonenx/features/tracking/domain/models/tracked_status.dart';
 import 'package:shonenx/features/tracking/providers/media_tracking_provider.dart';
@@ -66,6 +67,8 @@ class _QuickStatusSheetState extends ConsumerState<QuickStatusSheet> {
       ref.invalidate(cloudLibraryProvider);
       ref.invalidate(userTasteProfileProvider);
       ref.invalidate(recommendedAnimeFeedProvider);
+      // Cloud-primary users: bump so the tracker library snapshot refetches.
+      ref.read(recommendationRevisionProvider.notifier).bump();
 
       if (mounted) {
         context.pop();

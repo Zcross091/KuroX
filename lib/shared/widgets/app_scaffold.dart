@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shonenx/core/shell/shell_floating_insets.dart';
 import 'package:shonenx/shared/providers/theme_prefs_provider.dart';
+import 'package:shonenx/shared/widgets/app_page_insets.dart';
 
 class AppScaffold extends ConsumerWidget {
   final String? title;
@@ -49,6 +51,7 @@ class AppScaffold extends ConsumerWidget {
 
     final theme = Theme.of(context);
     final textTheme = theme.textTheme;
+    final shellInsets = ShellFloatingInsets.of(context);
 
     Widget? defaultTitle;
     if (title != null) {
@@ -94,22 +97,44 @@ class AppScaffold extends ConsumerWidget {
       extendBody: extendBody,
       appBar: title == null && titleWidget == null && actions == null
           ? null
-          : AppBar(
-              title: titleWidget ?? defaultTitle,
-              bottom: barBottom,
-              centerTitle: centerTitle,
-              elevation: 0,
-              scrolledUnderElevation: 0,
-              forceMaterialTransparency: true,
-              leading: showBackButton && context.canPop()
-                  ? IconButton(
-                      icon: const Icon(Icons.arrow_back_ios_new),
-                      onPressed: () => context.pop(),
-                    )
-                  : null,
-              actions: actions,
-            ),
-      body: SafeArea(child: body),
+          : () {
+              final shellTop = shellInsets.top;
+              final canPopRoute =
+                  (ModalRoute.of(context)?.canPop ?? false) && context.canPop();
+              final bar = AppBar(
+                title: titleWidget ?? defaultTitle,
+                titleSpacing: AppPageInsets.horizontal,
+                bottom: barBottom,
+                centerTitle: centerTitle,
+                elevation: 0,
+                scrolledUnderElevation: 0,
+                forceMaterialTransparency: true,
+                automaticallyImplyLeading: false,
+                leading: showBackButton && canPopRoute
+                    ? IconButton(
+                        icon: const BackButtonIcon(),
+                        onPressed: () => context.pop(),
+                      )
+                    : null,
+                actions: actions,
+              );
+              if (shellTop <= 0) return bar;
+              return PreferredSize(
+                preferredSize: Size.fromHeight(
+                  bar.preferredSize.height + shellTop,
+                ),
+                child: Padding(
+                  padding: EdgeInsets.only(top: shellTop),
+                  child: bar,
+                ),
+              );
+            }(),
+      body: SafeArea(
+        child: Padding(
+          padding: EdgeInsets.only(bottom: shellInsets.bottom),
+          child: body,
+        ),
+      ),
       floatingActionButton: floatingActionButton,
       floatingActionButtonLocation: floatingActionButtonLocation,
       bottomNavigationBar: bottomNavigationBar,

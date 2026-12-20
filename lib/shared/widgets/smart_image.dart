@@ -1,4 +1,6 @@
 import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
 import 'dart:ui';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
@@ -8,10 +10,12 @@ import 'package:shonenx/core/network/network_config.dart';
 
 class SmartImage extends StatelessWidget {
   final String? imageUrl;
+  final Object? heroTag;
   final BoxFit fit;
   final Alignment alignment;
   final int? memCacheWidth;
   final int? memCacheHeight;
+  final bool preserveAspectRatio;
   final int maxWidthDiskCache;
   final PlaceholderWidgetBuilder? placeholder;
   final LoadingErrorWidgetBuilder? errorWidget;
@@ -38,10 +42,12 @@ class SmartImage extends StatelessWidget {
   const SmartImage({
     super.key,
     required this.imageUrl,
+    this.heroTag,
     this.fit = BoxFit.cover,
     this.alignment = Alignment.center,
     this.memCacheWidth,
     this.memCacheHeight,
+    this.preserveAspectRatio = false,
     this.maxWidthDiskCache = 800,
     this.placeholder,
     this.errorWidget,
@@ -68,7 +74,22 @@ class SmartImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tag = heroTag;
+    final url = imageUrl?.trim();
+    final image = _buildImage(context);
+    if (tag == null || url == null || url.isEmpty) return image;
+    return Hero(tag: (tag, url), child: image);
+  }
+
+  Widget _buildImage(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final isHero = heroTag != null;
+    final dpr = MediaQuery.maybeOf(context)?.devicePixelRatio ?? 1.0;
+    // Both routes and the flight must resolve the same decoded cache entry.
+    final cacheWidth = isHero
+        ? (170 * dpr).round().clamp(1, 1024).toInt()
+        : memCacheWidth;
+    final cacheHeight = isHero ? null : memCacheHeight;
     final safeWidth = width != null && width!.isFinite && width! > 0
         ? width
         : null;
@@ -100,6 +121,38 @@ class SmartImage extends StatelessWidget {
 
     final raw = imageUrl!.trim();
 
+    if (raw.startsWith('/') ||
+        raw.startsWith('file://') ||
+        RegExp(r'^[a-zA-Z]:[\\/]').hasMatch(raw)) {
+      final filePath = raw.startsWith('file://')
+          ? Uri.parse(raw).toFilePath()
+          : raw;
+      final resolvedCacheW =
+          cacheWidth ?? (safeWidth != null ? (safeWidth * dpr).round() : null);
+      final resolvedCacheH = preserveAspectRatio || isHero
+          ? null
+          : cacheHeight ??
+                (safeHeight != null ? (safeHeight * dpr).round() : null);
+      final img = Image.file(
+        File(filePath),
+        width: safeWidth,
+        height: safeHeight,
+        cacheWidth: resolvedCacheW,
+        cacheHeight: resolvedCacheH,
+        fit: fit,
+        alignment: alignment,
+        gaplessPlayback: true,
+        filterQuality: filterQuality,
+        color: color,
+        colorBlendMode: colorBlendMode,
+        errorBuilder: (_, __, ___) => fallback,
+      );
+      if (imageBuilder != null) {
+        return _applyEffects(imageBuilder!(context, img.image));
+      }
+      return _applyEffects(img);
+    }
+
     if (raw.startsWith('http://') || raw.startsWith('https://')) {
       final cleanUrl = raw.split('#').first;
       final encodedHeaders = decodeUrlHeaders(raw);
@@ -127,54 +180,69 @@ class SmartImage extends StatelessWidget {
           height: safeHeight,
           fit: fit,
           alignment: alignment,
-          memCacheWidth: memCacheWidth,
-          memCacheHeight: memCacheHeight,
+          memCacheWidth: cacheWidth,
+          memCacheHeight: cacheHeight,
           maxWidthDiskCache: maxWidthDiskCache,
-          fadeInDuration: fadeInDuration ?? const Duration(milliseconds: 220),
-          fadeOutDuration: fadeOutDuration,
-          placeholderFadeInDuration: placeholderFadeInDuration,
+          fadeInDuration: isHero
+              ? Duration.zero
+              : fadeInDuration ?? const Duration(milliseconds: 220),
+          fadeOutDuration: isHero ? Duration.zero : fadeOutDuration,
+          placeholderFadeInDuration: isHero
+              ? Duration.zero
+              : placeholderFadeInDuration,
           filterQuality: filterQuality,
           imageBuilder: imageBuilder,
           progressIndicatorBuilder: progressIndicatorBuilder,
           color: color,
           colorBlendMode: colorBlendMode,
-          placeholder:
-              placeholder ??
-              (_, __) => Container(
-                width: safeWidth,
-                height: safeHeight,
-                color: cs.surfaceContainerHighest.withValues(alpha: 0.35),
-              ),
+          placeholder: progressIndicatorBuilder != null
+              ? null
+              : (placeholder ??
+                    (_, __) => Container(
+                      width: safeWidth,
+                      height: safeHeight,
+                      color: cs.surfaceContainerHighest.withValues(alpha: 0.35),
+                    )),
           errorWidget: errorWidget ?? (_, __, ___) => fallback,
         ),
       );
     }
 
-    try {
-      final base64String = raw.contains(',') ? raw.split(',').last.trim() : raw;
-      final bytes = base64Decode(base64String);
+    return _InlineImageBytes(
+      source: raw,
+      builder: (bytes) {
+        if (bytes == null) return _applyEffects(fallback);
+        final img = Image.memory(
+          bytes,
+          width: safeWidth,
+          height: safeHeight,
+          cacheWidth:
+              cacheWidth ??
+              (safeWidth != null
+                  ? (safeWidth * dpr).round().clamp(1, 4096).toInt()
+                  : null),
+          cacheHeight: preserveAspectRatio || isHero
+              ? null
+              : cacheHeight ??
+                    (safeHeight != null
+                        ? (safeHeight * dpr).round().clamp(1, 4096).toInt()
+                        : null),
+          fit: fit,
+          alignment: alignment,
+          gaplessPlayback: true,
+          filterQuality: filterQuality,
+          color: color,
+          colorBlendMode: colorBlendMode,
+          errorBuilder: (_, __, ___) => fallback,
+        );
 
-      final img = Image.memory(
-        bytes,
-        width: safeWidth,
-        height: safeHeight,
-        fit: fit,
-        alignment: alignment,
-        gaplessPlayback: true,
-        filterQuality: filterQuality,
-        color: color,
-        colorBlendMode: colorBlendMode,
-        errorBuilder: (_, __, ___) => fallback,
-      );
+        if (imageBuilder != null) {
+          return _applyEffects(imageBuilder!(context, img.image));
+        }
 
-      if (imageBuilder != null) {
-        return _applyEffects(imageBuilder!(context, img.image));
-      }
-
-      return _applyEffects(img);
-    } catch (_) {
-      return _applyEffects(fallback);
-    }
+        return _applyEffects(img);
+      },
+    );
   }
 
   Widget _applyEffects(Widget child) {
@@ -244,4 +312,37 @@ class SmartImage extends StatelessWidget {
 
     return result;
   }
+}
+
+// Keep Uint8List identity stable so MemoryImage reuses its cache entry.
+class _InlineImageBytes extends StatefulWidget {
+  const _InlineImageBytes({required this.source, required this.builder});
+
+  final String source;
+  final Widget Function(Uint8List?) builder;
+
+  @override
+  State<_InlineImageBytes> createState() => _InlineImageBytesState();
+}
+
+class _InlineImageBytesState extends State<_InlineImageBytes> {
+  late Uint8List? _bytes = _decode();
+
+  Uint8List? _decode() {
+    final source = widget.source;
+    try {
+      return base64Decode(source.substring(source.lastIndexOf(',') + 1).trim());
+    } on FormatException {
+      return null;
+    }
+  }
+
+  @override
+  void didUpdateWidget(_InlineImageBytes oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.source != widget.source) _bytes = _decode();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(_bytes);
 }

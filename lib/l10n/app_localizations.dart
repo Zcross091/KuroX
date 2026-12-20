@@ -517,6 +517,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete Preset'**
   String get deletePreset;
+
+  String get language;
+
+  String get systemDefault;
+
+  String get followSystemLanguage;
+
+  String get general;
+
+  String get dataAndSync;
+
+  String get misc;
+
+  String get support;
+
+  String get advanced;
+
+  String get integrations;
+
+  String get back;
+
+  String get readerSettings;
+
+  String get previousChapter;
+
+  String get previousPage;
+
+  String get nextPage;
+
+  String get nextChapter;
+
+  String get chaptersList;
+
+  String get offline;
+
+  String pageOf(int current, int total);
+
+  String get searchHint;
+
+  String get navigationStyle;
+
+  String get quickPresets;
+
+  String get options;
+
+  String get islandAnchor;
+
+  String get navigationModules;
+
+  String get resetToDefault;
+
+  String get shellShowLabels;
+
+  String get shellShowLabelsSubtitle;
+
+  String get shellShowDownload;
+
+  String get shellShowDownloadSubtitle;
+
+  String get shellBlurBackground;
+
+  String get shellBlurBackgroundSubtitle;
+
+  String get shellBarOpacity;
+
+  String get shellEditModules;
+
+  String get shellEditModulesSubtitle;
+
+  String get shellModuleEditorHint;
+
+  String get shellHaptics;
+
+  String get shellHapticsSubtitle;
+
+  String get shellResetDone;
+
+  String get reorder;
 }
 
 class _AppLocalizationsDelegate

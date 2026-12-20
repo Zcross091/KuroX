@@ -217,4 +217,123 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get deletePreset => '刪除預設';
+
+  @override
+  String get language => '語言';
+
+  @override
+  String get systemDefault => '系統預設';
+
+  @override
+  String get followSystemLanguage => '跟隨裝置語言';
+
+  @override
+  String get general => '一般';
+
+  @override
+  String get dataAndSync => '資料與同步';
+
+  @override
+  String get misc => '其他';
+
+  @override
+  String get support => '支援';
+
+  @override
+  String get advanced => '進階';
+
+  @override
+  String get integrations => '整合';
+
+  @override
+  String get back => '返回';
+
+  @override
+  String get readerSettings => '閱讀器設定';
+
+  @override
+  String get previousChapter => '上一章';
+
+  @override
+  String get previousPage => '上一頁';
+
+  @override
+  String get nextPage => '下一頁';
+
+  @override
+  String get nextChapter => '下一章';
+
+  @override
+  String get chaptersList => '章節列表';
+
+  @override
+  String get offline => '離線';
+
+  @override
+  String pageOf(int current, int total) {
+    return '第 $current 頁，共 $total 頁';
+  }
+
+  @override
+  String get searchHint => '搜尋動漫或漫畫...';
+
+  @override
+  String get navigationStyle => '導覽樣式';
+
+  @override
+  String get quickPresets => '快速預設';
+
+  @override
+  String get options => '選項';
+
+  @override
+  String get islandAnchor => '島嶼位置';
+
+  @override
+  String get navigationModules => '導覽模組';
+
+  @override
+  String get resetToDefault => '重設為預設';
+
+  @override
+  String get shellShowLabels => '顯示標籤';
+
+  @override
+  String get shellShowLabelsSubtitle => '在圖示旁顯示文字標籤';
+
+  @override
+  String get shellShowDownload => '顯示下載按鈕';
+
+  @override
+  String get shellShowDownloadSubtitle => '快速存取進行中的下載';
+
+  @override
+  String get shellBlurBackground => '模糊背景';
+
+  @override
+  String get shellBlurBackgroundSubtitle => '為導覽列套用背景模糊';
+
+  @override
+  String get shellBarOpacity => '列透明度';
+
+  @override
+  String get shellEditModules => '編輯模組';
+
+  @override
+  String get shellEditModulesSubtitle => '重新排序或隱藏導覽分頁';
+
+  @override
+  String get shellModuleEditorHint => '拖曳以重新排序，使用開關切換顯示。';
+
+  @override
+  String get shellHaptics => '觸覺回饋';
+
+  @override
+  String get shellHapticsSubtitle => '操作導覽列時震動';
+
+  @override
+  String get shellResetDone => '介面已重設為預設';
+
+  @override
+  String get reorder => '重新排序';
 }

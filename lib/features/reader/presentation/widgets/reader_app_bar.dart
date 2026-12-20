@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:shonenx/core/localization/l10n_extension.dart';
 import 'package:shonenx/features/settings/presentation/reader_settings_screen.dart';
 import 'package:shonenx/shared/widgets/app_bottom_sheet.dart';
 
@@ -8,14 +9,16 @@ import 'reader_theme_info.dart';
 
 class ReaderAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String mediaTitle;
-  final num episodeNumber;
+  final num? episodeNumber;
+  final String? chapterLabel;
   final ReaderThemeInfo themeInfo;
   final double uiRoundness;
 
   const ReaderAppBar({
     super.key,
     required this.mediaTitle,
-    required this.episodeNumber,
+    this.episodeNumber,
+    this.chapterLabel,
     required this.themeInfo,
     required this.uiRoundness,
   });
@@ -25,9 +28,17 @@ class ReaderAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
-    final displayChapter = episodeNumber.toString().contains('.0')
-        ? episodeNumber.toInt().toString()
-        : episodeNumber.toString();
+    final l10n = context.l10n;
+    final String chipLabel;
+    if (episodeNumber != null) {
+      final displayChapter = episodeNumber.toString().contains('.0')
+          ? episodeNumber!.toInt().toString()
+          : episodeNumber.toString();
+      chipLabel = 'Ch. $displayChapter';
+    } else {
+      chipLabel = chapterLabel ?? l10n.offline;
+    }
+    final isOfflineLabel = episodeNumber == null;
 
     return SafeArea(
       bottom: false,
@@ -77,7 +88,7 @@ class ReaderAppBar extends StatelessWidget implements PreferredSizeWidget {
                         color: themeInfo.textColor,
                         size: 18,
                       ),
-                      tooltip: 'Back',
+                      tooltip: l10n.back,
                     ),
                     const SizedBox(width: 12),
                     Flexible(
@@ -93,25 +104,41 @@ class ReaderAppBar extends StatelessWidget implements PreferredSizeWidget {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 3,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Theme.of(
-                          context,
-                        ).colorScheme.primary.withValues(alpha: 0.18),
-                        borderRadius: BorderRadius.circular(
-                          (uiRoundness - 4).clamp(0.0, uiRoundness),
+                    Semantics(
+                      label: chipLabel,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
                         ),
-                      ),
-                      child: Text(
-                        'Ch. $displayChapter',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w800,
-                          color: Theme.of(context).colorScheme.primary,
-                          fontSize: 12.5,
+                        decoration: BoxDecoration(
+                          color: Theme.of(
+                            context,
+                          ).colorScheme.primary.withValues(alpha: 0.18),
+                          borderRadius: BorderRadius.circular(
+                            (uiRoundness - 4).clamp(0.0, uiRoundness),
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (isOfflineLabel) ...[
+                              Icon(
+                                Icons.cloud_off_rounded,
+                                size: 12,
+                                color: Theme.of(context).colorScheme.primary,
+                              ),
+                              const SizedBox(width: 4),
+                            ],
+                            Text(
+                              chipLabel,
+                              style: TextStyle(
+                                fontWeight: FontWeight.w800,
+                                color: Theme.of(context).colorScheme.primary,
+                                fontSize: 12.5,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
@@ -147,10 +174,10 @@ class ReaderAppBar extends StatelessWidget implements PreferredSizeWidget {
                       color: themeInfo.textColor,
                       size: 20,
                     ),
-                    tooltip: 'Reader Settings',
+                    tooltip: l10n.readerSettings,
                     onPressed: () => AppBottomSheet.show(
                       context: context,
-                      title: 'Reader Settings',
+                      title: l10n.readerSettings,
                       child: const ReaderSettingsContent(),
                     ),
                   ),

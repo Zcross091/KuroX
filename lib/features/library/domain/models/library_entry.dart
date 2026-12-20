@@ -37,27 +37,111 @@ class LibraryEntry {
   String? description;
 
   @ignore
-  List<String>? genres;
-
-  @ignore
   int? year;
+
+  // Metadata that the recommendation engine needs but that is not part of the
+  // Isar schema. Persisting it in the existing `externalIdsJson` blob keeps
+  // this codegen-free (the generated schema does not change) while still
+  // surviving app restarts and backups.
+  static const String _metaGenresKey = '__genres';
+  static const String _metaStudiosKey = '__studios';
+
+  Map<String, dynamic> _readMeta() {
+    if (externalIdsJson == null || externalIdsJson!.isEmpty) {
+      return <String, dynamic>{};
+    }
+    try {
+      final decoded = jsonDecode(externalIdsJson!);
+      if (decoded is Map) {
+        return decoded.map(
+          (key, value) => MapEntry(key.toString(), value),
+        );
+      }
+    } catch (e, st) {
+      logSwallowedError(e, st);
+    }
+    return <String, dynamic>{};
+  }
+
+  void _writeMeta(Map<String, dynamic> meta) {
+    final filtered = Map<String, dynamic>.from(meta)
+      ..removeWhere((_, value) => value == null);
+    externalIdsJson = filtered.isEmpty ? null : jsonEncode(filtered);
+  }
+
+  List<String>? get genres {
+    final raw = _readMeta()[_metaGenresKey];
+    if (raw is List) {
+      final values = raw
+          .map((e) => e.toString())
+          .where((e) => e.isNotEmpty)
+          .toList();
+      return values.isEmpty ? null : values;
+    }
+    if (raw is String && raw.isNotEmpty) {
+      return raw.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
+    }
+    return null;
+  }
+
+  set genres(List<String>? value) {
+    final meta = _readMeta();
+    final cleaned = value
+        ?.map((e) => e.trim())
+        .where((e) => e.isNotEmpty)
+        .toList();
+    if (cleaned == null || cleaned.isEmpty) {
+      meta.remove(_metaGenresKey);
+    } else {
+      meta[_metaGenresKey] = cleaned;
+    }
+    _writeMeta(meta);
+  }
+
+  List<String>? get studios {
+    final raw = _readMeta()[_metaStudiosKey];
+    if (raw is List) {
+      final values = raw
+          .map((e) => e.toString())
+          .where((e) => e.isNotEmpty)
+          .toList();
+      return values.isEmpty ? null : values;
+    }
+    return null;
+  }
+
+  set studios(List<String>? value) {
+    final meta = _readMeta();
+    final cleaned = value
+        ?.map((e) => e.trim())
+        .where((e) => e.isNotEmpty)
+        .toList();
+    if (cleaned == null || cleaned.isEmpty) {
+      meta.remove(_metaStudiosKey);
+    } else {
+      meta[_metaStudiosKey] = cleaned;
+    }
+    _writeMeta(meta);
+  }
 
   @ignore
   MediaExternalIds get externalIds {
-    if (externalIdsJson != null && externalIdsJson!.isNotEmpty) {
-      try {
-        final decoded = jsonDecode(externalIdsJson!) as Map<String, dynamic>;
-        return MediaExternalIds.fromMap(decoded);
-      } catch (e, st) {
-        logSwallowedError(e, st);
-      }
+    final meta = _readMeta();
+    // Reserved recommendation metadata must never leak into external ids.
+    meta.remove(_metaGenresKey);
+    meta.remove(_metaStudiosKey);
+    if (meta.isNotEmpty) {
+      return MediaExternalIds.fromMap(meta);
     }
     return const MediaExternalIds();
   }
 
   set externalIds(MediaExternalIds ids) {
-    final map = ids.toMap();
-    externalIdsJson = map.isNotEmpty ? jsonEncode(map) : null;
+    final meta = _readMeta();
+    meta.remove(_metaGenresKey);
+    meta.remove(_metaStudiosKey);
+    meta.addAll(ids.toMap());
+    _writeMeta(meta);
   }
 
   UnifiedMedia toUnifiedMedia() {
@@ -73,6 +157,7 @@ class LibraryEntry {
       banner: banner,
       description: description,
       genres: genres,
+      studios: studios,
       year: year,
       score: score,
       title: MediaTitle(english: title),

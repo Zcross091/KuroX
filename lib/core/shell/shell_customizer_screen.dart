@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shonenx/core/localization/l10n_extension.dart';
 import 'package:shonenx/core/shell/shell_models.dart';
 import 'package:shonenx/core/shell/shell_modules_editor.dart';
 import 'package:shonenx/core/shell/shell_prefs_provider.dart';
@@ -10,17 +12,24 @@ class ShellCustomizerScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final prefs = ref.watch(shellPrefsProvider);
     final notifier = ref.read(shellPrefsProvider.notifier);
     final cs = Theme.of(context).colorScheme;
 
+    void maybeHaptic() {
+      if (prefs.enableHaptics) {
+        HapticFeedback.selectionClick();
+      }
+    }
+
     return AppScaffold(
-      title: 'Shell Customizer',
+      title: l10n.shellCustomizer,
       body: ListView(
         padding: const EdgeInsets.symmetric(vertical: 12),
         children: [
           // ── Style Picker ─────────────────────────────────────────────────
-          _SectionHeader('Navigation Style'),
+          _SectionHeader(l10n.navigationStyle),
           SizedBox(
             height: 110,
             child: ListView(
@@ -30,49 +39,69 @@ class ShellCustomizerScreen extends ConsumerWidget {
                 final active = prefs.style == style;
                 return Padding(
                   padding: const EdgeInsets.only(right: 10),
-                  child: GestureDetector(
-                    onTap: () => notifier.setStyle(style),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 250),
-                      curve: Curves.easeOutCubic,
-                      width: 110,
-                      decoration: BoxDecoration(
-                        color: active
-                            ? cs.primaryContainer
-                            : cs.surfaceContainerHigh,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(
+                  child: Semantics(
+                    button: true,
+                    selected: active,
+                    label: style.displayName,
+                    child: Tooltip(
+                      message: style.displayName,
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 250),
+                        curve: Curves.easeOutCubic,
+                        width: 110,
+                        decoration: BoxDecoration(
                           color: active
-                              ? cs.primary
-                              : cs.outlineVariant.withValues(alpha: 0.4),
-                          width: active ? 2 : 1,
+                              ? cs.primaryContainer
+                              : cs.surfaceContainerHigh,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: active
+                                ? cs.primary
+                                : cs.outlineVariant.withValues(alpha: 0.4),
+                            width: active ? 2 : 1,
+                          ),
                         ),
-                      ),
-                      padding: const EdgeInsets.all(12),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Icon(
-                            _styleIcon(style),
-                            size: 22,
-                            color: active ? cs.primary : cs.onSurfaceVariant,
+                        child: Material(
+                          type: MaterialType.transparency,
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(16),
+                            focusColor: cs.primary.withValues(alpha: 0.15),
+                            onTap: () {
+                              maybeHaptic();
+                              notifier.setStyle(style);
+                            },
+                            child: Padding(
+                              padding: const EdgeInsets.all(12),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Icon(
+                                    _styleIcon(style),
+                                    size: 22,
+                                    color: active
+                                        ? cs.primary
+                                        : cs.onSurfaceVariant,
+                                  ),
+                                  const Spacer(),
+                                  Text(
+                                    style.displayName,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .labelMedium
+                                        ?.copyWith(
+                                          fontWeight: active
+                                              ? FontWeight.w700
+                                              : FontWeight.w500,
+                                          color: active
+                                              ? cs.onPrimaryContainer
+                                              : cs.onSurfaceVariant,
+                                        ),
+                                  ),
+                                ],
+                              ),
+                            ),
                           ),
-                          const Spacer(),
-                          Text(
-                            style.displayName,
-                            style: Theme.of(context)
-                                .textTheme
-                                .labelMedium
-                                ?.copyWith(
-                                  fontWeight: active
-                                      ? FontWeight.w700
-                                      : FontWeight.w500,
-                                  color: active
-                                      ? cs.onPrimaryContainer
-                                      : cs.onSurfaceVariant,
-                                ),
-                          ),
-                        ],
+                        ),
                       ),
                     ),
                   ),
@@ -84,7 +113,7 @@ class ShellCustomizerScreen extends ConsumerWidget {
           const SizedBox(height: 8),
 
           // ── Preset Gallery ───────────────────────────────────────────────
-          _SectionHeader('Quick Presets'),
+          _SectionHeader(l10n.quickPresets),
           SizedBox(
             height: 72,
             child: ListView(
@@ -96,7 +125,10 @@ class ShellCustomizerScreen extends ConsumerWidget {
                   child: ActionChip(
                     label: Text(preset.name),
                     tooltip: preset.description,
-                    onPressed: () => notifier.applyPreset(preset),
+                    onPressed: () {
+                      maybeHaptic();
+                      notifier.applyPreset(preset);
+                    },
                   ),
                 );
               }).toList(),
@@ -106,24 +138,33 @@ class ShellCustomizerScreen extends ConsumerWidget {
           const SizedBox(height: 8),
 
           // ── Options ──────────────────────────────────────────────────────
-          _SectionHeader('Options'),
+          _SectionHeader(l10n.options),
           SwitchListTile(
-            title: const Text('Show Labels'),
-            subtitle: const Text('Display text labels next to icons'),
+            title: Text(l10n.shellShowLabels),
+            subtitle: Text(l10n.shellShowLabelsSubtitle),
             value: prefs.showLabels,
             onChanged: notifier.setShowLabels,
           ),
           SwitchListTile(
-            title: const Text('Show Download Button'),
-            subtitle: const Text('Quick access to active downloads'),
+            title: Text(l10n.shellShowDownload),
+            subtitle: Text(l10n.shellShowDownloadSubtitle),
             value: prefs.showDownloadButton,
             onChanged: notifier.setShowDownloadButton,
           ),
           SwitchListTile(
-            title: const Text('Blur Background'),
-            subtitle: const Text('Apply backdrop blur to the navigation bar'),
+            title: Text(l10n.shellBlurBackground),
+            subtitle: Text(l10n.shellBlurBackgroundSubtitle),
             value: prefs.blurBackground,
             onChanged: notifier.setBlurBackground,
+          ),
+          SwitchListTile(
+            title: Text(l10n.shellHaptics),
+            subtitle: Text(l10n.shellHapticsSubtitle),
+            value: prefs.enableHaptics,
+            onChanged: (v) {
+              notifier.setEnableHaptics(v);
+              if (v) HapticFeedback.selectionClick();
+            },
           ),
 
           // Bar Opacity
@@ -133,7 +174,7 @@ class ShellCustomizerScreen extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Bar Opacity — ${(prefs.barOpacity * 100).round()}%',
+                  '${l10n.shellBarOpacity} — ${(prefs.barOpacity * 100).round()}%',
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
                 Slider(
@@ -141,6 +182,9 @@ class ShellCustomizerScreen extends ConsumerWidget {
                   min: 0.4,
                   max: 1.0,
                   divisions: 12,
+                  label: '${(prefs.barOpacity * 100).round()}%',
+                  semanticFormatterCallback: (value) =>
+                      '${(value * 100).round()}%',
                   onChanged: notifier.setBarOpacity,
                 ),
               ],
@@ -149,7 +193,7 @@ class ShellCustomizerScreen extends ConsumerWidget {
 
           // ── Island Anchor ────────────────────────────────────────────────
           if (prefs.style == ShellStyle.island) ...[
-            _SectionHeader('Island Anchor'),
+            _SectionHeader(l10n.islandAnchor),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: SegmentedButton<IslandAnchor>(
@@ -171,21 +215,21 @@ class ShellCustomizerScreen extends ConsumerWidget {
                   ),
                 ],
                 selected: {prefs.islandAnchor},
-                onSelectionChanged: (sel) =>
-                    notifier.setIslandAnchor(sel.first),
+                onSelectionChanged: (sel) {
+                  maybeHaptic();
+                  notifier.setIslandAnchor(sel.first);
+                },
               ),
             ),
             const SizedBox(height: 8),
           ],
 
           // ── Module Editor ────────────────────────────────────────────────
-          _SectionHeader('Navigation Modules'),
+          _SectionHeader(l10n.navigationModules),
           ListTile(
             leading: const Icon(Icons.reorder_rounded),
-            title: const Text('Edit Modules'),
-            subtitle: const Text(
-              'Reorder or hide navigation tabs',
-            ),
+            title: Text(l10n.shellEditModules),
+            subtitle: Text(l10n.shellEditModulesSubtitle),
             trailing: const Icon(Icons.chevron_right_rounded),
             onTap: () => ShellModulesEditor.show(context),
           ),
@@ -199,11 +243,11 @@ class ShellCustomizerScreen extends ConsumerWidget {
               onPressed: () {
                 notifier.reset();
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Shell reset to default')),
+                  SnackBar(content: Text(l10n.shellResetDone)),
                 );
               },
               icon: const Icon(Icons.refresh_rounded),
-              label: const Text('Reset to Default'),
+              label: Text(l10n.resetToDefault),
             ),
           ),
 

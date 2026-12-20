@@ -1,6 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:shonenx/core/localization/l10n_extension.dart';
 import 'package:shonenx/shared/providers/ui_prefs_provider.dart';
 
 class UnifiedSearchBar extends StatefulWidget {
@@ -11,7 +12,7 @@ class UnifiedSearchBar extends StatefulWidget {
   final ValueChanged<String>? onSubmitted;
   final ValueChanged<String>? onChanged;
   final bool hasFilters;
-  final String hintText;
+  final String? hintText;
   final bool autofocus;
   final Widget? leading;
   final FocusNode? focusNode;
@@ -30,7 +31,7 @@ class UnifiedSearchBar extends StatefulWidget {
     this.onSubmitted,
     this.onChanged,
     this.hasFilters = false,
-    this.hintText = 'Search anime or manga...',
+    this.hintText,
     this.autofocus = true,
     this.leading,
     this.focusNode,
@@ -204,7 +205,7 @@ class _UnifiedSearchBarState extends State<UnifiedSearchBar> {
                   filled: true,
                   fillColor: Colors.transparent,
                   hoverColor: Colors.transparent,
-                  hintText: widget.hintText,
+                  hintText: widget.hintText ?? context.l10n.searchHint,
                   hintStyle: theme.textTheme.bodyMedium?.copyWith(
                     color: textColor.withValues(alpha: 0.6),
                   ),

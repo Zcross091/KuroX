@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 class StaggeredFadeIn extends StatefulWidget {
@@ -20,9 +22,17 @@ class StaggeredFadeIn extends StatefulWidget {
 
 class _StaggeredFadeInState extends State<StaggeredFadeIn>
     with SingleTickerProviderStateMixin {
+  /// Cap the stagger so long lists never hold late items invisible for seconds.
+  static const int _maxStaggerIndex = 8;
+
   late AnimationController _controller;
   late Animation<double> _fade;
   late Animation<Offset> _slide;
+  Timer? _timer;
+  bool _reduceMotion = false;
+  bool _started = false;
+
+  int get _effectiveIndex => widget.index.clamp(0, _maxStaggerIndex);
 
   @override
   void initState() {
@@ -38,20 +48,68 @@ class _StaggeredFadeInState extends State<StaggeredFadeIn>
       begin: const Offset(0.0, 0.1),
       end: Offset.zero,
     ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
+  }
 
-    Future.delayed(widget.delay * widget.index, () {
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final reduceMotion = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    if (!_started || reduceMotion != _reduceMotion) {
+      _reduceMotion = reduceMotion;
+      _started = true;
+      if (_reduceMotion) {
+        _timer?.cancel();
+        _controller.value = 1.0;
+      } else {
+        _scheduleStart();
+      }
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant StaggeredFadeIn oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.duration != widget.duration) {
+      _controller.duration = widget.duration;
+    }
+    final timingChanged =
+        oldWidget.index != widget.index ||
+        oldWidget.delay != widget.delay ||
+        oldWidget.duration != widget.duration;
+    if (timingChanged && _started && !_reduceMotion) {
+      _controller.reset();
+      _scheduleStart();
+    }
+  }
+
+  void _scheduleStart() {
+    _timer?.cancel();
+    if (_reduceMotion) {
+      _controller.value = 1.0;
+      return;
+    }
+    final totalDelay = widget.delay * _effectiveIndex;
+    if (totalDelay <= Duration.zero) {
+      _controller.forward();
+      return;
+    }
+    _timer = Timer(totalDelay, () {
       if (mounted) _controller.forward();
     });
   }
 
   @override
   void dispose() {
+    _timer?.cancel();
     _controller.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    if (_reduceMotion) {
+      return widget.child;
+    }
     return FadeTransition(
       opacity: _fade,
       child: SlideTransition(position: _slide, child: widget.child),

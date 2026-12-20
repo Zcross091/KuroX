@@ -4,8 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'package:shonenx/core/localization/l10n_extension.dart';
 import 'package:shonenx/core/router/app_navigator.dart';
+import 'package:shonenx/features/settings/presentation/widgets/language_selection_sheet.dart';
 import 'package:shonenx/features/settings/presentation/widgets/settings_ui_components.dart';
+import 'package:shonenx/shared/providers/locale_prefs_provider.dart';
 import 'package:shonenx/shared/widgets/app_scaffold.dart';
 import 'package:shonenx/shared/widgets/svg_icon.dart';
 
@@ -15,25 +18,35 @@ class SettingsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final cs = ColorScheme.of(context);
+    final l10n = context.l10n;
+    final appLocale = ref.watch(appLocaleProvider);
+    final languageLabel =
+        appLanguageForLocale(appLocale)?.nativeName ?? l10n.systemDefault;
 
     return AppScaffold(
-      title: 'Settings',
+      title: l10n.settings,
       body: ListView(
         padding: const EdgeInsets.only(bottom: 50),
         children: [
           SettingsSection(
-            title: 'General',
+            title: l10n.general,
             stagger: true,
             children: [
               SettingsNavTile(
+                icon: Icons.translate_rounded,
+                title: l10n.language,
+                subtitle: languageLabel,
+                onTap: () => LanguageSelectionSheet.show(context),
+              ),
+              SettingsNavTile(
                 icon: Icons.palette_outlined,
-                title: 'Appearance',
+                title: l10n.appearance,
                 subtitle: 'Theme, pure black, accent colors',
                 onTap: () => context.pushSettingsTheme(),
               ),
               SettingsNavTile(
                 icon: Icons.video_settings_outlined,
-                title: 'Player',
+                title: l10n.player,
                 subtitle: 'Gestures, default quality, skips',
                 onTap: () => context.pushSettingsPlayer(),
               ),
@@ -45,33 +58,33 @@ class SettingsScreen extends ConsumerWidget {
               ),
               SettingsNavTile(
                 icon: Icons.chrome_reader_mode_outlined,
-                title: 'Reader',
+                title: l10n.reader,
                 subtitle: 'Reading mode, background, scale',
                 onTap: () => context.pushSettingsReader(),
               ),
               SettingsNavTile(
                 icon: Icons.extension_outlined,
-                title: 'Extensions',
+                title: l10n.extensions,
                 subtitle: 'External runtime engines & native sources',
                 onTap: () => context.pushSettingsExtensions(),
                 onLongPress: () => context.pushSettingsRemoteConfigEditor(),
               ),
               SettingsNavTile(
                 icon: Icons.download_outlined,
-                title: 'Downloads',
+                title: l10n.downloads,
                 subtitle: 'Download location, file naming',
                 onTap: () => context.pushSettingsDownloads(),
               ),
               SettingsNavTile(
                 icon: Icons.filter_alt_outlined,
-                title: 'Content',
+                title: l10n.content,
                 subtitle: 'Content filters, 18+ toggle',
                 onTap: () => context.pushSettingsContent(),
               ),
               if (Platform.isAndroid) ...[
                 SettingsNavTile(
                   icon: Icons.security_outlined,
-                  title: 'Permissions',
+                  title: l10n.permissions,
                   subtitle: 'Manage app permissions',
                   onTap: () => context.pushSettingsPermissions(),
                 ),
@@ -80,24 +93,24 @@ class SettingsScreen extends ConsumerWidget {
           ),
 
           SettingsSection(
-            title: 'Data & Sync',
+            title: l10n.dataAndSync,
             stagger: true,
             children: [
               SettingsNavTile(
                 icon: Icons.sync_outlined,
-                title: 'Tracking',
+                title: l10n.tracking,
                 subtitle: 'AniList, MyAnimeList connections',
                 onTap: () => context.pushSettingsTracking(),
               ),
               SettingsNavTile(
                 icon: Icons.lock_outline_rounded,
-                title: 'Security & Privacy',
+                title: l10n.security,
                 subtitle: 'App Lock, PIN code, Incognito mode',
                 onTap: () => context.pushSettingsSecurity(),
               ),
               SettingsNavTile(
                 icon: Icons.import_export_outlined,
-                title: 'Backup & Restore',
+                title: l10n.backup,
                 subtitle: 'Export or import your data',
                 onTap: () => context.pushSettingsBackup(),
               ),
@@ -111,30 +124,30 @@ class SettingsScreen extends ConsumerWidget {
           ),
 
           SettingsSection(
-            title: 'UI',
+            title: l10n.ui,
             stagger: true,
             children: [
               SettingsNavTile(
                 icon: Icons.view_comfortable_outlined,
-                title: 'UI',
+                title: l10n.ui,
                 subtitle: 'UI settings',
                 onTap: () => context.pushSettingsUi(),
               ),
               SettingsNavTile(
                 icon: Icons.navigation_rounded,
-                title: 'Shell Customizer',
+                title: l10n.shellCustomizer,
                 subtitle: 'Navigation bar style, presets, and module layout',
                 onTap: () => context.pushSettingsShell(),
               ),
               SettingsNavTile(
                 icon: Icons.touch_app_rounded,
-                title: 'Gesture Customization',
+                title: l10n.gestureCustomization,
                 subtitle: 'Adjust active zones for volume and brightness swipes',
                 onTap: () => context.pushSettingsGesture(),
               ),
               SettingsNavTile(
                 icon: Icons.home_outlined,
-                title: 'Home',
+                title: l10n.home,
                 subtitle: 'Home screen settings',
                 onTap: () => context.pushSettingsHome(),
               ),
@@ -143,7 +156,7 @@ class SettingsScreen extends ConsumerWidget {
 
           if (Platform.isAndroid || Platform.isIOS || Platform.isMacOS)
             SettingsSection(
-              title: 'Notifications',
+              title: l10n.notifications,
               stagger: true,
               children: [
                 SettingsNavTile(
@@ -156,24 +169,24 @@ class SettingsScreen extends ConsumerWidget {
             ),
 
           SettingsSection(
-            title: 'Misc',
+            title: l10n.misc,
             stagger: true,
             children: [
               SettingsNavTile(
                 icon: Icons.storage_outlined,
-                title: 'Cache Manager',
+                title: l10n.cache,
                 subtitle: 'Clear cache and thumbnails',
                 onTap: () => context.pushSettingsCache(),
               ),
               SettingsNavTile(
                 icon: Icons.system_update_outlined,
-                title: 'Updates',
+                title: l10n.updates,
                 subtitle: 'Check for updates and pre-release preferences',
                 onTap: () => context.pushSettingsUpdates(),
               ),
               SettingsNavTile(
                 icon: Icons.info_outline_rounded,
-                title: 'About',
+                title: l10n.about,
                 subtitle: 'Version, developer, and links',
                 onTap: () => context.pushSettingsAbout(),
               ),
@@ -187,7 +200,7 @@ class SettingsScreen extends ConsumerWidget {
           ),
 
           SettingsSection(
-            title: 'Integrations',
+            title: l10n.integrations,
             stagger: true,
             children: [
               SettingsNavTile(
@@ -199,7 +212,7 @@ class SettingsScreen extends ConsumerWidget {
                 ''',
                   color: cs.primary,
                 ),
-                title: 'Discord RPC',
+                title: l10n.discordRpc,
                 subtitle: 'Send Rich Presence to Discord',
                 onTap: context.pushSettingsDiscord,
               ),
@@ -207,43 +220,43 @@ class SettingsScreen extends ConsumerWidget {
           ),
 
           SettingsSection(
-            title: 'Advanced',
+            title: l10n.advanced,
             stagger: true,
             children: [
               SettingsNavTile(
                 icon: Icons.auto_fix_high_outlined,
-                title: 'Troubleshoot & Repair',
+                title: l10n.troubleshoot,
                 subtitle: 'Force fix missing episodes and broken matches',
                 onTap: () => context.pushSettingsTroubleshoot(),
               ),
               SettingsNavTile(
                 icon: Icons.bug_report_outlined,
-                title: 'Debug',
+                title: l10n.debug,
                 subtitle: 'Test notifications and UI components',
                 onTap: () => context.pushSettingsDebug(),
               ),
               SettingsNavTile(
                 icon: Icons.subtitles_outlined,
-                title: 'Subtitle Debug',
+                title: l10n.subtitleDebug,
                 subtitle: 'Test SRT/ASS parsing, engine modes, and rendering',
                 onTap: () => context.pushSettingsSubtitleDebug(),
               ),
               SettingsNavTile(
                 icon: Icons.people_outline_rounded,
-                title: 'Tracker Bio Debug',
+                title: l10n.trackerBioDebug,
                 subtitle: 'View tracker profile bios, stats, and raw data',
                 onTap: () => context.pushSettingsTrackerBioDebug(),
               ),
               SettingsNavTile(
                 icon: Icons.article_outlined,
-                title: 'Logs',
+                title: l10n.logs,
                 subtitle: 'View, copy, and export app logs',
                 onTap: () => context.pushSettingsLogs(),
               ),
             ],
           ),
           SettingsSection(
-            title: 'Support',
+            title: l10n.support,
             stagger: true,
             children: [
               SettingsActionTile(

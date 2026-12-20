@@ -175,12 +175,22 @@ class TrackingPrefsNotifier extends Notifier<TrackingPrefsState> {
     String clientId,
     String clientSecret,
   ) {
+    final trimmedId = clientId.trim();
+    final trimmedSecret = clientSecret.trim();
+
+    // A blank client ID means "unset": fall back to bundled credentials
+    // instead of storing an unusable partial override.
+    if (trimmedId.isEmpty) {
+      clearCustomCredentials(type);
+      return;
+    }
+
     final updatedMap = Map<TrackerType, TrackerCredentials>.from(
       state.customCredentials,
     );
     updatedMap[type] = TrackerCredentials(
-      clientId: clientId,
-      clientSecret: clientSecret,
+      clientId: trimmedId,
+      clientSecret: trimmedSecret,
     );
     state = state.copyWith(customCredentials: updatedMap);
     _saveDb();

@@ -19,7 +19,9 @@ class SettingsSection extends StatelessWidget {
     this.subtitle,
     required this.children,
     this.stagger = false,
-    this.frosted = true,
+    // Blur is expensive when applied to every section in a long list; keep it
+    // opt-in. Sections remain visually grouped without a BackdropFilter.
+    this.frosted = false,
   });
 
   @override

@@ -65,13 +65,27 @@ class ShellTheme {
           blurSigma: 24.0,
           barOpacity: 0.75,
           barRadius: roundness,
-          backgroundColor: (cs) => Colors.white.withValues(alpha: 0.08),
-          borderColor: (cs) => Colors.white.withValues(alpha: 0.15),
-          activeIconColor: (cs) => Colors.white,
-          inactiveIconColor: (cs) => Colors.white54,
-          activeTextColor: (cs) => Colors.white,
-          activeItemBackground: (cs) =>
-              Colors.white.withValues(alpha: 0.12),
+          backgroundColor: (cs) {
+            final isDark = cs.brightness == Brightness.dark;
+            return cs.surfaceContainerHigh.withValues(
+              alpha: isDark ? 0.58 : 0.86,
+            );
+          },
+          borderColor: (cs) {
+            final isDark = cs.brightness == Brightness.dark;
+            return (isDark ? Colors.white : cs.outlineVariant).withValues(
+              alpha: isDark ? 0.15 : 0.4,
+            );
+          },
+          activeIconColor: (cs) => cs.onPrimaryContainer,
+          inactiveIconColor: (cs) => cs.onSurface.withValues(alpha: 0.76),
+          activeTextColor: (cs) => cs.onPrimaryContainer,
+          activeItemBackground: (cs) {
+            final isDark = cs.brightness == Brightness.dark;
+            return cs.primaryContainer.withValues(
+              alpha: isDark ? 0.58 : 0.72,
+            );
+          },
         );
 
       case ShellStyle.material:
@@ -108,6 +122,14 @@ class ShellTheme {
     ShellStyle.frosted => NavBarStyle.frosted,
     ShellStyle.material => NavBarStyle.material,
     ShellStyle.sidebar || ShellStyle.hidden => NavBarStyle.classic,
+  };
+
+  /// Maps a legacy [NavBarStyle] back to its [ShellStyle] counterpart.
+  static ShellStyle fromNavBarStyle(NavBarStyle style) => switch (style) {
+    NavBarStyle.classic => ShellStyle.classic,
+    NavBarStyle.minimal => ShellStyle.minimal,
+    NavBarStyle.frosted => ShellStyle.frosted,
+    NavBarStyle.material => ShellStyle.material,
   };
 }
 

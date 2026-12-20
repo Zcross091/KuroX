@@ -6,8 +6,10 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:shonenx/core/router/app_navigator.dart';
 import 'package:shonenx/features/auth/providers/auth_provider.dart';
 import 'package:shonenx/features/settings/presentation/widgets/settings_ui_components.dart';
+import 'package:shonenx/features/tracking/domain/models/tracker_credentials.dart';
 import 'package:shonenx/features/tracking/domain/models/tracker_type.dart';
 import 'package:shonenx/features/tracking/engine/remote_tracker.dart';
+import 'package:shonenx/features/tracking/engine/trackers/anilist/anilist_authenticator.dart';
 import 'package:shonenx/features/tracking/providers/tracker_registry.dart';
 import 'package:shonenx/features/tracking/providers/tracking_prefs_provider.dart';
 import 'package:shonenx/features/tracking/presentation/widgets/tracker_profile_sheet.dart';
@@ -72,12 +74,12 @@ class _TrackingSettingsScreenState
   bool _hasCredentials(TrackerType type) {
     final prefs = ref.read(trackingPrefsProvider);
     final custom = prefs.customCredentials[type];
-    if (custom != null && custom.clientId.isNotEmpty) {
+    if (custom != null && custom.hasClientId) {
       return true;
     }
     switch (type) {
       case TrackerType.anilist:
-        return true; // Built-in public credentials bundled
+        return true; // Built-in public credentials bundled (implicit grant)
       case TrackerType.myanimelist:
         return true; // Built-in public credentials bundled
       case TrackerType.simkl:
@@ -87,20 +89,148 @@ class _TrackingSettingsScreenState
     }
   }
 
+  String _requiredRedirectUri(TrackerType type) {
+    switch (type) {
+      case TrackerType.anilist:
+        return 'anilistlogin://callback';
+      case TrackerType.myanimelist:
+        return 'mallogin://callback';
+      case TrackerType.simkl:
+      case TrackerType.trakt:
+        return 'shonenx://callback';
+      default:
+        return '';
+    }
+  }
+
   void _showCredentialsDialog(TrackerType type) {
     final prefs = ref.read(trackingPrefsProvider);
     final custom = prefs.customCredentials[type];
 
-    final idController = TextEditingController(text: custom?.clientId);
-    final secretController = TextEditingController(text: custom?.clientSecret);
+    final idController = TextEditingController(
+      text: custom?.trimmedClientId ?? '',
+    );
+    final secretController = TextEditingController(
+      text: custom?.trimmedClientSecret ?? '',
+    );
     final tokenController = TextEditingController();
     bool isSubmittingToken = false;
+    bool obscureSecret = true;
+    String? credentialsError;
+    TrackerCredentials? savedCustom = custom;
+
+    final isAnilist = type == TrackerType.anilist;
+    final redirectUri = _requiredRedirectUri(type);
 
     AppDialog.show(
       context: context,
       title: '${type.displayName} Settings & Token',
       child: StatefulBuilder(
         builder: (context, setDialogState) {
+          final messenger = ScaffoldMessenger.of(context);
+          final theme = Theme.of(context);
+
+          AnilistAuthenticator buildAnilistAuthenticator() {
+            final id = idController.text.trim();
+            final secret = secretController.text.trim();
+            final credentials = id.isNotEmpty
+                ? TrackerCredentials(clientId: id, clientSecret: secret)
+                : savedCustom;
+            return AnilistAuthenticator(customCredentials: credentials);
+          }
+
+          Future<void> openAuthUri(Uri authUri) async {
+            if (await canLaunchUrl(authUri)) {
+              await launchUrl(authUri, mode: LaunchMode.externalApplication);
+              return;
+            }
+            await Clipboard.setData(ClipboardData(text: authUri.toString()));
+            messenger.showSnackBar(
+              const SnackBar(
+                content: Text(
+                  'Could not open browser. AniList auth URL copied to clipboard.',
+                ),
+                behavior: SnackBarBehavior.floating,
+              ),
+            );
+          }
+
+          void resetToBundledDefaults() {
+            ref
+                .read(trackingPrefsProvider.notifier)
+                .clearCustomCredentials(type);
+            idController.clear();
+            secretController.clear();
+            setDialogState(() {
+              savedCustom = null;
+              credentialsError = null;
+            });
+            messenger.showSnackBar(
+              SnackBar(
+                content: Text(
+                  'Reset ${type.displayName} to bundled defaults.',
+                ),
+                behavior: SnackBarBehavior.floating,
+              ),
+            );
+          }
+
+          void saveCredentials() {
+            final trimmedId = idController.text.trim();
+            final trimmedSecret = secretController.text.trim();
+
+            if (trimmedId.isEmpty && trimmedSecret.isNotEmpty) {
+              setDialogState(() {
+                credentialsError =
+                    'Enter a Client ID as well, or clear the Client Secret.';
+              });
+              return;
+            }
+
+            if (trimmedId.isEmpty) {
+              // A blank Client ID resets to the bundled defaults.
+              ref
+                  .read(trackingPrefsProvider.notifier)
+                  .clearCustomCredentials(type);
+              idController.clear();
+              secretController.clear();
+              setDialogState(() {
+                savedCustom = null;
+                credentialsError = null;
+              });
+              messenger.showSnackBar(
+                SnackBar(
+                  content: Text(
+                    'Custom credentials cleared for ${type.displayName}. Using bundled defaults.',
+                  ),
+                  behavior: SnackBarBehavior.floating,
+                ),
+              );
+              return;
+            }
+
+            ref
+                .read(trackingPrefsProvider.notifier)
+                .setCustomCredentials(type, trimmedId, trimmedSecret);
+            idController.text = trimmedId;
+            secretController.text = trimmedSecret;
+            setDialogState(() {
+              savedCustom = TrackerCredentials(
+                clientId: trimmedId,
+                clientSecret: trimmedSecret,
+              );
+              credentialsError = null;
+            });
+            messenger.showSnackBar(
+              SnackBar(
+                content: Text(
+                  'Custom credentials saved for ${type.displayName}.',
+                ),
+                behavior: SnackBarBehavior.floating,
+              ),
+            );
+          }
+
           return SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -108,15 +238,80 @@ class _TrackingSettingsScreenState
               children: [
                 Text(
                   'Custom API Credentials',
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Override bundled credentials if you want to use your own developer registration.',
-                  style: Theme.of(context).textTheme.bodySmall,
+                  isAnilist
+                      ? "Bundled defaults use AniList's public implicit login. "
+                            'To use your own AniList API app, create one at '
+                            'anilist.co/settings/developer with the Redirect URL '
+                            'below, then paste its Client ID (and optional '
+                            'Client Secret).'
+                      : 'Override bundled credentials if you want to use your own developer registration.',
+                  style: theme.textTheme.bodySmall,
                 ),
+                if (redirectUri.isNotEmpty) ...[
+                  const SizedBox(height: 10),
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.surfaceContainerHighest,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Required Redirect URI',
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: SelectableText(
+                                redirectUri,
+                                style: const TextStyle(
+                                  fontFamily: 'monospace',
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ),
+                            IconButton(
+                              visualDensity: VisualDensity.compact,
+                              icon: const Icon(Icons.copy_rounded, size: 16),
+                              tooltip: 'Copy Redirect URI',
+                              onPressed: () {
+                                Clipboard.setData(
+                                  ClipboardData(text: redirectUri),
+                                );
+                                messenger.showSnackBar(
+                                  const SnackBar(
+                                    content: Text(
+                                      'Redirect URI copied to clipboard.',
+                                    ),
+                                    behavior: SnackBarBehavior.floating,
+                                  ),
+                                );
+                              },
+                            ),
+                          ],
+                        ),
+                        Text(
+                          isAnilist
+                              ? 'In anilist.co/settings/developer, create or edit an API client and set its Redirect URL to exactly this value.'
+                              : 'Register this redirect URI in your developer application settings.',
+                          style: theme.textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 12),
                 TextField(
                   controller: idController,
@@ -129,49 +324,72 @@ class _TrackingSettingsScreenState
                 const SizedBox(height: 12),
                 TextField(
                   controller: secretController,
-                  decoration: const InputDecoration(
-                    labelText: 'Client Secret',
-                    border: OutlineInputBorder(),
+                  obscureText: obscureSecret,
+                  decoration: InputDecoration(
+                    labelText: isAnilist
+                        ? 'Client Secret (optional)'
+                        : 'Client Secret',
+                    border: const OutlineInputBorder(),
                     isDense: true,
+                    suffixIcon: IconButton(
+                      icon: Icon(
+                        obscureSecret
+                            ? Icons.visibility_outlined
+                            : Icons.visibility_off_outlined,
+                        size: 20,
+                      ),
+                      tooltip: obscureSecret ? 'Show secret' : 'Hide secret',
+                      onPressed: () {
+                        setDialogState(() {
+                          obscureSecret = !obscureSecret;
+                        });
+                      },
+                    ),
                   ),
                 ),
-                const SizedBox(height: 8),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: FilledButton.tonal(
-                    onPressed: () {
-                      ref
-                          .read(trackingPrefsProvider.notifier)
-                          .setCustomCredentials(
-                            type,
-                            idController.text.trim(),
-                            secretController.text.trim(),
-                          );
-                      Navigator.pop(context);
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                              'Custom credentials saved for ${type.displayName}.'),
-                          behavior: SnackBarBehavior.floating,
-                        ),
-                      );
-                    },
-                    child: const Text('Save Credentials'),
+                if (credentialsError != null) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    credentialsError!,
+                    style: TextStyle(
+                      color: theme.colorScheme.error,
+                      fontSize: 12,
+                    ),
                   ),
+                ],
+                const SizedBox(height: 8),
+                Wrap(
+                  alignment: WrapAlignment.end,
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    if (savedCustom != null)
+                      TextButton.icon(
+                        onPressed: resetToBundledDefaults,
+                        icon: const Icon(Icons.restart_alt_rounded, size: 16),
+                        label: const Text('Reset to Bundled Defaults'),
+                      ),
+                    FilledButton.tonal(
+                      onPressed: saveCredentials,
+                      child: const Text('Save Credentials'),
+                    ),
+                  ],
                 ),
                 const Divider(height: 28),
                 Text(
                   'Manual Access Token Login',
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'If the browser redirect does not return to KuroX, authorize in your browser and paste the resulting token or URL below.',
-                  style: Theme.of(context).textTheme.bodySmall,
+                  isAnilist
+                      ? 'If the browser redirect does not return to KuroX, open the AniList auth URL in a browser and paste the resulting access token, authorization code, or redirect URL below. For the PIN flow, save custom API credentials for an AniList app whose Redirect URL is ${AnilistAuthenticator.pinRedirectUri}.'
+                      : 'If the browser redirect does not return to KuroX, authorize in your browser and paste the resulting token or URL below.',
+                  style: theme.textTheme.bodySmall,
                 ),
-                if (type == TrackerType.anilist) ...[
+                if (isAnilist) ...[
                   const SizedBox(height: 10),
                   Row(
                     children: [
@@ -185,21 +403,9 @@ class _TrackingSettingsScreenState
                             ),
                           ),
                           onPressed: () async {
-                            final authUri = Uri.https(
-                              'anilist.co',
-                              '/api/v2/oauth/authorize',
-                              {
-                                'client_id': Env.ANILIST_CLIENT_ID_LIST.first,
-                                'response_type': 'token',
-                                'redirect_uri': 'anilistlogin://callback',
-                              },
-                            );
-                            if (await canLaunchUrl(authUri)) {
-                              await launchUrl(
-                                authUri,
-                                mode: LaunchMode.externalApplication,
-                              );
-                            }
+                            final authUri = buildAnilistAuthenticator()
+                                .buildManualAuthorizationUri();
+                            await openAuthUri(authUri);
                           },
                           icon: const Icon(Icons.open_in_browser, size: 16),
                           label: const Text(
@@ -213,22 +419,16 @@ class _TrackingSettingsScreenState
                         icon: const Icon(Icons.copy_rounded, size: 16),
                         tooltip: 'Copy Auth URL',
                         onPressed: () {
-                          final authUri = Uri.https(
-                            'anilist.co',
-                            '/api/v2/oauth/authorize',
-                            {
-                              'client_id': Env.ANILIST_CLIENT_ID_LIST.first,
-                              'response_type': 'token',
-                              'redirect_uri': 'anilistlogin://callback',
-                            },
-                          );
+                          final authUri = buildAnilistAuthenticator()
+                              .buildManualAuthorizationUri();
                           Clipboard.setData(
                             ClipboardData(text: authUri.toString()),
                           );
-                          ScaffoldMessenger.of(context).showSnackBar(
+                          messenger.showSnackBar(
                             const SnackBar(
                               content: Text(
-                                  'AniList token URL copied to clipboard!'),
+                                'AniList auth URL copied to clipboard!',
+                              ),
                               behavior: SnackBarBehavior.floating,
                             ),
                           );
@@ -236,13 +436,38 @@ class _TrackingSettingsScreenState
                       ),
                     ],
                   ),
+                  const SizedBox(height: 4),
+                  if (savedCustom != null)
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton.icon(
+                        style: TextButton.styleFrom(
+                          visualDensity: VisualDensity.compact,
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                        ),
+                        onPressed: () async {
+                          final authUri = buildAnilistAuthenticator()
+                              .buildPinAuthorizationUri();
+                          await openAuthUri(authUri);
+                        },
+                        icon: const Icon(Icons.push_pin_outlined, size: 16),
+                        label: const Text(
+                          'Open AniList PIN Flow in Browser',
+                          style: TextStyle(fontSize: 12),
+                        ),
+                      ),
+                    ),
                 ],
                 const SizedBox(height: 12),
                 TextField(
                   controller: tokenController,
                   decoration: InputDecoration(
-                    labelText: 'Access Token or Redirect URL',
-                    hintText: 'Paste token or full redirect URL',
+                    labelText: isAnilist
+                        ? 'Access Token, Auth Code, or Redirect URL'
+                        : 'Access Token or Redirect URL',
+                    hintText: isAnilist
+                        ? 'Paste token, code, or full redirect URL'
+                        : 'Paste token or full redirect URL',
                     border: const OutlineInputBorder(),
                     isDense: true,
                     suffixIcon: IconButton(
@@ -266,7 +491,7 @@ class _TrackingSettingsScreenState
                         : () async {
                             final rawToken = tokenController.text.trim();
                             if (rawToken.isEmpty) {
-                              ScaffoldMessenger.of(context).showSnackBar(
+                              messenger.showSnackBar(
                                 const SnackBar(
                                   content:
                                       Text('Please enter an access token.'),
@@ -294,15 +519,21 @@ class _TrackingSettingsScreenState
                               return;
                             }
                             try {
+                              var tokenToStore = rawToken;
+                              if (isAnilist) {
+                                tokenToStore = await buildAnilistAuthenticator()
+                                    .resolveManualInput(rawToken);
+                              }
                               await ref
                                   .read(authTokensProvider.notifier)
-                                  .setToken(tracker, rawToken);
+                                  .setToken(tracker, tokenToStore);
                               if (context.mounted) {
                                 Navigator.pop(context);
-                                ScaffoldMessenger.of(context).showSnackBar(
+                                messenger.showSnackBar(
                                   SnackBar(
                                     content: Text(
-                                        'Successfully logged into ${type.displayName}!'),
+                                      'Successfully logged into ${type.displayName}!',
+                                    ),
                                     behavior: SnackBarBehavior.floating,
                                   ),
                                 );
@@ -312,11 +543,10 @@ class _TrackingSettingsScreenState
                                 setDialogState(() {
                                   isSubmittingToken = false;
                                 });
-                                ScaffoldMessenger.of(context).showSnackBar(
+                                messenger.showSnackBar(
                                   SnackBar(
                                     content: Text('Token login failed: $e'),
-                                    backgroundColor:
-                                        Theme.of(context).colorScheme.error,
+                                    backgroundColor: theme.colorScheme.error,
                                     behavior: SnackBarBehavior.floating,
                                   ),
                                 );

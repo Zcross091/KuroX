@@ -1,5 +1,6 @@
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shonenx/features/recommendations/domain/models/liked_anime.dart';
+import 'package:shonenx/features/recommendations/domain/models/media_identity.dart';
 import 'package:shonenx/shared/models/unified_media.dart';
 import 'package:shonenx/core/utils/swallowed_error.dart';
 
@@ -39,6 +40,21 @@ class LikedAnimeRepository {
     return all.containsKey(id);
   }
 
+  /// Finds the stored key for [media], matching across provider id namespaces
+  /// while still supporting the legacy bare-id key.
+  String? findKeyFor(UnifiedMedia media) {
+    final all = loadAll();
+    if (all.containsKey(media.id)) return media.id;
+
+    final keys = MediaIdentity.keys(media);
+    for (final entry in all.entries) {
+      if (entry.value.identityKeys.any(keys.contains)) {
+        return entry.key;
+      }
+    }
+    return null;
+  }
+
   Future<void> add(LikedAnime item) async {
     final all = loadAll();
     all[item.id] = item;
@@ -55,13 +71,16 @@ class LikedAnimeRepository {
 
   Future<bool> toggle(UnifiedMedia media) async {
     final all = loadAll();
-    if (all.containsKey(media.id)) {
-      all.remove(media.id);
+    final existingKey = all.containsKey(media.id)
+        ? media.id
+        : findKeyFor(media);
+    if (existingKey != null) {
+      all.remove(existingKey);
       await saveAll(all);
       return false; // unliked
     } else {
       final newItem = LikedAnime.fromUnifiedMedia(media);
-      all[media.id] = newItem;
+      all[newItem.id] = newItem;
       await saveAll(all);
       return true; // liked
     }

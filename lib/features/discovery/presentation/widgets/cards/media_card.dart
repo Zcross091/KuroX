@@ -56,16 +56,26 @@ class MediaCard extends ConsumerWidget {
     );
     final scale = ref.watch(themePrefsProvider.select((s) => s.uiScaleFactor));
     final layout = style.getScaledLayout(scale, isWideMode: isWideMode);
+    final reduceMotion =
+        MediaQuery.maybeOf(context)?.disableAnimations ?? false;
 
     return SizedBox(
       width: layout.width,
       height: layout.height,
       child: FocusHoverDetector(
+        semanticLabel: title,
+        isButton: true,
         onTap: onTap,
         onSecondaryTap: onSecondaryTap,
         onLongPress: onLongPress,
         actions: {
           ActivateIntent: CallbackAction<ActivateIntent>(
+            onInvoke: (_) {
+              onTap();
+              return null;
+            },
+          ),
+          ButtonActivateIntent: CallbackAction<ButtonActivateIntent>(
             onInvoke: (_) {
               onTap();
               return null;
@@ -106,8 +116,10 @@ class MediaCard extends ConsumerWidget {
 
           return RepaintBoundary(
             child: AnimatedScale(
-              scale: isActive ? 1.05 : 1.0,
-              duration: const Duration(milliseconds: 140),
+              scale: isActive && !reduceMotion ? 1.03 : 1.0,
+              duration: reduceMotion
+                  ? Duration.zero
+                  : const Duration(milliseconds: 140),
               curve: Curves.easeOutCubic,
               child: FittedBox(
                 fit: BoxFit.contain,

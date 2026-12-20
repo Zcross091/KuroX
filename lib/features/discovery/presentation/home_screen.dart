@@ -17,6 +17,7 @@ import 'package:shonenx/features/tracking/providers/tracker_registry.dart';
 import 'package:shonenx/shared/models/unified_media.dart';
 import 'package:shonenx/shared/providers/theme_prefs_provider.dart';
 import 'package:shonenx/shared/providers/ui_prefs_provider.dart';
+import 'package:shonenx/shared/widgets/app_page_insets.dart';
 import 'package:shonenx/shared/widgets/app_scaffold.dart';
 import 'package:shonenx/shared/widgets/tracker_avatar.dart';
 import 'package:shonenx/source_engine/source_registry.dart';
@@ -94,6 +95,8 @@ class HomeScreen extends ConsumerWidget {
       body: RefreshIndicator(
         onRefresh: () async {
           ref.invalidate(singleSourceFeedProvider);
+          ref.invalidate(userTasteProfileProvider);
+          ref.invalidate(recommendedAnimeFeedProvider);
           for (final section in activeSections) {
             if (section.isDiscovery) {
               ref.invalidate(homeSectionFeedProvider(section));
@@ -200,7 +203,9 @@ class HomeScreen extends ConsumerWidget {
                     final section = activeSections[index];
                     return Padding(
                       key: ValueKey('sec_pad_${section.id}'),
-                      padding: const EdgeInsets.only(bottom: 10.0),
+                      padding: EdgeInsets.only(
+                        bottom: AppPageInsets.gapOf(context),
+                      ),
                       child: HomeFeedSectionRow(
                         key: ValueKey('sec_row_${section.id}'),
                         section: section,
@@ -219,7 +224,9 @@ class HomeScreen extends ConsumerWidget {
                 ),
               ),
 
-            const SliverToBoxAdapter(child: SizedBox(height: 100)),
+            SliverToBoxAdapter(
+              child: SizedBox(height: AppPageInsets.gapOf(context)),
+            ),
           ],
         ),
       ),

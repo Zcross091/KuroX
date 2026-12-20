@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shonenx/shared/providers/theme_prefs_provider.dart';
 import 'package:shonenx/core/theme/exclusive_schemes.dart';
+import 'package:shonenx/core/theme/theme_color_resolver.dart';
 
 typedef ThemeModifier =
     ThemeData Function(ThemeData theme, ThemePrefsState prefs);
@@ -11,6 +12,21 @@ class AppTheme {
   AppTheme._();
 
   static const _buttonMinSize = Size(64, 48);
+
+  static const _fontFamilyFallback = <String>[
+    'Noto Sans',
+    'Noto Sans Arabic',
+    'Noto Sans Bengali',
+    'Noto Sans Devanagari',
+    'Noto Sans JP',
+    'Noto Sans TC',
+    'Noto Sans HK',
+    'sans-serif',
+  ];
+
+  static TextTheme _applyFontFallback(TextTheme textTheme) {
+    return textTheme.apply(fontFamilyFallback: _fontFamilyFallback);
+  }
 
   static ThemeData light(ThemePrefsState prefs, ColorScheme? colorScheme) {
     return _buildTheme(
@@ -39,20 +55,11 @@ class AppTheme {
         ? exclusiveSchemes[prefs.exclusiveScheme]
         : null;
 
-    ColorScheme? effectiveColorScheme = colorScheme;
-    if (effectiveColorScheme == null &&
-        prefs.useImageColors &&
-        prefs.wallpaperSettings?.imageColorSeed != null) {
-      effectiveColorScheme = ColorScheme.fromSeed(
-        seedColor: Color(prefs.wallpaperSettings!.imageColorSeed!),
-        brightness: brightness,
-      );
-    } else if (effectiveColorScheme == null && prefs.colorSeed != null) {
-      effectiveColorScheme = ColorScheme.fromSeed(
-        seedColor: Color(prefs.colorSeed!),
-        brightness: brightness,
-      );
-    }
+    final ColorScheme? effectiveColorScheme = ThemeColorResolver.resolve(
+      prefs: prefs,
+      brightness: brightness,
+      dynamicScheme: colorScheme,
+    );
 
     FlexSchemeColor? customColors;
     if (prefs.primaryColor != null && effectiveColorScheme == null) {
@@ -106,7 +113,7 @@ class AppTheme {
             appBarOpacity: prefs.useAmoled ? 1.0 : 0.90,
             transparentStatusBar: true,
             darkIsTrueBlack: prefs.useAmoled,
-            textTheme: GoogleFonts.montserratTextTheme(),
+            textTheme: _applyFontFallback(GoogleFonts.montserratTextTheme()),
             useMaterial3: true,
             swapLegacyOnMaterial3: true,
             visualDensity: FlexColorScheme.comfortablePlatformDensity,
@@ -132,7 +139,7 @@ class AppTheme {
             appBarStyle: FlexAppBarStyle.surface,
             appBarOpacity: 0.95,
             transparentStatusBar: true,
-            textTheme: GoogleFonts.montserratTextTheme(),
+            textTheme: _applyFontFallback(GoogleFonts.montserratTextTheme()),
             useMaterial3: true,
             swapLegacyOnMaterial3: true,
             visualDensity: FlexColorScheme.comfortablePlatformDensity,
@@ -140,7 +147,9 @@ class AppTheme {
             subThemesData: _subThemesData(prefs),
           );
 
-    ThemeData result = baseTheme;
+    ThemeData result = baseTheme.copyWith(
+      textTheme: _applyFontFallback(baseTheme.textTheme),
+    );
     if (isDark && prefs.useAmoled) {
       result = result.copyWith(
         scaffoldBackgroundColor: const Color(0xFF000000),
@@ -168,6 +177,12 @@ class AppTheme {
     final cs = theme.colorScheme;
 
     return theme.copyWith(
+      appBarTheme: const AppBarTheme(
+        centerTitle: false,
+        elevation: 0,
+        backgroundColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
+      ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         elevation: 0,
@@ -184,9 +199,16 @@ class AppTheme {
         actionTextColor: cs.primary,
       ),
       bottomSheetTheme: BottomSheetThemeData(
-        backgroundColor: cs.surfaceContainerHigh,
+        backgroundColor: cs.surfaceContainerLow,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        modalElevation: 0,
+        dragHandleColor: cs.onSurfaceVariant.withValues(alpha: 0.4),
+        dragHandleSize: const Size(32, 4),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(prefs.uiRoundness),
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(prefs.uiRoundness),
+          ),
         ),
       ),
       iconButtonTheme: IconButtonThemeData(
@@ -214,6 +236,22 @@ class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         border: InputBorder.none,
         filled: true,
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          minimumSize: _buttonMinSize,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(prefs.uiRoundness),
+          ),
+        ),
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          minimumSize: _buttonMinSize,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(prefs.uiRoundness),
+          ),
+        ),
       ),
     );
   }
@@ -244,12 +282,21 @@ class AppTheme {
       TargetPlatform.android: AppPageTransition(),
       TargetPlatform.linux: AppPageTransition(),
       TargetPlatform.windows: AppPageTransition(),
+      TargetPlatform.iOS: AppPageTransition(),
+      TargetPlatform.macOS: AppPageTransition(),
+      TargetPlatform.fuchsia: AppPageTransition(),
     },
   );
 }
 
 class AppPageTransition extends PageTransitionsBuilder {
   const AppPageTransition();
+
+  @override
+  Duration get transitionDuration => const Duration(milliseconds: 300);
+
+  @override
+  Duration get reverseTransitionDuration => const Duration(milliseconds: 300);
 
   @override
   Widget buildTransitions<T>(

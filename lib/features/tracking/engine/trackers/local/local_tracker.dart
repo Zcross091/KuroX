@@ -1,5 +1,7 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:isar_community/isar.dart';
 import 'package:shonenx/features/library/domain/models/library_entry.dart';
+import 'package:shonenx/features/recommendations/providers/recommendation_revision_provider.dart';
 import 'package:shonenx/features/tracking/domain/models/tracked_list_item.dart';
 import 'package:shonenx/features/tracking/domain/models/tracked_status.dart';
 import 'package:shonenx/features/tracking/domain/models/tracker_type.dart';
@@ -8,8 +10,9 @@ import 'package:shonenx/shared/models/unified_media.dart';
 
 class LocalTracker implements TrackingService {
   final Isar _isar;
+  final Ref? _ref;
 
-  LocalTracker(this._isar);
+  LocalTracker(this._isar, [this._ref]);
 
   @override
   TrackerType get type => TrackerType.local;
@@ -63,8 +66,28 @@ class LocalTracker implements TrackingService {
         entry.score = media.score;
       }
 
+      // Persist the metadata the recommendation engine scores. `genres` and
+      // `studios` are stored inside the existing externalIdsJson blob so no
+      // Isar schema migration is required.
+      final mediaGenres = media.genres;
+      if (mediaGenres != null && mediaGenres.isNotEmpty) {
+        entry.genres = List<String>.from(mediaGenres);
+      }
+      final mediaStudios = media.studios;
+      if (mediaStudios != null && mediaStudios.isNotEmpty) {
+        entry.studios = List<String>.from(mediaStudios);
+      }
+      entry.year ??= media.year;
+      if (media.banner != null && media.banner!.isNotEmpty) {
+        entry.banner = media.banner;
+      }
+      if (media.description != null && media.description!.isNotEmpty) {
+        entry.description = media.description;
+      }
+
       await _isar.libraryEntrys.putByProviderIdType(entry);
     });
+    _ref?.read(recommendationRevisionProvider.notifier).bump();
   }
 
   @override
@@ -117,5 +140,6 @@ class LocalTracker implements TrackingService {
         mediaType.id,
       );
     });
+    _ref?.read(recommendationRevisionProvider.notifier).bump();
   }
 }

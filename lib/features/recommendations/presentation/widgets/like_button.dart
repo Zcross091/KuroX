@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shonenx/features/recommendations/domain/models/liked_anime.dart';
 import 'package:shonenx/features/recommendations/providers/recommendations_provider.dart';
 import 'package:shonenx/shared/models/unified_media.dart';
 
@@ -54,11 +55,25 @@ class _LikeButtonState extends ConsumerState<LikeButton>
     HapticFeedback.mediumImpact();
     _animController.forward(from: 0.0);
 
-    final isNowLiked = await ref
-        .read(likedAnimeProvider.notifier)
-        .toggleLike(widget.media);
+    bool? isNowLiked;
+    try {
+      isNowLiked = await ref
+          .read(likedAnimeProvider.notifier)
+          .toggleLike(widget.media);
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).clearSnackBars();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Could not update likes: $e'),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+      return;
+    }
 
-    if (mounted) {
+    if (mounted && isNowLiked != null) {
       final title = widget.media.title.availableTitle;
       ScaffoldMessenger.of(context).clearSnackBars();
       ScaffoldMessenger.of(context).showSnackBar(
@@ -94,7 +109,7 @@ class _LikeButtonState extends ConsumerState<LikeButton>
   @override
   Widget build(BuildContext context) {
     final isLiked = ref.watch(
-      likedAnimeProvider.select((map) => map.containsKey(widget.media.id)),
+      likedAnimeProvider.select((map) => isMediaLiked(map, widget.media)),
     );
     final theme = Theme.of(context);
     final activeCol = widget.activeColor ?? Colors.redAccent;

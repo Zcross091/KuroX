@@ -41,11 +41,12 @@ class RecommendedAnime {
   });
 
   /// Normalized match percentage (0–100) for display.
-  double get matchPercentage => (matchScore / _maxPossibleScore * 100).clamp(0, 100);
+  double get matchPercentage =>
+      (matchScore / maxPossibleScore * 100).clamp(0, 100);
 
   /// The maximum theoretical score an item can achieve.
   /// Used to normalize matchScore into a percentage.
-  static const double _maxPossibleScore = 60.0;
+  static const double maxPossibleScore = 60.0;
 
   /// Which visual tier this recommendation falls into.
   RecommendationTier get tier {

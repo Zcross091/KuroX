@@ -68,18 +68,14 @@ class ShellPrefsNotifier extends Notifier<ShellPrefsState> {
 
   void reset() {
     _debounce?.cancel();
-    state = const ShellPrefsState();
-    unawaited(_removePrefs());
-  }
-
-  Future<void> _removePrefs() async {
-    try {
-      final ok = await ref.read(sharedPreferencesProvider).remove(_key);
-      if (!ok) {
-        _log.w('Failed to reset shell preferences (remove returned false)');
-      }
-    } catch (e, st) {
-      logSwallowedError(e, st);
+    const defaults = ShellPrefsState();
+    state = defaults;
+    // Persist the defaults instead of deleting the key. Removing it would make
+    // the next build() fall back to the stale legacy uiPrefs.navBarStyle and
+    // re-migrate the old style.
+    unawaited(_persist(defaults.toJson()));
+    if (ref.read(uiPrefsProvider).navBarStyle != NavBarStyle.classic) {
+      ref.read(uiPrefsProvider.notifier).updateNavBarStyle(NavBarStyle.classic);
     }
   }
 

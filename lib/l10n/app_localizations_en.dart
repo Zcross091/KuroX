@@ -218,4 +218,126 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deletePreset => 'Delete Preset';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get systemDefault => 'System default';
+
+  @override
+  String get followSystemLanguage => 'Follow your device language';
+
+  @override
+  String get general => 'General';
+
+  @override
+  String get dataAndSync => 'Data & Sync';
+
+  @override
+  String get misc => 'Miscellaneous';
+
+  @override
+  String get support => 'Support';
+
+  @override
+  String get advanced => 'Advanced';
+
+  @override
+  String get integrations => 'Integrations';
+
+  @override
+  String get back => 'Back';
+
+  @override
+  String get readerSettings => 'Reader Settings';
+
+  @override
+  String get previousChapter => 'Previous chapter';
+
+  @override
+  String get previousPage => 'Previous page';
+
+  @override
+  String get nextPage => 'Next page';
+
+  @override
+  String get nextChapter => 'Next chapter';
+
+  @override
+  String get chaptersList => 'Chapters list';
+
+  @override
+  String get offline => 'Offline';
+
+  @override
+  String pageOf(int current, int total) {
+    return 'Page $current of $total';
+  }
+
+  @override
+  String get searchHint => 'Search anime or manga...';
+
+  @override
+  String get navigationStyle => 'Navigation Style';
+
+  @override
+  String get quickPresets => 'Quick Presets';
+
+  @override
+  String get options => 'Options';
+
+  @override
+  String get islandAnchor => 'Island Anchor';
+
+  @override
+  String get navigationModules => 'Navigation Modules';
+
+  @override
+  String get resetToDefault => 'Reset to Default';
+
+  @override
+  String get shellShowLabels => 'Show Labels';
+
+  @override
+  String get shellShowLabelsSubtitle => 'Display text labels next to icons';
+
+  @override
+  String get shellShowDownload => 'Show Download Button';
+
+  @override
+  String get shellShowDownloadSubtitle => 'Quick access to active downloads';
+
+  @override
+  String get shellBlurBackground => 'Blur Background';
+
+  @override
+  String get shellBlurBackgroundSubtitle =>
+      'Apply backdrop blur to the navigation bar';
+
+  @override
+  String get shellBarOpacity => 'Bar Opacity';
+
+  @override
+  String get shellEditModules => 'Edit Modules';
+
+  @override
+  String get shellEditModulesSubtitle => 'Reorder or hide navigation tabs';
+
+  @override
+  String get shellModuleEditorHint =>
+      'Drag to reorder. Toggle visibility with the switch.';
+
+  @override
+  String get shellHaptics => 'Haptic Feedback';
+
+  @override
+  String get shellHapticsSubtitle =>
+      'Vibrate when interacting with navigation';
+
+  @override
+  String get shellResetDone => 'Shell reset to default';
+
+  @override
+  String get reorder => 'Reorder';
 }

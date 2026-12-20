@@ -1,39 +1,51 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:isar_community/isar.dart';
-import 'package:shonenx/shared/providers/database_provider.dart';
 import 'package:shonenx/features/library/domain/models/library_entry.dart';
+import 'package:shonenx/features/recommendations/providers/recommendation_revision_provider.dart';
 import 'package:shonenx/features/tracking/domain/models/tracked_status.dart';
 import 'package:shonenx/shared/models/unified_media.dart';
+import 'package:shonenx/shared/providers/database_provider.dart';
 
 final libraryRepositoryProvider = Provider((ref) {
   final isar = ref.watch(databaseProvider);
-  return LibraryRepository(isar);
+  return LibraryRepository(isar, ref);
 });
 
 class LibraryRepository {
   final Isar _isar;
+  final Ref? _ref;
 
-  LibraryRepository(this._isar);
+  LibraryRepository(this._isar, [this._ref]);
+
+  void _notifyTasteChanged() {
+    _ref?.read(recommendationRevisionProvider.notifier).bump();
+  }
 
   Future<void> addToLibrary(LibraryEntry entry) async {
     await _isar.writeTxn(() async {
       await _isar.libraryEntrys.put(entry);
     });
+    _notifyTasteChanged();
   }
 
   Future<void> updateLibraryEntry(LibraryEntry entry) async {
     await _isar.writeTxn(() async {
       await _isar.libraryEntrys.putByProviderIdType(entry);
     });
+    _notifyTasteChanged();
   }
 
   Future<void> removeFromLibrary(String providerId, String type) async {
     await _isar.writeTxn(() async {
       await _isar.libraryEntrys.deleteByProviderIdType(providerId, type);
     });
+    _notifyTasteChanged();
   }
 
-  Stream<List<LibraryEntry>> watchLibrary({required TrackedStatus status, required MediaType mediaType}) {
+  Stream<List<LibraryEntry>> watchLibrary({
+    required TrackedStatus status,
+    required MediaType mediaType,
+  }) {
     return _isar.libraryEntrys
         .where()
         .filter()

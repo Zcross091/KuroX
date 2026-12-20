@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:cached_network_image/cached_network_image.dart';
+import 'package:shonenx/shared/widgets/smart_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shonenx/core/router/app_navigator.dart';
@@ -202,7 +202,7 @@ class _ContinueWatchingItemState extends ConsumerState<ContinueWatchingItem>
         final imageUrl = thumbnail.split('#').first;
         final headers = decodeUrlHeaders(thumbnail);
 
-        return CachedNetworkImage(
+        return SmartImage(
           imageUrl: imageUrl,
           httpHeaders: headers.isEmpty ? null : headers,
           fit: BoxFit.cover,
