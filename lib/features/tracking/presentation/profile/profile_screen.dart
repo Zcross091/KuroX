@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shonenx/features/auth/providers/auth_provider.dart';
 import 'package:shonenx/features/tracking/domain/models/tracker_type.dart';
+import 'package:shonenx/features/tracking/engine/remote_tracker.dart';
 import 'package:shonenx/features/tracking/presentation/profile/local_profile_editor.dart';
 import 'package:shonenx/features/tracking/presentation/profile/profile_panel.dart';
 import 'package:shonenx/features/tracking/providers/tracker_profile_provider.dart';
@@ -8,7 +10,7 @@ import 'package:shonenx/features/tracking/providers/tracker_registry.dart';
 import 'package:shonenx/shared/widgets/app_scaffold.dart';
 
 /// Full-page screen showing all connected tracker profiles in one place.
-/// Reachable from Settings > Tracking > "View Profiles".
+/// Reachable from Settings > Tracking > "View Tracker Profiles".
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
@@ -61,16 +63,50 @@ class ProfileScreen extends ConsumerWidget {
                 return ProfilePanel(
                   trackerType: type,
                   profile: profile,
-                  onUnlink: () {
-                    ref
-                        .read(trackerProfileProvider.notifier)
-                        .removeProfile(type);
-                  },
-                  onRefresh: () => _refreshProfile(context, ref, type),
+                  onUnlink: () => _unlinkProfile(context, ref, type),
+                  onRefresh: type == TrackerType.local
+                      ? null
+                      : () => _refreshProfile(context, ref, type),
                 );
               }).toList(),
             ),
     );
+  }
+
+  RemoteTracker? _findRemoteTracker(WidgetRef ref, TrackerType type) {
+    if (type == TrackerType.local) return null;
+    final trackers = ref.read(availableTrackersProvider);
+    for (final tracker in trackers) {
+      if (tracker.type == type && tracker is RemoteTracker) {
+        return tracker;
+      }
+    }
+    return null;
+  }
+
+  Future<void> _unlinkProfile(
+    BuildContext context,
+    WidgetRef ref,
+    TrackerType type,
+  ) async {
+    try {
+      if (type == TrackerType.local) {
+        ref.read(trackerProfileProvider.notifier).removeProfile(type);
+        return;
+      }
+      final remoteTracker = _findRemoteTracker(ref, type);
+      if (remoteTracker != null) {
+        await ref.read(authTokensProvider.notifier).logout(remoteTracker);
+      } else {
+        ref.read(trackerProfileProvider.notifier).removeProfile(type);
+      }
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to unlink ${type.displayName}: $e')),
+        );
+      }
+    }
   }
 
   Future<void> _refreshProfile(
@@ -79,11 +115,8 @@ class ProfileScreen extends ConsumerWidget {
     TrackerType type,
   ) async {
     try {
-      final tracker = TrackerRegistry.createTracker(type, ref);
-      if (!await tracker.isAuthenticated) return;
-      // Attempt to fetch the profile via the remote tracker contract
-      // ignore: avoid_dynamic_calls
-      final dynamic remoteTracker = tracker;
+      final remoteTracker = _findRemoteTracker(ref, type);
+      if (remoteTracker == null || !await remoteTracker.isAuthenticated) return;
       final newProfile = await remoteTracker.fetchProfile();
       ref.read(trackerProfileProvider.notifier).saveProfile(type, newProfile);
       if (context.mounted) {

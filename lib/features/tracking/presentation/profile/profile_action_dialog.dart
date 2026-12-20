@@ -38,38 +38,38 @@ class ProfileActionDialog extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final cs = Theme.of(context).colorScheme;
+    final canRefresh = trackerType != TrackerType.local && onRefresh != null;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        ListTile(
-          leading: Icon(Icons.refresh_rounded, color: cs.primary),
-          title: const Text('Refresh Profile'),
-          subtitle: const Text('Re-fetch your profile data'),
-          onTap: () {
-            Navigator.of(context).pop();
-            onRefresh?.call();
-          },
-        ),
-        const Divider(height: 1),
+        if (canRefresh) ...[
+          ListTile(
+            leading: Icon(Icons.refresh_rounded, color: cs.primary),
+            title: const Text('Refresh Profile'),
+            subtitle: const Text('Re-fetch your profile data'),
+            onTap: () {
+              Navigator.of(context).pop();
+              onRefresh?.call();
+            },
+          ),
+          const Divider(height: 1),
+        ],
         ListTile(
           leading: Icon(Icons.link_off_rounded, color: cs.error),
           title: const Text('Unlink Account'),
           subtitle: Text(
             'Disconnect ${trackerType.displayName} from KuroX',
           ),
-          onTap: () {
-            Navigator.of(context).pop();
-            _confirmUnlink(context, ref);
-          },
+          onTap: () => _confirmUnlink(context, ref),
         ),
         const SizedBox(height: 16),
       ],
     );
   }
 
-  void _confirmUnlink(BuildContext context, WidgetRef ref) {
-    showDialog<void>(
+  Future<void> _confirmUnlink(BuildContext context, WidgetRef ref) async {
+    final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text('Unlink ${trackerType.displayName}?'),
@@ -78,19 +78,25 @@ class ProfileActionDialog extends ConsumerWidget {
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
+            onPressed: () => Navigator.of(ctx).pop(false),
             child: const Text('Cancel'),
           ),
           FilledButton(
-            onPressed: () {
-              Navigator.of(ctx).pop();
-              ref.read(trackerProfileProvider.notifier).removeProfile(trackerType);
-              onUnlink?.call();
-            },
+            onPressed: () => Navigator.of(ctx).pop(true),
             child: const Text('Unlink'),
           ),
         ],
       ),
     );
+
+    if (confirmed != true || !context.mounted) return;
+
+    if (onUnlink != null) {
+      Navigator.of(context).pop();
+      onUnlink!();
+    } else {
+      ref.read(trackerProfileProvider.notifier).removeProfile(trackerType);
+      Navigator.of(context).pop();
+    }
   }
 }

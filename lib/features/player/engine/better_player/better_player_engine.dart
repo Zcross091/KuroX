@@ -20,9 +20,30 @@ class BetterPlayerEngine implements VideoEngine {
   final Ref ref;
 
   BetterPlayerController? _controller;
+  final ValueNotifier<BetterPlayerController?> _controllerNotifier =
+      ValueNotifier<BetterPlayerController?>(null);
+  void Function(BetterPlayerEvent)? _activeListener;
+  Completer<void>? _initCompleter;
   bool _disposed = false;
 
   BetterPlayerEngine(this.ref);
+
+  void _releaseCurrentController() {
+    final old = _controller;
+    final oldListener = _activeListener;
+    _controller = null;
+    _activeListener = null;
+    if (_initCompleter != null && !_initCompleter!.isCompleted) {
+      _initCompleter!.complete();
+    }
+    _initCompleter = null;
+    if (old != null) {
+      if (oldListener != null) {
+        old.removeEventsListener(oldListener);
+      }
+      old.dispose();
+    }
+  }
 
   // ---------------------------------------------------------------------------
   // Public API
@@ -37,12 +58,14 @@ class BetterPlayerEngine implements VideoEngine {
     _log.i('Initializing with URL: ${videoStream.url}');
     if (_disposed) return;
 
+    _releaseCurrentController();
+
     final subtitles = <BetterPlayerSubtitlesSource>[];
     if (subtitle != null && subtitle.url.isNotEmpty) {
       subtitles.add(
         BetterPlayerSubtitlesSource(
           type: BetterPlayerSubtitlesSourceType.network,
-          name: subtitle.language ?? 'Default',
+          name: subtitle.language,
           urls: [subtitle.url],
         ),
       );
@@ -72,20 +95,30 @@ class BetterPlayerEngine implements VideoEngine {
       deviceOrientationsOnFullScreen: const [],
     );
 
-    _controller = BetterPlayerController(config, betterPlayerDataSource: dataSource);
+    final completer = Completer<void>();
+    _initCompleter = completer;
 
-    _controller!.addEventsListener(_onEvent);
+    final controller = BetterPlayerController(
+      config,
+      betterPlayerDataSource: dataSource,
+    );
+    void listener(BetterPlayerEvent event) => _onEvent(controller, event);
+
+    _controller = controller;
+    _activeListener = listener;
+    controller.addEventsListener(listener);
+    _controllerNotifier.value = controller;
 
     // Seed initial state
     ref
         .read(videoEngineStateProvider.notifier)
         .updateState(isBuffering: true, isPlaying: false);
+
+    return completer.future;
   }
 
-  void _onEvent(BetterPlayerEvent event) {
-    if (_disposed) return;
-    final ctrl = _controller;
-    if (ctrl == null) return;
+  void _onEvent(BetterPlayerController source, BetterPlayerEvent event) {
+    if (_disposed || !identical(source, _controller)) return;
 
     switch (event.betterPlayerEventType) {
       case BetterPlayerEventType.play:
@@ -97,8 +130,8 @@ class BetterPlayerEngine implements VideoEngine {
             .read(videoEngineStateProvider.notifier)
             .updateState(isPlaying: false);
       case BetterPlayerEventType.progress:
-        final pos = ctrl.videoPlayerController?.value.position;
-        final dur = ctrl.videoPlayerController?.value.duration;
+        final pos = source.videoPlayerController?.value.position;
+        final dur = source.videoPlayerController?.value.duration;
         if (pos != null && dur != null) {
           ref.read(videoEngineStateProvider.notifier).updateState(
                 position: pos,
@@ -115,11 +148,23 @@ class BetterPlayerEngine implements VideoEngine {
             .updateState(isBuffering: false);
       case BetterPlayerEventType.initialized:
         final dur =
-            ctrl.videoPlayerController?.value.duration ?? Duration.zero;
+            source.videoPlayerController?.value.duration ?? Duration.zero;
         ref.read(videoEngineStateProvider.notifier).updateState(
               duration: dur,
               isBuffering: false,
             );
+        if (_initCompleter != null && !_initCompleter!.isCompleted) {
+          _initCompleter!.complete();
+        }
+      case BetterPlayerEventType.exception:
+        final message = event.parameters?['exception']?.toString() ??
+            'BetterPlayer failed to load stream';
+        ref
+            .read(videoEngineStateProvider.notifier)
+            .updateState(isBuffering: false, isPlaying: false);
+        if (_initCompleter != null && !_initCompleter!.isCompleted) {
+          _initCompleter!.completeError(Exception(message));
+        }
       default:
         break;
     }
@@ -134,10 +179,25 @@ class BetterPlayerEngine implements VideoEngine {
     return Consumer(
       builder: (context, ref, _) {
         final fit = ref.watch(videoEngineStateProvider.select((s) => s.fit));
-        if (_controller == null) return const ColoredBox(color: Colors.black);
-        return AspectRatio(
-          aspectRatio: _controller!.getAspectRatio() ?? 16 / 9,
-          child: BetterPlayer(controller: _controller!),
+        return ValueListenableBuilder<BetterPlayerController?>(
+          valueListenable: _controllerNotifier,
+          builder: (context, controller, _) {
+            if (controller == null) {
+              return const ColoredBox(color: Colors.black);
+            }
+            final aspectRatio = controller.getAspectRatio() ?? 16 / 9;
+            return SizedBox.expand(
+              child: FittedBox(
+                fit: fit,
+                clipBehavior: Clip.hardEdge,
+                child: SizedBox(
+                  width: 900 * aspectRatio,
+                  height: 900,
+                  child: BetterPlayer(controller: controller),
+                ),
+              ),
+            );
+          },
         );
       },
     );
@@ -191,7 +251,7 @@ class BetterPlayerEngine implements VideoEngine {
     _controller!.setupSubtitleSource(
       BetterPlayerSubtitlesSource(
         type: BetterPlayerSubtitlesSourceType.network,
-        name: subtitle.language ?? 'Default',
+        name: subtitle.language,
         urls: [subtitle.url],
       ),
     );
@@ -211,9 +271,8 @@ class BetterPlayerEngine implements VideoEngine {
   Future<void> dispose() async {
     _log.i('Disposing BetterPlayerEngine');
     _disposed = true;
-    _controller?.removeEventsListener(_onEvent);
-    _controller?.dispose();
-    _controller = null;
+    _releaseCurrentController();
+    _controllerNotifier.dispose();
   }
 
   @override

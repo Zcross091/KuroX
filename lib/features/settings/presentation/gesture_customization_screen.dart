@@ -73,6 +73,9 @@ class GestureCustomizationScreen extends ConsumerWidget {
             title: 'Left Zone Width',
             subtitle: 'Width of the left gesture area',
             value: prefs.leftWidth,
+            min: 0.10,
+            max: 0.45,
+            divisions: 35,
             onChanged: (v) => notifier.updateGesturePrefs(
               prefs.copyWith(leftWidth: v),
             ),
@@ -81,6 +84,9 @@ class GestureCustomizationScreen extends ConsumerWidget {
             title: 'Right Zone Width',
             subtitle: 'Width of the right gesture area',
             value: prefs.rightWidth,
+            min: 0.10,
+            max: 0.45,
+            divisions: 35,
             onChanged: (v) => notifier.updateGesturePrefs(
               prefs.copyWith(rightWidth: v),
             ),
@@ -132,47 +138,79 @@ class _GestureLivePreview extends StatelessWidget {
         decoration: BoxDecoration(
           color: cs.surfaceContainerHighest,
           borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.4)),
         ),
         clipBehavior: Clip.antiAlias,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            // Left gesture zone
-            Positioned(
-              left: 0,
-              top: 0,
-              bottom: 0,
-              width: 60,
-              child: _ZoneLabel(
-                cs: cs,
-                icon: prefs.swapVolumeAndBrightness
-                    ? Icons.volume_up_rounded
-                    : Icons.light_mode_rounded,
-                label: 'Left',
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final w = constraints.maxWidth;
+            final h = constraints.maxHeight;
+
+            final topPx = (h * prefs.topMargin).clamp(0.0, h * 0.45);
+            final bottomPx = (h * prefs.bottomMargin).clamp(0.0, h * 0.45);
+            final leftMarginPx = (w * prefs.leftMargin).clamp(0.0, w * 0.45);
+            final rightMarginPx = (w * prefs.rightMargin).clamp(0.0, w * 0.45);
+            final leftZoneRight = (w * prefs.leftWidth).clamp(leftMarginPx, w * 0.5);
+            final rightZoneLeft = (w * (1.0 - prefs.rightWidth)).clamp(
+              w * 0.5,
+              w - rightMarginPx,
+            );
+
+            return Opacity(
+              opacity: prefs.enableGestures ? 1.0 : 0.35,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  // Left active gesture zone
+                  if (leftZoneRight > leftMarginPx)
+                    Positioned(
+                      left: leftMarginPx,
+                      top: topPx,
+                      bottom: bottomPx,
+                      width: leftZoneRight - leftMarginPx,
+                      child: _ZoneLabel(
+                        cs: cs,
+                        icon: prefs.swapVolumeAndBrightness
+                            ? Icons.volume_up_rounded
+                            : Icons.light_mode_rounded,
+                        label: prefs.swapVolumeAndBrightness
+                            ? 'Vol'
+                            : 'Bright',
+                      ),
+                    ),
+                  // Right active gesture zone
+                  if (w - rightMarginPx > rightZoneLeft)
+                    Positioned(
+                      left: rightZoneLeft,
+                      top: topPx,
+                      bottom: bottomPx,
+                      width: (w - rightMarginPx) - rightZoneLeft,
+                      child: _ZoneLabel(
+                        cs: cs,
+                        icon: prefs.swapVolumeAndBrightness
+                            ? Icons.light_mode_rounded
+                            : Icons.volume_up_rounded,
+                        label: prefs.swapVolumeAndBrightness
+                            ? 'Bright'
+                            : 'Vol',
+                      ),
+                    ),
+                  // Center hint
+                  Center(
+                    child: Text(
+                      prefs.enableGestures
+                          ? 'Swipe up/down on sides to adjust'
+                          : 'Gestures disabled',
+                      style: const TextStyle(
+                        fontSize: 11,
+                        fontStyle: FontStyle.italic,
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ),
-            // Right gesture zone
-            Positioned(
-              right: 0,
-              top: 0,
-              bottom: 0,
-              width: 60,
-              child: _ZoneLabel(
-                cs: cs,
-                icon: prefs.swapVolumeAndBrightness
-                    ? Icons.light_mode_rounded
-                    : Icons.volume_up_rounded,
-                label: 'Right',
-              ),
-            ),
-            // Center hint
-            const Center(
-              child: Text(
-                'Swipe up/down on sides to adjust',
-                style: TextStyle(fontSize: 11, fontStyle: FontStyle.italic),
-              ),
-            ),
-          ],
+            );
+          },
         ),
       ),
     );
@@ -219,12 +257,18 @@ class _MarginSlider extends ConsumerWidget {
   final String title;
   final String subtitle;
   final double value;
+  final double min;
+  final double max;
+  final int divisions;
   final ValueChanged<double> onChanged;
 
   const _MarginSlider({
     required this.title,
     required this.subtitle,
     required this.value,
+    this.min = 0.0,
+    this.max = 0.35,
+    this.divisions = 35,
     required this.onChanged,
   });
 
@@ -251,10 +295,10 @@ class _MarginSlider extends ConsumerWidget {
           ),
           const SizedBox(height: 8),
           Slider(
-            value: value.clamp(0.0, 0.35),
-            min: 0.0,
-            max: 0.35,
-            divisions: 35,
+            value: value.clamp(min, max),
+            min: min,
+            max: max,
+            divisions: divisions,
             label: _pct(value),
             onChanged: onChanged,
           ),

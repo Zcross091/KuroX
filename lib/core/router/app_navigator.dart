@@ -18,6 +18,7 @@ extension AppNavigator on BuildContext {
   void pushSettingsPermissions() => push('/settings/permissions');
   void pushSettingsNotifications() => push('/settings/notifications');
   void pushSettingsTracking() => push('/settings/tracking');
+  void pushSettingsTrackingProfiles() => push('/settings/tracking/profiles');
   void pushSettingsSecurity() => push('/settings/security');
   void pushAppLock() => push('/lock');
   void pushSettingsExtensions({

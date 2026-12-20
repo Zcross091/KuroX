@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shonenx/shared/providers/storage_provider.dart';
@@ -149,11 +148,7 @@ class PlayerPrefsNotifier extends Notifier<PlayerPrefsState> {
     if (json != null) {
       return PlayerPrefsState.fromJson(jsonDecode(json));
     }
-    return PlayerPrefsState(
-      playerType: Platform.isAndroid
-          ? PlayerType.mediakit
-          : PlayerType.mediakit,
-    );
+    return const PlayerPrefsState(playerType: PlayerType.mediakit);
   }
 
   void changePlayer(PlayerType playerType) {

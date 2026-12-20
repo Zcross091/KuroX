@@ -14,7 +14,7 @@ import 'package:shonenx/features/player/domain/media_kit_prefs.dart';
 class MpvEngineService {
   static final _log = AppLogger.scope('MpvEngineService');
 
-  final MediaKitPrefs prefs;
+  MediaKitPrefs prefs;
 
   MpvEngineService(this.prefs);
 
@@ -36,7 +36,7 @@ class MpvEngineService {
     await setPropSafe('audio-channels', prefs.audioChannel.value);
     await setPropSafe('volume-max', '200');
     try {
-      await (player as dynamic).setVolume(prefs.boostVolume ? 140 : 100);
+      await player.setVolume(prefs.boostVolume ? 140.0 : 100.0);
     } catch (e, st) {
       logSwallowedError(e, st);
     }

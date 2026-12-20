@@ -57,22 +57,25 @@ class ShellBar extends ConsumerWidget {
       decoration: shellBarDecoration(shellTheme, cs, barRadius),
       child: Row(
         mainAxisSize: MainAxisSize.min,
-        children: List.generate(destinations.length, (i) {
-          final active = navigationShell.currentIndex == i;
-          return _ShellBarItem(
-            dest: destinations[i],
-            active: active,
-            theme: shellTheme,
-            radius: itemRadius,
-            uiScale: uiScale,
-            showLabel: prefs.showLabels,
-            showDot: shellTheme.showBottomDot,
-            onTap: () => navigationShell.goBranch(
-              i,
-              initialLocation: i == navigationShell.currentIndex,
-            ),
-          );
-        }),
+        children: [
+          ...List.generate(destinations.length, (i) {
+            final active = navigationShell.currentIndex == i;
+            return _ShellBarItem(
+              dest: destinations[i],
+              active: active,
+              theme: shellTheme,
+              radius: itemRadius,
+              uiScale: uiScale,
+              showLabel: prefs.showLabels,
+              showDot: shellTheme.showBottomDot,
+              onTap: () => navigationShell.goBranch(
+                i,
+                initialLocation: i == navigationShell.currentIndex,
+              ),
+            );
+          }),
+          if (trailing != null) trailing!,
+        ],
       ),
     );
 

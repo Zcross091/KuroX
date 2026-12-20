@@ -18,6 +18,14 @@ enum PipEdge { topLeft, topRight, bottomLeft, bottomRight }
 class VideoEnginePip {
   static final _log = AppLogger.scope('VideoEnginePip');
 
+  static bool isInPiP = false;
+  static bool _autoPipEnabled = false;
+
+  /// True while the app is entering/in PiP mode or auto-PiP is active during
+  /// playback so lifecycle handlers skip pausing on PiP transition.
+  static bool get shouldPreservePlaybackOnBackground =>
+      isInPiP || _autoPipEnabled;
+
   final PipEdge edge;
 
   VideoEnginePip({this.edge = PipEdge.bottomRight});
@@ -39,6 +47,7 @@ class VideoEnginePip {
       return false;
     }
 
+    isInPiP = true;
     try {
       if (Platform.isAndroid) {
         await _enterAndroidPiP();
@@ -46,6 +55,7 @@ class VideoEnginePip {
       _log.i('Entered PiP mode at edge: $edge');
       return true;
     } catch (e, st) {
+      isInPiP = false;
       _log.e('Failed to enter PiP mode', e, st);
       return false;
     }
@@ -56,6 +66,7 @@ class VideoEnginePip {
   /// On Android, this is typically handled automatically when the user taps
   /// the PiP window. This method is provided for symmetry.
   Future<void> exitPiP() async {
+    isInPiP = false;
     _log.i('PiP exit requested');
     // On Android, exiting PiP is user-initiated via the PiP window.
     // No programmatic exit is required by the platform API.
@@ -75,17 +86,27 @@ class VideoEnginePip {
     }
   }
 
+  static const MethodChannel _channel = MethodChannel('shonenx/pip');
+
+  /// Enables or disables Android auto-PiP when the user presses Home.
+  /// Should only be enabled while video playback is actively running.
+  static Future<void> setAutoPipEnabled(bool enabled) async {
+    _autoPipEnabled = enabled;
+    if (kIsWeb || !Platform.isAndroid) return;
+    try {
+      await _channel.invokeMethod('setAutoPipEnabled', enabled);
+    } catch (e, st) {
+      _log.w('Failed to update auto-PiP state: $e', e, st);
+    }
+  }
+
   Future<void> _enterAndroidPiP() async {
-    const MethodChannel channel = MethodChannel('shonenx/pip');
-    await channel.invokeMethod('enterPictureInPicture', {
+    await _channel.invokeMethod('enterPictureInPicture', {
       'aspectRatio': aspectRatioHint,
       'edge': edge.name,
     });
   }
 }
-
-/// All localization delegates to pass to [MaterialApp.localizationsDelegates].
-/// Includes the Cantonese shim plus the standard Flutter delegates.
 
 /// A simple PiP edge placement helper for computing the PiP window's
 /// preferred screen corner based on device size and current orientation.
@@ -105,18 +126,18 @@ class PipEdgePlacement {
     final centerX = screenWidth / 2;
     final centerY = screenHeight / 2;
 
-    // Place PiP in the corner opposite to the last touch
-    final isRight = lastTouchPosition.dx < centerX;
-    final isBottom = lastTouchPosition.dy < centerY;
+    // Place PiP in the corner opposite to the last touch.
+    final isTouchLeft = lastTouchPosition.dx < centerX;
+    final isTouchTop = lastTouchPosition.dy < centerY;
 
-    if (isRight && isBottom) {
-      return PipEdge.topLeft;
-    } else if (!isRight && isBottom) {
-      return PipEdge.topRight;
-    } else if (isRight && !isBottom) {
-      return PipEdge.bottomLeft;
-    } else {
+    if (isTouchLeft && isTouchTop) {
       return PipEdge.bottomRight;
+    } else if (!isTouchLeft && isTouchTop) {
+      return PipEdge.bottomLeft;
+    } else if (isTouchLeft && !isTouchTop) {
+      return PipEdge.topRight;
+    } else {
+      return PipEdge.topLeft;
     }
   }
 }

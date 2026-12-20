@@ -10,7 +10,7 @@ import 'package:shonenx/shared/providers/database_provider.dart';
 /// Central registry for constructing and retrieving tracking service instances.
 class TrackerRegistry {
   /// Instantiates a [TrackingService] for the given [TrackerType].
-  static TrackingService createTracker(TrackerType type, dynamic ref) {
+  static TrackingService createTracker(TrackerType type, Ref ref) {
     switch (type) {
       case TrackerType.anilist:
         return AnilistTracker(ref);
@@ -28,7 +28,7 @@ class TrackerRegistry {
   }
 
   /// Returns all registered tracker instances for the application.
-  static List<TrackingService> getAllTrackers(dynamic ref) {
+  static List<TrackingService> getAllTrackers(Ref ref) {
     return TrackerType.values.map((type) => createTracker(type, ref)).toList();
   }
 }

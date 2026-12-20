@@ -13,6 +13,7 @@ import 'package:window_manager/window_manager.dart';
 import 'package:shonenx/features/discovery/presentation/widgets/episodes_panel/episode_list_panel.dart';
 import 'package:shonenx/features/player/domain/player_mode.dart';
 import 'package:shonenx/features/player/engine/video_engine.dart';
+import 'package:shonenx/features/player/engine/video_engine_pip.dart';
 import 'package:shonenx/features/player/presentation/widgets/bottom_controls.dart';
 import 'package:shonenx/features/player/presentation/widgets/center_controls.dart';
 import 'package:shonenx/features/player/presentation/widgets/custom_subtitle_overlay.dart';
@@ -127,6 +128,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
     }
     _controlsTimer?.cancel();
     _disposeSystemUI();
+    unawaited(VideoEnginePip.setAutoPipEnabled(false));
 
     try {
       ref.read(videoEngineProvider).dispose();
@@ -156,9 +158,11 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
       case AppLifecycleState.inactive:
       case AppLifecycleState.hidden:
       case AppLifecycleState.paused:
+        if (VideoEnginePip.shouldPreservePlaybackOnBackground) break;
         ref.read(playerControllerProvider.notifier).onAppBackgrounded();
         break;
       case AppLifecycleState.resumed:
+        VideoEnginePip.isInPiP = false;
         ref.read(playerControllerProvider.notifier).onAppForegrounded();
         break;
       case AppLifecycleState.detached:
@@ -453,6 +457,15 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
     final controller = ref.read(playerControllerProvider.notifier);
     final engine = ref.watch(videoEngineProvider);
     final aniSkipArgs = _getAniSkipArgs(engine);
+
+    ref.listen<bool>(
+      videoEngineStateProvider.select((s) => s.isPlaying),
+      (prev, isPlaying) {
+        if (prev != isPlaying) {
+          unawaited(VideoEnginePip.setAutoPipEnabled(isPlaying));
+        }
+      },
+    );
 
     ref.listen(playerControllerProvider.select((s) => s.error), (prev, next) {
       if (next != null && next != prev && mounted) {

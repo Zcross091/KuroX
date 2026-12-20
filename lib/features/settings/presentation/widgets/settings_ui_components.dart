@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:shonenx/core/utils/focus_hover_detector.dart';
+import 'package:shonenx/shared/widgets/frosted_card.dart';
 import 'package:shonenx/shared/widgets/staggered_fade_in.dart';
 
 class SettingsSection extends StatelessWidget {
@@ -10,6 +11,7 @@ class SettingsSection extends StatelessWidget {
   final String? subtitle;
   final List<Widget> children;
   final bool stagger;
+  final bool frosted;
 
   const SettingsSection({
     super.key,
@@ -17,6 +19,7 @@ class SettingsSection extends StatelessWidget {
     this.subtitle,
     required this.children,
     this.stagger = false,
+    this.frosted = true,
   });
 
   @override
@@ -25,11 +28,24 @@ class SettingsSection extends StatelessWidget {
     if (stagger) {
       for (var i = 0; i < children.length; i++) {
         widgetChildren.add(
-          StaggeredFadeIn(index: i, child: children[i]),
+          StaggeredFadeIn(
+            index: i,
+            delay: const Duration(milliseconds: 35),
+            duration: const Duration(milliseconds: 320),
+            child: children[i],
+          ),
         );
       }
     } else {
       widgetChildren.addAll(children);
+    }
+
+    if (frosted) {
+      return FrostedSettingsSection(
+        title: title,
+        subtitle: subtitle,
+        children: widgetChildren,
+      );
     }
 
     return Column(
@@ -93,19 +109,15 @@ class SettingsNavTile extends StatelessWidget {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
 
-    Widget tile = ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 10.0),
+    final tile = ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 2),
       leading:
-          leading ??
-          (icon != null ? Icon(icon, color: cs.primary) : null),
+          leading ?? (icon != null ? Icon(icon, color: cs.primary) : null),
       title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
       subtitle: subtitle != null
           ? Text(
               subtitle!,
-              style: TextStyle(
-                fontSize: 12,
-                color: cs.onSurfaceVariant,
-              ),
+              style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
             )
           : null,
       trailing: Icon(
@@ -120,10 +132,16 @@ class SettingsNavTile extends StatelessWidget {
     return FocusHoverDetector(
       builder: (_, isFocused, isHovered) {
         final active = isFocused || isHovered;
-        return AnimatedScale(
-          scale: active ? 1.02 : 1.0,
-          duration: const Duration(milliseconds: 120),
+        return AnimatedContainer(
+          duration: const Duration(milliseconds: 140),
           curve: Curves.easeOutCubic,
+          margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+          decoration: BoxDecoration(
+            color: active
+                ? cs.primary.withValues(alpha: 0.08)
+                : Colors.transparent,
+            borderRadius: BorderRadius.circular(12),
+          ),
           child: tile,
         );
       },

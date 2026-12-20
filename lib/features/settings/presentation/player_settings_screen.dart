@@ -82,6 +82,15 @@ class PlayerSettingsScreen extends ConsumerWidget {
                   onSelect: () =>
                       prefsNotifier.changePlayer(PlayerType.videoPlayer),
                 ),
+              if (Platform.isAndroid || Platform.isIOS)
+                SettingsSelectionTile(
+                  title: 'Better Player',
+                  subtitle:
+                      'Adaptive HLS/DASH mobile engine alternative to libmpv',
+                  isSelected: playerPrefs.playerType == PlayerType.betterPlayer,
+                  onSelect: () =>
+                      prefsNotifier.changePlayer(PlayerType.betterPlayer),
+                ),
             ],
           ),
           SettingsSection(

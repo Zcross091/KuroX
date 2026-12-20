@@ -108,7 +108,7 @@ final videoEngineProvider = Provider.autoDispose<VideoEngine>((ref) {
       final engine = MediaKitEngine(prefs, ref);
 
       ref.listen(mediaKitPrefsProvider, (previous, next) async {
-        await engine.applyPrefs();
+        await engine.applyPrefs(next);
       });
 
       ref.onDispose(engine.dispose);

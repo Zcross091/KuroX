@@ -13,15 +13,28 @@ class ProfileOverview extends StatelessWidget {
     final stats = _buildStats();
     if (stats.isEmpty) return const SizedBox.shrink();
 
-    return GridView.count(
-      crossAxisCount: 2,
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      mainAxisSpacing: 8,
-      crossAxisSpacing: 8,
-      childAspectRatio: 2.6,
-      children: stats,
-    );
+    final rows = <Widget>[];
+    for (var i = 0; i < stats.length; i += 2) {
+      if (rows.isNotEmpty) rows.add(const SizedBox(height: 8));
+      rows.add(
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: stats[i]),
+              const SizedBox(width: 8),
+              Expanded(
+                child: i + 1 < stats.length
+                    ? stats[i + 1]
+                    : const SizedBox.shrink(),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return Column(mainAxisSize: MainAxisSize.min, children: rows);
   }
 
   List<Widget> _buildStats() {
@@ -42,8 +55,7 @@ class ProfileOverview extends StatelessWidget {
       ));
     }
     if (profile.minutesWatched != null) {
-      final hours = (profile.minutesWatched! / 60).round();
-      final days = (hours / 24).toStringAsFixed(1);
+      final days = (profile.minutesWatched! / 60 / 24).toStringAsFixed(1);
       items.add(ProfileItemTile(
         label: 'Days Watched',
         value: days,

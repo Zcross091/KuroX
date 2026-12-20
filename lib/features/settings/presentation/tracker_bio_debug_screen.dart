@@ -60,11 +60,13 @@ class _TrackerBioCard extends ConsumerWidget {
 
     // Not connected — show placeholder
     if (profile == null) {
-      return FrostedCard(
-        radius: 12,
-        blurSigma: 6,
-        padding: const EdgeInsets.all(16),
-        child: Row(
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        child: FrostedCard(
+          radius: 12,
+          blurSigma: 6,
+          padding: const EdgeInsets.all(16),
+          child: Row(
             children: [
               type.getIconWidget(size: 32, color: cs.primary),
               const SizedBox(width: 12),
@@ -95,7 +97,8 @@ class _TrackerBioCard extends ConsumerWidget {
               ),
             ],
           ),
-        );
+        ),
+      );
     }
 
     final p = profile!;

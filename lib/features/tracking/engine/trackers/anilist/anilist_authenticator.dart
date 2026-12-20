@@ -2,15 +2,23 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
-import 'package:crypto/crypto.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_web_auth_2/flutter_web_auth_2.dart';
 import 'package:shonenx/core/network/auth/authenticator.dart';
 import 'package:shonenx/core/network/http_client.dart';
 import 'package:shonenx/core/utils/env.dart';
+import 'package:shonenx/features/tracking/domain/models/tracker_credentials.dart';
 import 'package:shonenx/features/tracking/domain/models/tracker_type.dart';
 
-import 'package:shonenx/features/tracking/domain/models/tracker_credentials.dart';
+/// Result returned after validating an AniList OAuth redirect callback.
+@immutable
+class AnilistCallbackResult {
+  final String? accessToken;
+  final String? code;
+
+  const AnilistCallbackResult({this.accessToken, this.code});
+}
 
 class AnilistAuthenticator implements Authenticator {
   final TrackerCredentials? customCredentials;
@@ -19,10 +27,8 @@ class AnilistAuthenticator implements Authenticator {
 
   static final HTTP _http = HTTP();
   static final _isDesktop = Platform.isWindows || Platform.isLinux;
-  static final FlutterSecureStorage _secureStorage =
-      const FlutterSecureStorage();
+  static const FlutterSecureStorage _secureStorage = FlutterSecureStorage();
 
-  static const String _codeVerifierKey = 'anilist_code_verifier';
   static const String _authStateKey = 'anilist_auth_state';
 
   String get _clientId =>
@@ -37,12 +43,16 @@ class AnilistAuthenticator implements Authenticator {
           ? Env.ANILIST_CLIENT_SECRET_LIST.last
           : Env.ANILIST_CLIENT_SECRET_LIST.first);
 
-  bool get _isCustom =>
-      customCredentials != null && customCredentials!.clientId.isNotEmpty;
+  bool get _hasSecret => _clientSecret.trim().isNotEmpty;
 
-  // -----------------------------------------------------------------
-  // OAuth 2.0 Authorization Code Grant with PKCE
-  // -----------------------------------------------------------------
+  /// AniList requires `client_secret` for Authorization Code token exchange
+  /// and does not support secretless PKCE for public clients. Use Implicit
+  /// Grant (`response_type=token`) whenever no client secret is configured
+  /// (default public builds), and Authorization Code Grant (`response_type=code`)
+  /// only when a confidential client secret is provided.
+  @visibleForTesting
+  bool get useImplicitGrant => !_hasSecret;
+
   @override
   String get redirectUri => 'anilistlogin://callback';
 
@@ -55,18 +65,8 @@ class AnilistAuthenticator implements Authenticator {
   @override
   List<String> get apiHosts => ['graphql.anilist.co'];
 
-  String _generateCodeVerifier() {
-    const chars =
-        'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._~';
-    final random = Random.secure();
-    return List.generate(
-      128,
-      (index) => chars[random.nextInt(chars.length)],
-    ).join();
-  }
-
   String _generateState() {
-    const length = 16;
+    const length = 32;
     const chars =
         'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~';
     final random = Random.secure();
@@ -76,41 +76,100 @@ class AnilistAuthenticator implements Authenticator {
     ).join();
   }
 
+  static bool _constantTimeEquals(String a, String b) {
+    final aBytes = utf8.encode(a);
+    final bBytes = utf8.encode(b);
+    if (aBytes.length != bBytes.length) return false;
+    var diff = 0;
+    for (var i = 0; i < aBytes.length; i++) {
+      diff |= aBytes[i] ^ bBytes[i];
+    }
+    return diff == 0;
+  }
+
+  /// Builds the AniList OAuth authorization URI for either Implicit Grant
+  /// (public clients without a secret) or Authorization Code Grant
+  /// (confidential clients with a secret).
+  @visibleForTesting
+  Uri buildAuthorizationUri({required String state}) {
+    return Uri.https('anilist.co', '/api/v2/oauth/authorize', {
+      'client_id': _clientId,
+      'response_type': useImplicitGrant ? 'token' : 'code',
+      'redirect_uri': redirectUri,
+      'state': state,
+    });
+  }
+
+  /// Parses the OAuth callback URL, strictly validates CSRF `state`, and
+  /// extracts either the implicit `access_token` or authorization `code`.
+  @visibleForTesting
+  AnilistCallbackResult parseAndValidateCallback({
+    required String callbackUrl,
+    required String? expectedState,
+  }) {
+    final sanitizedResult = callbackUrl.contains('://')
+        ? callbackUrl
+        : callbackUrl.replaceFirst(':', '://');
+    final parsedUrl = Uri.parse(sanitizedResult);
+
+    final fragmentParams = parsedUrl.fragment.isNotEmpty
+        ? Uri.splitQueryString(parsedUrl.fragment)
+        : const <String, String>{};
+
+    final error =
+        parsedUrl.queryParameters['error'] ?? fragmentParams['error'];
+    final errorDescription =
+        parsedUrl.queryParameters['error_description'] ??
+        fragmentParams['error_description'];
+    if (error != null && error.isNotEmpty) {
+      throw Exception(
+        'AniList Auth Error: $error${errorDescription != null ? ' - $errorDescription' : ''}',
+      );
+    }
+
+    final returnedState =
+        parsedUrl.queryParameters['state'] ?? fragmentParams['state'];
+    if (expectedState == null ||
+        expectedState.isEmpty ||
+        returnedState == null ||
+        returnedState.isEmpty ||
+        !_constantTimeEquals(returnedState, expectedState)) {
+      throw Exception(
+        'AniList Auth Error: Missing or mismatched state parameter.',
+      );
+    }
+
+    if (useImplicitGrant) {
+      final accessToken =
+          fragmentParams['access_token'] ??
+          parsedUrl.queryParameters['access_token'];
+      if (accessToken == null || accessToken.isEmpty) {
+        throw Exception('AniList Auth Error: Failed to obtain access token.');
+      }
+      return AnilistCallbackResult(accessToken: accessToken);
+    }
+
+    final code =
+        parsedUrl.queryParameters['code'] ?? fragmentParams['code'];
+    if (code == null || code.isEmpty) {
+      throw Exception(
+        'AniList Auth Error: Failed to obtain authorization code.',
+      );
+    }
+    return AnilistCallbackResult(code: code);
+  }
+
   Future<void> _cleanupSecureStorage() async {
-    await _secureStorage.delete(key: _codeVerifierKey);
     await _secureStorage.delete(key: _authStateKey);
   }
 
   @override
   Future<String> performLogin() async {
     try {
-      final codeVerifier = _generateCodeVerifier();
       final state = _generateState();
-
-      // Persist PKCE values securely
-      await _secureStorage.write(key: _codeVerifierKey, value: codeVerifier);
       await _secureStorage.write(key: _authStateKey, value: state);
 
-      // Build SHA256 code_challenge from code_verifier
-      final sha256Bytes = sha256.convert(utf8.encode(codeVerifier));
-      final codeChallenge = base64Url
-          .encode(sha256Bytes.bytes)
-          .replaceAll('=', '')
-          .replaceAll('+', '-')
-          .replaceAll('/', '_');
-
-      final authParams = <String, String>{
-        'response_type': 'code',
-        'client_id': _clientId,
-        'code_challenge': codeChallenge,
-        'code_challenge_method': 'S256',
-        'state': state,
-        'scope': '',
-        'redirect_uri': redirectUri,
-      };
-
-      final authUri =
-          Uri.https('anilist.co', '/api/v2/oauth/authorize', authParams);
+      final authUri = buildAuthorizationUri(state: state);
 
       String result;
       try {
@@ -123,7 +182,7 @@ class AnilistAuthenticator implements Authenticator {
           ),
         );
       } catch (e) {
-        // Fallback to in‑app WebView if the system browser cannot be opened
+        // Fallback to in-app WebView if the system browser cannot be opened
         if (e.toString().contains('no browser') ||
             e.toString().contains('ActivityNotFoundException') ||
             e.toString().contains('Failed to open URL')) {
@@ -140,108 +199,77 @@ class AnilistAuthenticator implements Authenticator {
         }
       }
 
-      // -----------------------------------------------------------------
-      // 2️⃣  Parse the redirect URI – look for 'code' in fragment or query
-      // -----------------------------------------------------------------
-      final sanitizedResult = result.contains('://')
-          ? result
-          : result.replaceFirst(':', '://');
-      final parsedUrl = Uri.parse(sanitizedResult);
-
-      final fragmentParams =
-          parsedUrl.fragment.isNotEmpty
-              ? Uri.splitQueryString(parsedUrl.fragment)
-              : const <String, String>{};
-
-      final returnedState =
-          parsedUrl.queryParameters['state'] ?? fragmentParams['state'];
-      final code =
-          parsedUrl.queryParameters['code'] ?? fragmentParams['code'];
-      final error =
-          parsedUrl.queryParameters['error'] ?? fragmentParams['error'];
-      final errorDescription = parsedUrl.queryParameters['error_description'] ??
-          fragmentParams['error_description'];
-
-      // Validate state parameter (CSRF protection)
       final storedState = await _secureStorage.read(key: _authStateKey);
-      if (returnedState != null && storedState != null && returnedState != storedState) {
-        await _cleanupSecureStorage();
-        throw Exception(
-          'AniList Auth Error: State mismatch. Potential CSRF attack.',
-        );
+      final callbackResult = parseAndValidateCallback(
+        callbackUrl: result,
+        expectedState: storedState,
+      );
+
+      if (callbackResult.accessToken != null) {
+        return callbackResult.accessToken!;
       }
 
-      // Handle OAuth errors
-      if (error != null && error.isNotEmpty) {
-        await _cleanupSecureStorage();
-        throw Exception(
-          'AniList Auth Error: $error${errorDescription != null ? ' - $errorDescription' : ''}',
-        );
-      }
+      final code = callbackResult.code!;
 
-      if (code == null || code.isEmpty) {
-        await _cleanupSecureStorage();
-        throw Exception(
-          'AniList Auth Error: Failed to obtain authorization code.',
-        );
-      }
-
-      // -----------------------------------------------------------------
-      // 4️⃣  Exchange the authorization code for an access token
-      // -----------------------------------------------------------------
-      final tokenBody = <String, dynamic>{
+      // Exchange authorization code for access token (confidential clients only).
+      final tokenBody = <String, String>{
         'grant_type': 'authorization_code',
         'client_id': _clientId,
+        'client_secret': _clientSecret,
         'code': code,
-        'code_verifier': codeVerifier,
         'redirect_uri': redirectUri,
       };
-      if (_clientSecret.isNotEmpty) {
-        tokenBody['client_secret'] = _clientSecret;
-      }
 
       final bodyString = tokenBody.entries
           .map(
             (e) =>
-                '${Uri.encodeComponent(e.key)}=${Uri.encodeComponent(e.value.toString())}',
+                '${Uri.encodeQueryComponent(e.key)}=${Uri.encodeQueryComponent(e.value)}',
           )
           .join('&');
 
       final tokenResponse = await _http.post(
         'https://anilist.co/api/v2/oauth/token',
         body: bodyString,
-        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+          'Accept': 'application/json',
+        },
       );
 
-      await _cleanupSecureStorage();
-
-      // Handle non-2xx responses by decoding the body directly
-      // (the json getter throws on non-2xx status codes)
-      Map<String, dynamic> responseJson;
+      Map<String, dynamic>? responseJson;
       try {
-        responseJson =
-            tokenResponse.json as Map<String, dynamic>;
+        final decoded = tokenResponse.json;
+        if (decoded is Map<String, dynamic>) {
+          responseJson = decoded;
+        }
       } catch (_) {
-        responseJson =
-            jsonDecode(tokenResponse.body) as Map<String, dynamic>;
+        try {
+          final decoded = jsonDecode(tokenResponse.body);
+          if (decoded is Map<String, dynamic>) {
+            responseJson = decoded;
+          }
+        } catch (_) {
+          responseJson = null;
+        }
       }
 
-      final String? exchangedToken =
-          responseJson['access_token'] ?? responseJson['token'];
+      final exchangedToken =
+          (responseJson?['access_token'] ?? responseJson?['token']) as String?;
 
       if (exchangedToken == null || exchangedToken.isEmpty) {
         final errorMsg =
-            responseJson['error'] ??
-            responseJson['message'] ??
-            responseJson['error_description'] ??
+            responseJson?['error'] ??
+            responseJson?['message'] ??
+            responseJson?['error_description'] ??
             tokenResponse.body;
-        throw Exception('AniList Auth Error: Failed to exchange token ($errorMsg).');
+        throw Exception(
+          'AniList Auth Error: Failed to exchange token ($errorMsg).',
+        );
       }
 
       return exchangedToken;
-    } catch (e, _) {
+    } finally {
       await _cleanupSecureStorage();
-      rethrow;
     }
   }
 }

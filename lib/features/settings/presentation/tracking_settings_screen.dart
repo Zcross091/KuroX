@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:shonenx/core/router/app_navigator.dart';
 import 'package:shonenx/features/auth/providers/auth_provider.dart';
 import 'package:shonenx/features/settings/presentation/widgets/settings_ui_components.dart';
 import 'package:shonenx/features/tracking/domain/models/tracker_type.dart';
@@ -814,6 +815,17 @@ class _TrackingSettingsScreenState
                 ),
               );
             }).toList(),
+          ),
+          SettingsSection(
+            title: 'Profiles',
+            children: [
+              SettingsNavTile(
+                icon: Icons.badge_outlined,
+                title: 'View Tracker Profiles',
+                subtitle: 'Inspect linked tracker stats and manage local profile',
+                onTap: () => context.pushSettingsTrackingProfiles(),
+              ),
+            ],
           ),
           const Padding(
             padding: EdgeInsets.fromLTRB(24, 16, 24, 0),

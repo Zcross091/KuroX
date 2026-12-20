@@ -68,49 +68,54 @@ class _LocalProfileEditorState extends ConsumerState<LocalProfileEditor> {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          TextField(
-            controller: _nameCtrl,
-            decoration: const InputDecoration(
-              labelText: 'Display Name *',
-              hintText: 'Your username',
-              filled: true,
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.sizeOf(context).height * 0.75,
+      ),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TextField(
+              controller: _nameCtrl,
+              decoration: const InputDecoration(
+                labelText: 'Display Name *',
+                hintText: 'Your username',
+                filled: true,
+              ),
+              textInputAction: TextInputAction.next,
             ),
-            textInputAction: TextInputAction.next,
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _avatarCtrl,
-            decoration: const InputDecoration(
-              labelText: 'Avatar URL (optional)',
-              hintText: 'https://...',
-              filled: true,
+            const SizedBox(height: 12),
+            TextField(
+              controller: _avatarCtrl,
+              decoration: const InputDecoration(
+                labelText: 'Avatar URL (optional)',
+                hintText: 'https://...',
+                filled: true,
+              ),
+              keyboardType: TextInputType.url,
+              textInputAction: TextInputAction.next,
             ),
-            keyboardType: TextInputType.url,
-            textInputAction: TextInputAction.next,
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _bioCtrl,
-            decoration: const InputDecoration(
-              labelText: 'Bio (optional)',
-              hintText: 'A short description',
-              filled: true,
+            const SizedBox(height: 12),
+            TextField(
+              controller: _bioCtrl,
+              decoration: const InputDecoration(
+                labelText: 'Bio (optional)',
+                hintText: 'A short description',
+                filled: true,
+              ),
+              maxLines: 3,
+              textInputAction: TextInputAction.done,
             ),
-            maxLines: 3,
-            textInputAction: TextInputAction.done,
-          ),
-          const SizedBox(height: 20),
-          FilledButton(
-            onPressed: _save,
-            child: const Text('Save'),
-          ),
-        ],
+            const SizedBox(height: 20),
+            FilledButton(
+              onPressed: _save,
+              child: const Text('Save'),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -382,9 +382,13 @@ class MediaKitEngine implements VideoEngine {
   }
 
   /// Re-applies MPV preferences after they change at runtime.
-  Future<void> applyPrefs() async {
+  Future<void> applyPrefs([MediaKitPrefs? updatedPrefs]) async {
     _log.d('Applying MPV preferences');
     if (_disposed) return;
+    if (updatedPrefs != null) {
+      prefs = updatedPrefs;
+      mpvService.prefs = updatedPrefs;
+    }
     await mpvService.applyProperties(_player.platform);
   }
 

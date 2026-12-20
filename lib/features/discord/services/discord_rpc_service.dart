@@ -362,7 +362,9 @@ class DiscordRpcService {
     final desktopActivity = RPCActivity(
       details: title,
       state: stateString,
-      timestamps: RPCTimestamps(start: startTimeMs, end: endTimeMs),
+      timestamps: isPlaying
+          ? RPCTimestamps(start: startTimeMs, end: endTimeMs)
+          : null,
       assets: RPCAssets(
         largeImage: customAppIconKey ?? (coverUrl ?? _appIconUrl),
         largeText: title,
@@ -385,10 +387,11 @@ class DiscordRpcService {
             'type': 3,
             'details': title,
             'state': stateString,
-            'timestamps': {
-              'start': startTimeMs,
-              if (endTimeMs != null) 'end': endTimeMs,
-            },
+            if (isPlaying)
+              'timestamps': {
+                'start': startTimeMs,
+                if (endTimeMs != null) 'end': endTimeMs,
+              },
             'assets': {
               'large_image': await _processImageUrl(coverUrl),
               'large_text': title,

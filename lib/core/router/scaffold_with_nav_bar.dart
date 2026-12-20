@@ -24,6 +24,9 @@ import 'package:shonenx/features/extensions/presentation/widgets/runtime_setup_s
 import 'package:shonenx/features/extensions/providers/runtime_update_provider.dart';
 import 'package:shonenx/features/tv_mode/presentation/tv_shell.dart';
 import 'package:shonenx/core/utils/swallowed_error.dart';
+import 'package:shonenx/core/shell/shell_island.dart';
+import 'package:shonenx/core/shell/shell_models.dart';
+import 'package:shonenx/core/shell/shell_modules.dart';
 import 'package:shonenx/core/shell/shell_prefs_provider.dart';
 import 'package:shonenx/core/shell/shell_theme.dart' show ShellTheme;
 
@@ -264,12 +267,70 @@ class _ScaffoldWithNavBarState extends ConsumerState<ScaffoldWithNavBar> {
       return TvShell(navigationShell: widget.navigationShell);
     }
 
+    final shellPrefs = ref.watch(shellPrefsProvider);
+
     return ResponsiveHandler(
       breakpoints: _navBreakpoints,
       builder: (context, r) {
+        if (shellPrefs.style == ShellStyle.hidden) {
+          return AppScaffold(
+            extendBody: true,
+            body: Stack(
+              fit: StackFit.expand,
+              children: [
+                widget.navigationShell,
+                _SideNavAttachment(navigationShell: widget.navigationShell),
+              ],
+            ),
+          );
+        }
+
+        if (shellPrefs.style == ShellStyle.island) {
+          final visibleSlots = _visibleModules(shellPrefs);
+          final islandDests = visibleSlots
+              .where(
+                (slot) =>
+                    slot.type != ShellModuleType.downloads ||
+                    shellPrefs.showDownloadButton,
+              )
+              .map((slot) {
+                final branchIndex = _moduleBranchIndex(slot.type);
+                return IslandDest(
+                  icon: shellModuleIcon(slot.type),
+                  activeIcon: shellModuleActiveIcon(slot.type),
+                  label: slot.type.label,
+                  branchIndex: branchIndex,
+                  onTap: branchIndex == null
+                      ? () => context.push(slot.type.route)
+                      : null,
+                );
+              })
+              .toList();
+
+          return AppScaffold(
+            extendBody: true,
+            body: Stack(
+              fit: StackFit.expand,
+              children: [
+                widget.navigationShell,
+                _SideNavAttachment(navigationShell: widget.navigationShell),
+                ShellIsland(
+                  navigationShell: widget.navigationShell,
+                  destinations: islandDests,
+                ),
+              ],
+            ),
+          );
+        }
+
+        final useSidebar =
+            shellPrefs.style == ShellStyle.sidebar ||
+            r.isDesktop ||
+            r.isTabletLandscape;
+
         return AppScaffold(
           extendBody: true,
-          body: r.isDesktop || r.isTabletLandscape
+          body: useSidebar
               ? Row(
                   children: [
                     _SideNavBar(navigationShell: widget.navigationShell),
@@ -298,17 +359,31 @@ class _ScaffoldWithNavBarState extends ConsumerState<ScaffoldWithNavBar> {
   }
 }
 
-class _NavDest {
-  final IconData icon;
-  final String label;
-  const _NavDest(this.icon, this.label);
+List<ShellModuleSlot> _visibleModules(ShellPrefsState prefs) {
+  final source = prefs.modules.isNotEmpty ? prefs.modules : kDefaultModuleSlots;
+  return source.where((slot) => slot.visible).toList();
 }
 
-const _destinations = [
-  _NavDest(Icons.home_outlined, 'Home'),
-  _NavDest(Icons.search_rounded, 'Search'),
-  _NavDest(Icons.library_books_outlined, 'Library'),
-];
+int? _moduleBranchIndex(ShellModuleType type) => switch (type) {
+  ShellModuleType.home => 0,
+  ShellModuleType.search => 1,
+  ShellModuleType.library => 2,
+  ShellModuleType.downloads => 3,
+  ShellModuleType.calendar || ShellModuleType.notifications => null,
+};
+
+bool _shouldShowDownloadButton(ShellPrefsState prefs) {
+  if (!prefs.showDownloadButton) return false;
+  if (prefs.modules.isEmpty) return true;
+  final matches = prefs.modules.where(
+    (s) => s.type == ShellModuleType.downloads,
+  );
+  return matches.isEmpty ? true : matches.first.visible;
+}
+
+Color _withBarOpacity(Color color, double opacity) {
+  return color.withValues(alpha: (color.a * opacity.clamp(0.4, 1.0)).clamp(0.0, 1.0));
+}
 
 class _BottomNavBar extends ConsumerWidget {
   final StatefulNavigationShell navigationShell;
@@ -319,11 +394,13 @@ class _BottomNavBar extends ConsumerWidget {
     final r = context.responsive;
     final cs = Theme.of(context).colorScheme;
     final navState = ref.watch(navBarProvider);
-    // Derive navBarStyle: shellPrefsProvider is the source of truth; fall back
-    // to uiPrefsProvider for users who have not yet opened shell customizer.
-    final shellStyle = ref.watch(shellPrefsProvider.select((s) => s.style));
-    final uiPrefs = ref.watch(uiPrefsProvider);
-    final navBarStyle = ShellTheme.toNavBarStyle(shellStyle);
+    final shellPrefs = ref.watch(shellPrefsProvider);
+    final navBarStyle = ShellTheme.toNavBarStyle(shellPrefs.style);
+    final navSlots = _visibleModules(shellPrefs)
+        .where((slot) => slot.type != ShellModuleType.downloads)
+        .toList();
+    final showDownloadBtn = _shouldShowDownloadButton(shellPrefs);
+    final barOpacity = shellPrefs.barOpacity;
 
     if (navState.customBar != null) {
       return SafeArea(
@@ -364,22 +441,24 @@ class _BottomNavBar extends ConsumerWidget {
         : GlobalUI.uiRoundness;
 
     // Background blur config
-    final double? blurAmount = switch (navBarStyle) {
-      NavBarStyle.classic => 14.0,
-      NavBarStyle.frosted => 24.0,
-      NavBarStyle.minimal => 12.0,
-      _ => null,
-    };
+    final double? blurAmount = !shellPrefs.blurBackground
+        ? null
+        : switch (navBarStyle) {
+            NavBarStyle.classic => 14.0,
+            NavBarStyle.frosted => 24.0,
+            NavBarStyle.minimal => 12.0,
+            _ => null,
+          };
 
     // Main bar background decoration
     final barDecoration = switch (navBarStyle) {
       NavBarStyle.classic => BoxDecoration(
-        color: cs.surface.withValues(alpha: 0.75),
+        color: _withBarOpacity(cs.surface.withValues(alpha: 0.75), barOpacity),
         borderRadius: BorderRadius.circular(barRadius),
         border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.45)),
       ),
       NavBarStyle.minimal => BoxDecoration(
-        color: cs.surface.withValues(alpha: 0.95),
+        color: _withBarOpacity(cs.surface.withValues(alpha: 0.95), barOpacity),
         borderRadius: BorderRadius.circular(barRadius),
         border: Border.all(
           color: cs.outlineVariant.withValues(alpha: 0.2),
@@ -394,7 +473,7 @@ class _BottomNavBar extends ConsumerWidget {
         ],
       ),
       NavBarStyle.frosted => BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.08),
+        color: _withBarOpacity(Colors.white.withValues(alpha: 0.08), barOpacity),
         borderRadius: BorderRadius.circular(barRadius),
         border: Border.all(
           color: Colors.white.withValues(alpha: 0.15),
@@ -402,7 +481,7 @@ class _BottomNavBar extends ConsumerWidget {
         ),
       ),
       NavBarStyle.material => BoxDecoration(
-        color: cs.surfaceContainerLow,
+        color: _withBarOpacity(cs.surfaceContainerLow, barOpacity),
         borderRadius: BorderRadius.circular(barRadius),
       ),
     };
@@ -434,15 +513,32 @@ class _BottomNavBar extends ConsumerWidget {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(barRadius),
-                    child: blurAmount != null
-                        ? BackdropFilter(
-                            filter: ImageFilter.blur(
-                              sigmaX: blurAmount,
-                              sigmaY: blurAmount,
-                            ),
-                            child: Container(
+                  if (navSlots.isNotEmpty)
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(barRadius),
+                      child: blurAmount != null
+                          ? BackdropFilter(
+                              filter: ImageFilter.blur(
+                                sigmaX: blurAmount,
+                                sigmaY: blurAmount,
+                              ),
+                              child: Container(
+                                height: barHeight,
+                                padding: EdgeInsets.all(hPad),
+                                decoration: barDecoration,
+                                child: _buildItemsRow(
+                                  context,
+                                  cs,
+                                  iconSize,
+                                  fontSize,
+                                  activeItemRadius,
+                                  navBarStyle,
+                                  navSlots,
+                                  shellPrefs.showLabels,
+                                ),
+                              ),
+                            )
+                          : Container(
                               height: barHeight,
                               padding: EdgeInsets.all(hPad),
                               decoration: barDecoration,
@@ -453,32 +549,24 @@ class _BottomNavBar extends ConsumerWidget {
                                 fontSize,
                                 activeItemRadius,
                                 navBarStyle,
+                                navSlots,
+                                shellPrefs.showLabels,
                               ),
                             ),
-                          )
-                        : Container(
-                            height: barHeight,
-                            padding: EdgeInsets.all(hPad),
-                            decoration: barDecoration,
-                            child: _buildItemsRow(
-                              context,
-                              cs,
-                              iconSize,
-                              fontSize,
-                              activeItemRadius,
-                              navBarStyle,
-                            ),
-                          ),
-                  ),
-                  SizedBox(width: hPad + 4),
-                  _DownloadButton(
-                    colorScheme: cs,
-                    size: barHeight,
-                    iconSize: iconSize,
-                    padding: hPad,
-                    navBarStyle: navBarStyle,
-                    navigationShell: navigationShell,
-                  ),
+                    ),
+                  if (navSlots.isNotEmpty && showDownloadBtn)
+                    SizedBox(width: hPad + 4),
+                  if (showDownloadBtn)
+                    _DownloadButton(
+                      colorScheme: cs,
+                      size: barHeight,
+                      iconSize: iconSize,
+                      padding: hPad,
+                      navBarStyle: navBarStyle,
+                      navigationShell: navigationShell,
+                      blurBackground: shellPrefs.blurBackground,
+                      barOpacity: barOpacity,
+                    ),
                 ],
               ),
             ],
@@ -495,11 +583,16 @@ class _BottomNavBar extends ConsumerWidget {
     double fontSize,
     double itemRadius,
     NavBarStyle navBarStyle,
+    List<ShellModuleSlot> slots,
+    bool showLabels,
   ) {
     return Row(
       mainAxisSize: MainAxisSize.min,
-      children: List.generate(_destinations.length, (i) {
-        final active = navigationShell.currentIndex == i;
+      children: List.generate(slots.length, (i) {
+        final slot = slots[i];
+        final branchIndex = _moduleBranchIndex(slot.type);
+        final active =
+            branchIndex != null && navigationShell.currentIndex == branchIndex;
 
         // Colors based on NavBarStyle
         final activeIconColor = switch (navBarStyle) {
@@ -548,7 +641,16 @@ class _BottomNavBar extends ConsumerWidget {
         };
 
         return InkWell(
-          onTap: () => navigationShell.goBranch(i),
+          onTap: () {
+            if (branchIndex != null) {
+              navigationShell.goBranch(
+                branchIndex,
+                initialLocation: branchIndex == navigationShell.currentIndex,
+              );
+            } else {
+              context.push(slot.type.route);
+            }
+          },
           borderRadius: BorderRadius.circular(itemRadius),
           focusColor: cs.primary.withValues(alpha: 0.2),
           child: AnimatedContainer(
@@ -571,7 +673,9 @@ class _BottomNavBar extends ConsumerWidget {
                         opacity: active ? 1.0 : 0.55,
                         duration: const Duration(milliseconds: 250),
                         child: Icon(
-                          _destinations[i].icon,
+                          active
+                              ? shellModuleActiveIcon(slot.type)
+                              : shellModuleIcon(slot.type),
                           color: active ? activeIconColor : inactiveIconColor,
                           size: iconSize,
                         ),
@@ -581,11 +685,11 @@ class _BottomNavBar extends ConsumerWidget {
                       child: AnimatedSize(
                         duration: const Duration(milliseconds: 300),
                         curve: Curves.easeOutCubic,
-                        child: active
+                        child: active && showLabels
                             ? Padding(
                                 padding: const EdgeInsets.only(left: 8),
                                 child: Text(
-                                  _destinations[i].label,
+                                  slot.type.label,
                                   style: TextStyle(
                                     fontSize: fontSize,
                                     fontWeight: FontWeight.w600,
@@ -625,6 +729,8 @@ class _DownloadButton extends ConsumerWidget {
   final double padding;
   final NavBarStyle navBarStyle;
   final StatefulNavigationShell navigationShell;
+  final bool blurBackground;
+  final double barOpacity;
 
   const _DownloadButton({
     required this.colorScheme,
@@ -633,6 +739,8 @@ class _DownloadButton extends ConsumerWidget {
     required this.padding,
     required this.navBarStyle,
     required this.navigationShell,
+    required this.blurBackground,
+    required this.barOpacity,
   });
 
   @override
@@ -666,17 +774,21 @@ class _DownloadButton extends ConsumerWidget {
         : GlobalUI.uiRoundness;
 
     // Background blur config
-    final double? blurAmount = switch (navBarStyle) {
-      NavBarStyle.classic => 14.0,
-      NavBarStyle.frosted => 24.0,
-      NavBarStyle.minimal => 12.0,
-      _ => null,
-    };
+    final double? blurAmount = !blurBackground
+        ? null
+        : switch (navBarStyle) {
+            NavBarStyle.classic => 14.0,
+            NavBarStyle.frosted => 24.0,
+            NavBarStyle.minimal => 12.0,
+            _ => null,
+          };
 
     // Decoration matching the main Nav bar
     final btnDecoration = switch (navBarStyle) {
       NavBarStyle.classic => BoxDecoration(
-        color: active ? cs.primary : cs.surface.withValues(alpha: 0.75),
+        color: active
+            ? cs.primary
+            : _withBarOpacity(cs.surface.withValues(alpha: 0.75), barOpacity),
         borderRadius: BorderRadius.circular(buttonRadius),
         border: Border.all(
           color: active
@@ -685,7 +797,7 @@ class _DownloadButton extends ConsumerWidget {
         ),
       ),
       NavBarStyle.minimal => BoxDecoration(
-        color: cs.surface.withValues(alpha: 0.95),
+        color: _withBarOpacity(cs.surface.withValues(alpha: 0.95), barOpacity),
         borderRadius: BorderRadius.circular(buttonRadius),
         border: Border.all(
           color: cs.outlineVariant.withValues(alpha: 0.2),
@@ -701,8 +813,8 @@ class _DownloadButton extends ConsumerWidget {
       ),
       NavBarStyle.frosted => BoxDecoration(
         color: active
-            ? Colors.white.withValues(alpha: 0.18)
-            : Colors.white.withValues(alpha: 0.08),
+            ? _withBarOpacity(Colors.white.withValues(alpha: 0.18), barOpacity)
+            : _withBarOpacity(Colors.white.withValues(alpha: 0.08), barOpacity),
         borderRadius: BorderRadius.circular(buttonRadius),
         border: Border.all(
           color: Colors.white.withValues(alpha: active ? 0.3 : 0.15),
@@ -710,7 +822,9 @@ class _DownloadButton extends ConsumerWidget {
         ),
       ),
       NavBarStyle.material => BoxDecoration(
-        color: active ? cs.secondaryContainer : cs.surfaceContainerLow,
+        color: active
+            ? cs.secondaryContainer
+            : _withBarOpacity(cs.surfaceContainerLow, barOpacity),
         borderRadius: BorderRadius.circular(buttonRadius),
       ),
     };
@@ -815,9 +929,12 @@ class _SideNavBar extends ConsumerWidget {
     final r = context.responsive;
     final cs = Theme.of(context).colorScheme;
     final h = r.heightTier;
-    final uiPrefs = ref.watch(uiPrefsProvider);
-    final shellStyle = ref.watch(shellPrefsProvider.select((s) => s.style));
-    final navBarStyle = ShellTheme.toNavBarStyle(shellStyle);
+    final shellPrefs = ref.watch(shellPrefsProvider);
+    final navBarStyle = ShellTheme.toNavBarStyle(shellPrefs.style);
+    final navSlots = _visibleModules(shellPrefs)
+        .where((slot) => slot.type != ShellModuleType.downloads)
+        .toList();
+    final showDownloadBtn = _shouldShowDownloadButton(shellPrefs);
 
     final barWidth = h.pick(
       spacious: 72.0,
@@ -855,8 +972,8 @@ class _SideNavBar extends ConsumerWidget {
       cramped: 4.0,
     );
 
-    final hideDownloadLabel = h.isBelowCompact;
-    final hideNavLabels = h == HeightTier.cramped;
+    final hideDownloadLabel = h.isBelowCompact || !shellPrefs.showLabels;
+    final hideNavLabels = h == HeightTier.cramped || !shellPrefs.showLabels;
 
     final activeItemRadius = navBarStyle == NavBarStyle.material
         ? 999.0
@@ -870,88 +987,111 @@ class _SideNavBar extends ConsumerWidget {
         ),
         child: Column(
           children: [
-            Expanded(
-              flex: 3,
-              child: _SideBarContainer(
-                width: barWidth,
-                padding: hPad,
-                navBarStyle: navBarStyle,
-                cs: cs,
-                child: Column(
-                  children: List.generate(_destinations.length, (i) {
-                    final active = navigationShell.currentIndex == i;
+            if (navSlots.isNotEmpty)
+              Expanded(
+                flex: 3,
+                child: _SideBarContainer(
+                  width: barWidth,
+                  padding: hPad,
+                  navBarStyle: navBarStyle,
+                  cs: cs,
+                  blurBackground: shellPrefs.blurBackground,
+                  barOpacity: shellPrefs.barOpacity,
+                  child: Column(
+                    children: List.generate(navSlots.length, (i) {
+                      final slot = navSlots[i];
+                      final branchIndex = _moduleBranchIndex(slot.type);
+                      final active =
+                          branchIndex != null &&
+                          navigationShell.currentIndex == branchIndex;
 
-                    final itemDecoration = switch (navBarStyle) {
-                      NavBarStyle.classic => BoxDecoration(
-                        color: active ? cs.primary : Colors.transparent,
-                        borderRadius: BorderRadius.circular(activeItemRadius),
-                      ),
-                      NavBarStyle.minimal => const BoxDecoration(
-                        color: Colors.transparent,
-                      ),
-                      NavBarStyle.frosted => BoxDecoration(
-                        color: active
-                            ? Colors.white.withValues(alpha: 0.12)
-                            : Colors.transparent,
-                        borderRadius: BorderRadius.circular(activeItemRadius),
-                        border: active
-                            ? Border.all(
-                                color: Colors.white.withValues(alpha: 0.1),
-                                width: 0.5,
-                              )
-                            : null,
-                      ),
-                      NavBarStyle.material => BoxDecoration(
-                        color: active
-                            ? cs.secondaryContainer
-                            : Colors.transparent,
-                        borderRadius: BorderRadius.circular(activeItemRadius),
-                      ),
-                    };
+                      final itemDecoration = switch (navBarStyle) {
+                        NavBarStyle.classic => BoxDecoration(
+                          color: active ? cs.primary : Colors.transparent,
+                          borderRadius: BorderRadius.circular(activeItemRadius),
+                        ),
+                        NavBarStyle.minimal => const BoxDecoration(
+                          color: Colors.transparent,
+                        ),
+                        NavBarStyle.frosted => BoxDecoration(
+                          color: active
+                              ? Colors.white.withValues(alpha: 0.12)
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(activeItemRadius),
+                          border: active
+                              ? Border.all(
+                                  color: Colors.white.withValues(alpha: 0.1),
+                                  width: 0.5,
+                                )
+                              : null,
+                        ),
+                        NavBarStyle.material => BoxDecoration(
+                          color: active
+                              ? cs.secondaryContainer
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(activeItemRadius),
+                        ),
+                      };
 
-                    return Expanded(
-                      child: InkWell(
-                        onTap: () => navigationShell.goBranch(i),
-                        borderRadius: BorderRadius.circular(activeItemRadius),
-                        focusColor: cs.primary.withValues(alpha: 0.2),
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 350),
-                          curve: Curves.easeOutCubic,
-                          width: double.infinity,
-                          decoration: itemDecoration,
-                          child: _PillContent(
-                            icon: _destinations[i].icon,
-                            label: _destinations[i].label,
-                            active: active,
-                            cs: cs,
-                            heightTier: h,
-                            forceHideLabel: hideNavLabels,
-                            navBarStyle: navBarStyle,
+                      return Expanded(
+                        child: InkWell(
+                          onTap: () {
+                            if (branchIndex != null) {
+                              navigationShell.goBranch(
+                                branchIndex,
+                                initialLocation:
+                                    branchIndex == navigationShell.currentIndex,
+                              );
+                            } else {
+                              context.push(slot.type.route);
+                            }
+                          },
+                          borderRadius: BorderRadius.circular(activeItemRadius),
+                          focusColor: cs.primary.withValues(alpha: 0.2),
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 350),
+                            curve: Curves.easeOutCubic,
+                            width: double.infinity,
+                            decoration: itemDecoration,
+                            child: _PillContent(
+                              icon: active
+                                  ? shellModuleActiveIcon(slot.type)
+                                  : shellModuleIcon(slot.type),
+                              label: slot.type.label,
+                              active: active,
+                              cs: cs,
+                              heightTier: h,
+                              forceHideLabel: hideNavLabels,
+                              navBarStyle: navBarStyle,
+                            ),
                           ),
                         ),
-                      ),
-                    );
-                  }),
+                      );
+                    }),
+                  ),
                 ),
               ),
-            ),
-            SizedBox(height: gapBetween),
-            Expanded(
-              flex: 1,
-              child: _SideBarContainer(
-                width: barWidth,
-                padding: hPad,
-                navBarStyle: navBarStyle,
-                cs: cs,
-                child: _TallDownloadPillContent(
-                  cs: cs,
-                  heightTier: h,
-                  hideLabel: hideDownloadLabel,
+            if (navSlots.isNotEmpty && showDownloadBtn)
+              SizedBox(height: gapBetween),
+            if (showDownloadBtn)
+              Expanded(
+                flex: 1,
+                child: _SideBarContainer(
+                  width: barWidth,
+                  padding: hPad,
                   navBarStyle: navBarStyle,
-                  navigationShell: navigationShell,
+                  cs: cs,
+                  blurBackground: shellPrefs.blurBackground,
+                  barOpacity: shellPrefs.barOpacity,
+                  child: _TallDownloadPillContent(
+                    cs: cs,
+                    heightTier: h,
+                    hideLabel: hideDownloadLabel,
+                    navBarStyle: navBarStyle,
+                    navigationShell: navigationShell,
+                  ),
                 ),
               ),
-            ),
           ],
         ),
       ),
@@ -965,6 +1105,8 @@ class _SideBarContainer extends StatelessWidget {
   final Widget child;
   final NavBarStyle navBarStyle;
   final ColorScheme cs;
+  final bool blurBackground;
+  final double barOpacity;
 
   const _SideBarContainer({
     required this.width,
@@ -972,6 +1114,8 @@ class _SideBarContainer extends StatelessWidget {
     required this.child,
     required this.navBarStyle,
     required this.cs,
+    required this.blurBackground,
+    required this.barOpacity,
   });
 
   @override
@@ -983,22 +1127,24 @@ class _SideBarContainer extends StatelessWidget {
         : GlobalUI.uiRoundness;
 
     // Background blur config
-    final double? blurAmount = switch (navBarStyle) {
-      NavBarStyle.classic => 14.0,
-      NavBarStyle.frosted => 24.0,
-      NavBarStyle.minimal => 12.0,
-      _ => null,
-    };
+    final double? blurAmount = !blurBackground
+        ? null
+        : switch (navBarStyle) {
+            NavBarStyle.classic => 14.0,
+            NavBarStyle.frosted => 24.0,
+            NavBarStyle.minimal => 12.0,
+            _ => null,
+          };
 
     // Container background decoration
     final decoration = switch (navBarStyle) {
       NavBarStyle.classic => BoxDecoration(
-        color: cs.surface.withValues(alpha: 0.75),
+        color: _withBarOpacity(cs.surface.withValues(alpha: 0.75), barOpacity),
         borderRadius: BorderRadius.circular(barRadius),
         border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.45)),
       ),
       NavBarStyle.minimal => BoxDecoration(
-        color: cs.surface.withValues(alpha: 0.95),
+        color: _withBarOpacity(cs.surface.withValues(alpha: 0.95), barOpacity),
         borderRadius: BorderRadius.circular(barRadius),
         border: Border.all(
           color: cs.outlineVariant.withValues(alpha: 0.2),
@@ -1013,7 +1159,7 @@ class _SideBarContainer extends StatelessWidget {
         ],
       ),
       NavBarStyle.frosted => BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.08),
+        color: _withBarOpacity(Colors.white.withValues(alpha: 0.08), barOpacity),
         borderRadius: BorderRadius.circular(barRadius),
         border: Border.all(
           color: Colors.white.withValues(alpha: 0.15),
@@ -1021,7 +1167,7 @@ class _SideBarContainer extends StatelessWidget {
         ),
       ),
       NavBarStyle.material => BoxDecoration(
-        color: cs.surfaceContainerLow,
+        color: _withBarOpacity(cs.surfaceContainerLow, barOpacity),
         borderRadius: BorderRadius.circular(barRadius),
       ),
     };

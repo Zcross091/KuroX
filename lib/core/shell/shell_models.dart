@@ -103,14 +103,21 @@ class ShellPrefsState {
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
-    return other is ShellPrefsState &&
-        other.style == style &&
-        other.showLabels == showLabels &&
-        other.showDownloadButton == showDownloadButton &&
-        other.enableHaptics == enableHaptics &&
-        other.blurBackground == blurBackground &&
-        other.barOpacity == barOpacity &&
-        other.islandAnchor == islandAnchor;
+    if (other is! ShellPrefsState) return false;
+    if (other.style != style ||
+        other.showLabels != showLabels ||
+        other.showDownloadButton != showDownloadButton ||
+        other.enableHaptics != enableHaptics ||
+        other.blurBackground != blurBackground ||
+        other.barOpacity != barOpacity ||
+        other.islandAnchor != islandAnchor ||
+        other.modules.length != modules.length) {
+      return false;
+    }
+    for (var i = 0; i < modules.length; i++) {
+      if (other.modules[i] != modules[i]) return false;
+    }
+    return true;
   }
 
   @override
@@ -122,6 +129,7 @@ class ShellPrefsState {
     blurBackground,
     barOpacity,
     islandAnchor,
+    Object.hashAll(modules),
   );
 }
 
@@ -154,7 +162,7 @@ extension ShellModuleTypeX on ShellModuleType {
     ShellModuleType.library => '/library',
     ShellModuleType.downloads => '/downloads',
     ShellModuleType.calendar => '/calendar',
-    ShellModuleType.notifications => '/notifications',
+    ShellModuleType.notifications => '/settings/notifications',
   };
 }
 
@@ -176,6 +184,17 @@ class ShellModuleSlot {
     ),
     visible: map['visible'] ?? true,
   );
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    return other is ShellModuleSlot &&
+        other.type == type &&
+        other.visible == visible;
+  }
+
+  @override
+  int get hashCode => Object.hash(type, visible);
 }
 
 // ---------------------------------------------------------------------------

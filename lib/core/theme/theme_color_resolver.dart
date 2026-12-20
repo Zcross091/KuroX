@@ -26,8 +26,6 @@ class ThemeColorResolver {
     required Brightness brightness,
     ColorScheme? dynamicScheme,
   }) {
-    final isDark = brightness == Brightness.dark;
-
     // 1. Dynamic (Material You / monet)
     if (prefs.useDynamic && dynamicScheme != null) {
       return dynamicScheme;
@@ -74,7 +72,15 @@ class ThemeColorResolver {
     final resolved = resolve(prefs: prefs, brightness: brightness);
     if (resolved != null) return resolved;
 
-    // Exclusive scheme preview
+    // Manual primary color preview (priority 4, above exclusive schemes)
+    if (prefs.primaryColor != null) {
+      return ColorScheme.fromSeed(
+        seedColor: Color(prefs.primaryColor!),
+        brightness: brightness,
+      );
+    }
+
+    // Exclusive scheme preview (priority 5)
     if (prefs.exclusiveScheme != null) {
       final exclusive = exclusiveSchemes[prefs.exclusiveScheme];
       if (exclusive != null) {
@@ -85,14 +91,6 @@ class ThemeColorResolver {
           brightness: brightness,
         );
       }
-    }
-
-    // Manual primary color preview
-    if (prefs.primaryColor != null) {
-      return ColorScheme.fromSeed(
-        seedColor: Color(prefs.primaryColor!),
-        brightness: brightness,
-      );
     }
 
     // Standard FlexScheme preview — approximate with fromSeed using the

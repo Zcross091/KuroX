@@ -1,5 +1,9 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:http/http.dart' as http;
 import 'package:shonenx/core/utils/app_logger.dart';
 import 'package:shonenx/features/player/domain/subtitle_prefs.dart';
 import 'package:shonenx/features/player/providers/subtitle_prefs_provider.dart';
@@ -29,6 +33,7 @@ class _SubtitleDebugScreenState extends ConsumerState<SubtitleDebugScreen> {
   bool _isParsing = false;
   String? _error;
   bool _showRawCues = false;
+  int _parseOpId = 0;
 
   static const _sampleSrt = '''1
 00:00:01,000 --> 00:00:04,000
@@ -66,6 +71,7 @@ Dialogue: 0,0:00:10.00,0:00:13.50,Default,,0,0,0,,I don't know, but it feels fam
   }
 
   void _parseContent() {
+    _parseOpId++;
     setState(() {
       _isParsing = true;
       _error = null;
@@ -90,14 +96,37 @@ Dialogue: 0,0:00:10.00,0:00:13.50,Default,,0,0,0,,I don't know, but it feels fam
     final url = _urlController.text.trim();
     if (url.isEmpty) return;
 
+    final opId = ++_parseOpId;
     setState(() {
       _isParsing = true;
       _error = null;
     });
 
     try {
-      final cues = await SubtitleParser.parseFromUrl(url);
-      if (mounted) {
+      final uri = Uri.parse(url);
+      final scheme = uri.scheme.toLowerCase();
+      if (scheme != 'http' && scheme != 'https') {
+        throw Exception('Only http:// and https:// subtitle URLs are allowed.');
+      }
+
+      // Resolve the host and reject private/reserved ranges to prevent SSRF.
+      final addresses = await InternetAddress.lookup(uri.host);
+      for (final addr in addresses) {
+        if (_isPrivateOrReservedAddress(addr)) {
+          throw Exception(
+            'Subtitle URL host resolves to a private or reserved address: $addr',
+          );
+        }
+      }
+
+      final response = await http.get(uri);
+      if (response.statusCode != 200) {
+        throw Exception('HTTP ${response.statusCode} fetching subtitle URL');
+      }
+      final content = utf8.decode(response.bodyBytes, allowMalformed: true);
+
+      final cues = SubtitleParser.parseString(content);
+      if (mounted && opId == _parseOpId) {
         setState(() {
           _cues = cues;
           _isParsing = false;
@@ -105,13 +134,61 @@ Dialogue: 0,0:00:10.00,0:00:13.50,Default,,0,0,0,,I don't know, but it feels fam
       }
     } catch (e, st) {
       _log.e('Failed to fetch subtitle from URL', e, st);
-      if (mounted) {
+      if (mounted && opId == _parseOpId) {
         setState(() {
           _error = e.toString();
           _isParsing = false;
         });
       }
     }
+  }
+
+  /// Returns true if [addr] is a loopback, link-local, multicast, or RFC1918
+  /// private address that must never be fetched from this screen (SSRF guard).
+  static bool _isPrivateOrReservedAddress(InternetAddress addr) {
+    if (addr.type == InternetAddressType.IPv4) {
+      final b = addr.rawAddress;
+      // 0.0.0.0/8, 127.0.0.0/8 loopback
+      if (b[0] == 0 || b[0] == 127) return true;
+      // 10.0.0.0/8
+      if (b[0] == 10) return true;
+      // 172.16.0.0/12
+      if (b[0] == 172 && (b[1] & 0xf0) == 16) return true;
+      // 192.168.0.0/16
+      if (b[0] == 192 && b[1] == 168) return true;
+      // 169.254.0.0/16 link-local
+      if (b[0] == 169 && b[1] == 254) return true;
+      // 224.0.0.0/4 multicast
+      if (b[0] >= 224) return true;
+    } else if (addr.type == InternetAddressType.IPv6) {
+      final b = addr.rawAddress;
+      // ::1 loopback
+      if (b.every((byte) => byte == 0) && b[15] == 1) return true;
+      // fe80::/10 link-local
+      if (b[0] == 0xfe && (b[1] & 0xc0) == 0x80) return true;
+      // fc00::/7 unique local
+      if (b[0] >= 0xfc && b[0] <= 0xfd) return true;
+      // ff00::/8 multicast
+      if (b[0] == 0xff) return true;
+      // ::ffff:0:0/96 IPv4-mapped — recurse on the embedded IPv4
+      if (b[0] == 0 &&
+          b[1] == 0 &&
+          b[2] == 0 &&
+          b[3] == 0 &&
+          b[4] == 0 &&
+          b[5] == 0 &&
+          b[6] == 0 &&
+          b[7] == 0 &&
+          b[8] == 0 &&
+          b[9] == 0 &&
+          b[10] == 0xff &&
+          b[11] == 0xff) {
+        return _isPrivateOrReservedAddress(
+          InternetAddress('${b[12]}.${b[13]}.${b[14]}.${b[15]}'),
+        );
+      }
+    }
+    return false;
   }
 
   @override
@@ -387,15 +464,54 @@ Dialogue: 0,0:00:10.00,0:00:13.50,Default,,0,0,0,,I don't know, but it feels fam
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: _cues.take(2).map((cue) {
-                    final screenWidth = MediaQuery.of(context).size.width;
+                    final screenWidth = MediaQuery.sizeOf(context).width;
                     final responsiveSize =
                         getResponsiveSubtitleSize(screenWidth, prefs.fontSize);
+                    final strokeStyle =
+                        getSubtitleStrokeStyle(prefs, responsiveSize);
+                    final lines = SubtitleParser.cleanSubtitleText(cue.text)
+                        .split('\n')
+                        .map((l) => l.replaceAll('\r', ''))
+                        .where((l) => l.trim().isNotEmpty);
                     return Padding(
                       padding: const EdgeInsets.symmetric(vertical: 4),
-                      child: Text(
-                        cue.text,
-                        textAlign: TextAlign.center,
-                        style: getSubtitleTextStyle(prefs, responsiveSize),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: lines
+                            .map(
+                              (line) => Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: prefs.padding * 1.5,
+                                  vertical: prefs.padding * 0.5,
+                                ),
+                                decoration: prefs.backgroundColor != 0x00000000
+                                    ? BoxDecoration(
+                                        color: prefs.bg,
+                                        borderRadius: BorderRadius.circular(4),
+                                      )
+                                    : null,
+                                child: Stack(
+                                  alignment: Alignment.center,
+                                  children: [
+                                    if (strokeStyle != null)
+                                      Text(
+                                        line,
+                                        textAlign: TextAlign.center,
+                                        style: strokeStyle,
+                                      ),
+                                    Text(
+                                      line,
+                                      textAlign: TextAlign.center,
+                                      style: getSubtitleTextStyle(
+                                        prefs,
+                                        responsiveSize,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            )
+                            .toList(),
                       ),
                     );
                   }).toList(),

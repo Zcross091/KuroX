@@ -3,8 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shonenx/core/shell/shell_models.dart';
 import 'package:shonenx/core/shell/shell_modules_editor.dart';
 import 'package:shonenx/core/shell/shell_prefs_provider.dart';
-import 'package:shonenx/core/shell/shell_theme.dart';
-import 'package:shonenx/shared/models/ui_style_enums.dart';
 import 'package:shonenx/shared/widgets/app_scaffold.dart';
 
 class ShellCustomizerScreen extends ConsumerWidget {
