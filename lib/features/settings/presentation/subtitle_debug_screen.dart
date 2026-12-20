@@ -103,27 +103,7 @@ Dialogue: 0,0:00:10.00,0:00:13.50,Default,,0,0,0,,I don't know, but it feels fam
     });
 
     try {
-      final uri = Uri.parse(url);
-      final scheme = uri.scheme.toLowerCase();
-      if (scheme != 'http' && scheme != 'https') {
-        throw Exception('Only http:// and https:// subtitle URLs are allowed.');
-      }
-
-      // Resolve the host and reject private/reserved ranges to prevent SSRF.
-      final addresses = await InternetAddress.lookup(uri.host);
-      for (final addr in addresses) {
-        if (_isPrivateOrReservedAddress(addr)) {
-          throw Exception(
-            'Subtitle URL host resolves to a private or reserved address: $addr',
-          );
-        }
-      }
-
-      final response = await http.get(uri);
-      if (response.statusCode != 200) {
-        throw Exception('HTTP ${response.statusCode} fetching subtitle URL');
-      }
-      final content = utf8.decode(response.bodyBytes, allowMalformed: true);
+      final content = await _fetchSubtitleText(Uri.parse(url));
 
       final cues = SubtitleParser.parseString(content);
       if (mounted && opId == _parseOpId) {
@@ -143,8 +123,82 @@ Dialogue: 0,0:00:10.00,0:00:13.50,Default,,0,0,0,,I don't know, but it feels fam
     }
   }
 
-  /// Returns true if [addr] is a loopback, link-local, multicast, or RFC1918
-  /// private address that must never be fetched from this screen (SSRF guard).
+  static const _maxRedirects = 5;
+  static const _maxSubtitleBytes = 5 * 1024 * 1024; // 5 MB safety cap
+
+  /// Fetches subtitle text over HTTP(S), validating scheme and resolved IPs on
+  /// every redirect hop to prevent SSRF and unbounded downloads.
+  static Future<String> _fetchSubtitleText(Uri initialUri) async {
+    final client = http.Client();
+    try {
+      var currentUri = initialUri;
+      for (var hop = 0; hop <= _maxRedirects; hop++) {
+        final scheme = currentUri.scheme.toLowerCase();
+        if (scheme != 'http' && scheme != 'https') {
+          throw Exception(
+            'Only http:// and https:// subtitle URLs are allowed.',
+          );
+        }
+        if (currentUri.host.isEmpty) {
+          throw Exception('Subtitle URL must include a valid host.');
+        }
+
+        // Resolve the host and reject private/reserved ranges (fail closed).
+        final addresses = await InternetAddress.lookup(currentUri.host);
+        if (addresses.isEmpty) {
+          throw Exception('Could not resolve host: ${currentUri.host}');
+        }
+        for (final addr in addresses) {
+          if (_isPrivateOrReservedAddress(addr)) {
+            throw Exception(
+              'Subtitle URL host resolves to a private or reserved address: $addr',
+            );
+          }
+        }
+
+        final request = http.Request('GET', currentUri)
+          ..followRedirects = false;
+        final streamed = await client
+            .send(request)
+            .timeout(const Duration(seconds: 15));
+
+        if (streamed.statusCode >= 300 && streamed.statusCode < 400) {
+          final location = streamed.headers['location'];
+          await streamed.stream.drain<void>();
+          if (location == null || location.isEmpty) {
+            throw Exception(
+              'HTTP ${streamed.statusCode} redirect missing Location header',
+            );
+          }
+          currentUri = currentUri.resolve(location);
+          continue;
+        }
+
+        if (streamed.statusCode != 200) {
+          await streamed.stream.drain<void>();
+          throw Exception(
+            'HTTP ${streamed.statusCode} fetching subtitle URL',
+          );
+        }
+
+        final bytes = <int>[];
+        await for (final chunk in streamed.stream) {
+          bytes.addAll(chunk);
+          if (bytes.length > _maxSubtitleBytes) {
+            throw Exception('Subtitle file exceeds 5 MB limit.');
+          }
+        }
+        return utf8.decode(bytes, allowMalformed: true);
+      }
+
+      throw Exception('Too many redirects fetching subtitle URL.');
+    } finally {
+      client.close();
+    }
+  }
+
+  /// Returns true if [addr] is a loopback, link-local, multicast, CGNAT, or
+  /// RFC1918 private address that must never be fetched from this screen.
   static bool _isPrivateOrReservedAddress(InternetAddress addr) {
     if (addr.type == InternetAddressType.IPv4) {
       final b = addr.rawAddress;
@@ -152,18 +206,21 @@ Dialogue: 0,0:00:10.00,0:00:13.50,Default,,0,0,0,,I don't know, but it feels fam
       if (b[0] == 0 || b[0] == 127) return true;
       // 10.0.0.0/8
       if (b[0] == 10) return true;
+      // 100.64.0.0/10 carrier-grade NAT
+      if (b[0] == 100 && (b[1] & 0xc0) == 64) return true;
       // 172.16.0.0/12
       if (b[0] == 172 && (b[1] & 0xf0) == 16) return true;
       // 192.168.0.0/16
       if (b[0] == 192 && b[1] == 168) return true;
       // 169.254.0.0/16 link-local
       if (b[0] == 169 && b[1] == 254) return true;
-      // 224.0.0.0/4 multicast
+      // 224.0.0.0/4 multicast & 240.0.0.0/4 reserved
       if (b[0] >= 224) return true;
     } else if (addr.type == InternetAddressType.IPv6) {
       final b = addr.rawAddress;
-      // ::1 loopback
-      if (b.every((byte) => byte == 0) && b[15] == 1) return true;
+      final first15Zero = b.sublist(0, 15).every((byte) => byte == 0);
+      // :: unspecified and ::1 loopback
+      if (first15Zero && (b[15] == 0 || b[15] == 1)) return true;
       // fe80::/10 link-local
       if (b[0] == 0xfe && (b[1] & 0xc0) == 0x80) return true;
       // fc00::/7 unique local
