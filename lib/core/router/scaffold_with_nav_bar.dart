@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:ui';
 
 import 'package:app_links/app_links.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -1546,5 +1547,43 @@ class _SideNavAttachment extends ConsumerWidget {
         ),
       ),
     );
+  }
+}
+
+/// Reports the size of [child] to [onSizeChanged] whenever it changes.
+class _MeasureSize extends SingleChildRenderObjectWidget {
+  const _MeasureSize({required this.onSizeChanged, required Widget child})
+      : super(child: child);
+
+  final ValueChanged<Size> onSizeChanged;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderMeasureSize(onSizeChanged);
+
+  @override
+  void updateRenderObject(BuildContext context, RenderObject renderObject) {
+    (renderObject as _RenderMeasureSize).onSizeChanged = onSizeChanged;
+  }
+}
+
+class _RenderMeasureSize extends RenderProxyBox {
+  _RenderMeasureSize(this._onSizeChanged);
+  ValueChanged<Size> _onSizeChanged;
+  Size? _lastReportedSize;
+
+  set onSizeChanged(ValueChanged<Size> value) {
+    _onSizeChanged = value;
+  }
+
+  @override
+  void performLayout() {
+    super.performLayout();
+    if (size != _lastReportedSize) {
+      _lastReportedSize = size;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _onSizeChanged(size);
+      });
+    }
   }
 }

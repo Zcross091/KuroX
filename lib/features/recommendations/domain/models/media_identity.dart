@@ -41,11 +41,11 @@ class MediaIdentity {
     return media.id;
   }
 
-  /// Returns true when any of [media]'s identifiers is contained in [keys].
-  static bool intersects(UnifiedMedia media, Set<String> keys) {
-    if (keys.isEmpty) return false;
-    for (final key in keys(media)) {
-      if (keys.contains(key)) return true;
+  /// Returns true when any of [media]'s identifiers is contained in [keySet].
+  static bool intersects(UnifiedMedia media, Set<String> keySet) {
+    if (keySet.isEmpty) return false;
+    for (final key in MediaIdentity.keys(media)) {
+      if (keySet.contains(key)) return true;
     }
     return false;
   }
