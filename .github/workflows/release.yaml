@@ -25,6 +25,10 @@ on:
         description: "Build Windows PC?"
         type: boolean
         default: true
+      build_macos:
+        description: "Build macOS PC?"
+        type: boolean
+        default: true
       notify_discord:
         description: "Send Discord Notification?"
         type: boolean
@@ -661,8 +665,109 @@ jobs:
           name: windows-installer
           path: output-windows/*
 
+  build-macos:
+    needs: resolve-release-tag
+    if: github.event_name == 'push' || github.event.inputs.build_macos == 'true'
+    runs-on: macos-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Init submodules
+        run: |
+          git submodule update --init packages/commentum_client || true
+          git submodule update --init lib/source_engine/inbuilt_sources || echo "inbuilt_sources submodule unavailable (private/fork upstream). Continuing..."
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.35.7
+          cache: true
+
+      - name: Override pubspec.yaml version
+        shell: bash
+        run: |
+          CLEAN_VER="${{ needs.resolve-release-tag.outputs.clean_version }}"
+          EXISTING_VER=$(grep '^version:' pubspec.yaml | awk '{print $2}')
+          if [[ "$CLEAN_VER" != *"+"* ]]; then
+            EXISTING_BUILD="${EXISTING_VER#*+}"
+            if [[ "$EXISTING_BUILD" =~ ^[0-9]+$ ]]; then
+              NEW_BUILD=$(( EXISTING_BUILD + 1 ))
+            else
+              NEW_BUILD=1
+            fi
+            CLEAN_VER="${CLEAN_VER}+${NEW_BUILD}"
+          fi
+          echo "Overriding pubspec.yaml version to: $CLEAN_VER"
+          sed -i -e "s/^version: .*/version: $CLEAN_VER/g" pubspec.yaml
+
+      - name: Create env file
+        shell: bash
+        run: |
+          ANILIST_ID="${{ secrets.ANILIST_CLIENT_ID }}"
+          ANILIST_ID="${ANILIST_ID:-51784|51784}"
+          ANILIST_SECRET="${{ secrets.ANILIST_CLIENT_SECRET }}"
+          ANILIST_SECRET="${ANILIST_SECRET:-}"
+          MAL_ID="${{ secrets.MAL_CLIENT_ID }}"
+          MAL_ID="${MAL_ID:-281bee8ed86f5e410705a2243c359761|281bee8ed86f5e410705a2243c359761}"
+          cat > keys.json <<EOF
+          {
+            "ANILIST_CLIENT_ID": "${ANILIST_ID}",
+            "ANILIST_CLIENT_SECRET": "${ANILIST_SECRET}",
+            "MAL_CLIENT_ID": "${MAL_ID}",
+            "MAL_CLIENT_SECRET": "${{ secrets.MAL_CLIENT_SECRET }}",
+            "SIMKL_CLIENT_ID": "${{ secrets.SIMKL_CLIENT_ID }}",
+            "SIMKL_CLIENT_SECRET": "${{ secrets.SIMKL_CLIENT_SECRET }}",
+            "COMMENTUM_API_URL": "${{ secrets.COMMENTUM_API_URL }}",
+            "RELEASE_REPO": "${{ github.repository }}"
+          }
+          EOF
+
+      - name: Enable macOS Desktop
+        run: flutter config --enable-macos-desktop
+
+      - name: Get Dependencies
+        run: |
+          for i in 1 2 3 4 5; do
+            echo "Running flutter pub get (attempt $i/5)..."
+            flutter pub get && break || (echo "pub get failed, retrying in 10s..." && sleep 10)
+          done
+
+      - name: Install macOS Pods
+        run: |
+          cd macos
+          pod repo update || true
+          pod install
+          cd ..
+
+      - name: Build macOS App
+        run: flutter build macos --release --obfuscate --split-debug-info=build/symbols --tree-shake-icons --dart-define-from-file=keys.json
+
+      - name: Package macOS Artifact
+        run: |
+          TAG="${{ needs.resolve-release-tag.outputs.tag_name }}"
+          mkdir -p output-macos
+          cd build/macos/Build/Products/Release
+          zip -r -y "../../../../../output-macos/KuroX-${TAG}-macos-universal.zip" KuroX.app
+          cd ../../../../../
+          ls -lh output-macos/
+
+      - name: Upload macOS Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-bundle
+          path: output-macos/*
+
   create-release:
-    needs: [resolve-release-tag, quality-gate, build-android, build-linux, build-windows]
+    needs: [resolve-release-tag, quality-gate, build-android, build-linux, build-windows, build-macos]
     runs-on: ubuntu-latest
     if: always() && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')
 
