@@ -114,11 +114,16 @@ class TraktTracker extends BaseTracker with TraktMetadata implements RemoteTrack
           ]
         });
 
-        await _http.post(
+        final historyResponse = await _http.post(
           'https://api.trakt.tv/sync/history',
           headers: headers,
           body: body,
         );
+        if (historyResponse.statusCode >= 400) {
+          throw Exception(
+            'Trakt Error ${historyResponse.statusCode}: Failed to update history',
+          );
+        }
       }
     });
   }

@@ -51,12 +51,32 @@ class _QuickStatusSheetState extends ConsumerState<QuickStatusSheet> {
             trackerType: tracker.type,
             media: widget.media,
             links: trackerLinks,
-          ) ??
-          widget.media.id;
+          );
+
+      // For cloud trackers, a null tracking ID means the title couldn't be
+      // matched to the tracker's database. Fall back to the media ID only
+      // for the local tracker (which uses it as a primary key).
+      final effectiveTrackingId = trackingId ??
+          (tracker.type == TrackerType.local ? widget.media.id : null);
+
+      if (effectiveTrackingId == null) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                'This title hasn\'t been matched to ${tracker.type.displayName}. '
+                'Use "Manage Trackers" to link it first.',
+              ),
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+        }
+        return;
+      }
 
       await tracker.updateListItem(
         media: widget.media,
-        trackingId: trackingId,
+        trackingId: effectiveTrackingId,
         status: status,
       );
 
@@ -84,9 +104,10 @@ class _QuickStatusSheetState extends ConsumerState<QuickStatusSheet> {
       }
     } catch (e) {
       if (mounted) {
+        final errorMsg = e.toString().replaceFirst('Exception: ', '');
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error updating status: $e'),
+            content: Text('Error updating status: $errorMsg'),
             behavior: SnackBarBehavior.floating,
           ),
         );

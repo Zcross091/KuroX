@@ -52,13 +52,31 @@ class _EditTrackerSheetState extends ConsumerState<EditTrackerSheet> {
         throw Exception('Not authenticated');
       }
 
-      final effectiveTrackingId =
+      final resolvedId =
           widget.trackingId ??
           resolveTrackingIdFromMedia(
             trackerType: widget.tracker.type,
             media: widget.media,
-          ) ??
-          widget.media.id;
+          );
+
+      final effectiveTrackingId = resolvedId ??
+          (widget.tracker.type == TrackerType.local ? widget.media.id : null);
+
+      if (effectiveTrackingId == null) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                'This title hasn\'t been matched to ${widget.tracker.type.displayName}. '
+                'Use "Manage Trackers" to link it first.',
+              ),
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+        }
+        setState(() => _isSaving = false);
+        return;
+      }
 
       await widget.tracker.updateListItem(
         media: widget.media,
@@ -79,7 +97,7 @@ class _EditTrackerSheetState extends ConsumerState<EditTrackerSheet> {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text('Error saving: $e')));
+        ).showSnackBar(SnackBar(content: Text('Error saving: ${e.toString().replaceFirst('Exception: ', '')}')));
       }
     } finally {
       if (mounted) setState(() => _isSaving = false);

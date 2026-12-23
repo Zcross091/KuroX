@@ -138,7 +138,7 @@ class SimklTracker extends BaseTracker
       };
 
       if (status != null) {
-        await _http.post(
+        final response = await _http.post(
           'https://api.simkl.com/sync/add-to-list',
           body: {
             simklType: [
@@ -150,10 +150,15 @@ class SimklTracker extends BaseTracker
           },
           headers: headers,
         );
+        if (response.statusCode >= 400) {
+          throw Exception(
+            'Simkl Error ${response.statusCode}: Failed to update entry',
+          );
+        }
       }
 
       if (score != null) {
-        await _http.post(
+        final scoreResponse = await _http.post(
           'https://api.simkl.com/sync/ratings',
           body: {
             simklType: [
@@ -165,6 +170,11 @@ class SimklTracker extends BaseTracker
           },
           headers: headers,
         );
+        if (scoreResponse.statusCode >= 400) {
+          throw Exception(
+            'Simkl Error ${scoreResponse.statusCode}: Failed to update rating',
+          );
+        }
       }
 
       if (progress != null && progress > 0) {

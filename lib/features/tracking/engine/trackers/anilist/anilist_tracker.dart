@@ -123,29 +123,51 @@ class AnilistTracker extends BaseTracker
 
     return executeApi('UPDATE_ENTRY', () async {
       final mediaId = int.tryParse(trackingId);
-      if (mediaId == null) return;
+      if (mediaId == null || mediaId <= 0) {
+        throw Exception(
+          'This title could not be matched to AniList. '
+          'Use "Manage Trackers" to link it to an AniList entry first.',
+        );
+      }
 
-      final response = await _http.post(
-        'https://graphql.anilist.co',
-        body: {
-          'query': AnilistTrackerQueries.updateEntry,
-          'variables': {
-            'mediaId': mediaId,
-            if (status != null) 'status': _toAnilistStatus(status),
-            if (progress != null) 'progress': progress.toInt(),
-            if (score != null) 'scoreRaw': (score * 10).toInt(),
+      try {
+        final response = await _http.post(
+          'https://graphql.anilist.co',
+          body: {
+            'query': AnilistTrackerQueries.updateEntry,
+            'variables': {
+              'mediaId': mediaId,
+              if (status != null) 'status': _toAnilistStatus(status),
+              if (progress != null) 'progress': progress.toInt(),
+              if (score != null) 'scoreRaw': (score * 10).toInt(),
+            },
           },
-        },
-        headers: {
-          'Authorization': 'Bearer $token',
-          'Content-Type': 'application/json',
-          'Referer': 'https://anilist.co',
-        },
-      );
+          headers: {
+            'Authorization': 'Bearer $token',
+            'Content-Type': 'application/json',
+            'Referer': 'https://anilist.co',
+          },
+        );
 
-      final body = response.json;
-      if (body is Map && body['errors'] != null) {
-        throw Exception(body['errors'][0]['message']);
+        final body = response.json;
+        if (body is Map && body['errors'] != null) {
+          final errorMsg = body['errors'][0]['message']?.toString() ?? 'Unknown error';
+          throw Exception('AniList error: $errorMsg');
+        }
+      } catch (e) {
+        final msg = e.toString();
+        if (msg.contains('HTTP 401')) {
+          throw Exception(
+            'AniList session expired. Please re-authenticate in Settings → Tracking & Sync.',
+          );
+        }
+        if (msg.contains('HTTP 400') || msg.contains('HTTP 422')) {
+          throw Exception(
+            'AniList could not find this title. It may not exist in the AniList database. '
+            'Try searching for it manually on AniList and linking it via "Manage Trackers".',
+          );
+        }
+        rethrow;
       }
     });
   }
