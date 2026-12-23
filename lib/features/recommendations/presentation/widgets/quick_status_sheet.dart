@@ -8,6 +8,7 @@ import 'package:shonenx/features/recommendations/presentation/widgets/like_butto
 import 'package:shonenx/features/recommendations/providers/recommendation_revision_provider.dart';
 import 'package:shonenx/features/recommendations/providers/recommendations_provider.dart';
 import 'package:shonenx/features/tracking/domain/models/tracked_status.dart';
+import 'package:shonenx/features/tracking/domain/models/tracker_type.dart';
 import 'package:shonenx/features/tracking/providers/media_tracking_provider.dart';
 import 'package:shonenx/features/tracking/providers/tracker_link_provider.dart';
 import 'package:shonenx/features/tracking/providers/tracker_registry.dart';
