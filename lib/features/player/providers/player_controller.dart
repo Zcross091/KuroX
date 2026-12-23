@@ -501,7 +501,15 @@ class PlayerController extends Notifier<PlayerState> {
       final activeServer = _resolver.resolveServer(servers, explicit: server);
 
       // Step 3: Fetch video stream mirrors from selected server (or use pre-cached)
-      final streams = (precache != null && precache.streams.isNotEmpty && !force)
+      // Only use precached streams if they came from the same server type we resolved,
+      // otherwise fetch fresh streams from the active server (e.g. dub vs sub mismatch).
+      final precacheServerMatches = precache?.sourceServer != null &&
+          precache!.sourceServer!.id == activeServer.id &&
+          precache.sourceServer!.type == activeServer.type;
+      final streams = (precache != null &&
+              precache.streams.isNotEmpty &&
+              !force &&
+              precacheServerMatches)
           ? precache.streams
           : await _source!.getSources(episode.id, activeServer);
       if (streams.isEmpty) throw Exception('No streams available.');

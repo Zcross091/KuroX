@@ -14,11 +14,13 @@ import 'package:shonenx/core/utils/swallowed_error.dart';
 class PrecacheData {
   final List<VideoServer> servers;
   final List<VideoStream> streams;
+  final VideoServer? sourceServer;
   final DateTime cachedAt;
 
   const PrecacheData({
     required this.servers,
     required this.streams,
+    this.sourceServer,
     required this.cachedAt,
   });
 }
@@ -64,6 +66,7 @@ class PrecacheService {
         _cachedEpisodeStreams[epId] = PrecacheData(
           servers: servers,
           streams: streams,
+          sourceServer: server,
           cachedAt: DateTime.now(),
         );
         _log.i(
