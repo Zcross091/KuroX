@@ -741,6 +741,11 @@ jobs:
             flutter pub get && break || (echo "pub get failed, retrying in 10s..." && sleep 10)
           done
 
+      - name: Install libtorrent via Homebrew
+        run: |
+          brew install libtorrent-rasterbar boost openssl@3 || true
+          brew link --force libtorrent-rasterbar 2>/dev/null || true
+
       - name: Install macOS Pods
         run: |
           cd macos
