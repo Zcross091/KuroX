@@ -72,7 +72,7 @@ Pod::Spec.new do |s|
         '"/usr/local/lib"',
       ].join(' '),
       'OTHER_LDFLAGS' => '-ltorrent-rasterbar -lboost_system -lssl -lcrypto',
-      'OTHER_CPLUSPLUSFLAGS' => '-std=c++17 -DTORRENT_BRIDGE_EXPORTS -DTORRENT_NO_DEPRECATE',
+      'OTHER_CPLUSPLUSFLAGS' => '-std=c++17 -DTORRENT_BRIDGE_EXPORTS -DTORRENT_NO_DEPRECATE -DTORRENT_USE_OPENSSL',
       'CLANG_CXX_LANGUAGE_STANDARD' => 'c++17',
     }
   end
