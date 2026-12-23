@@ -2095,7 +2095,7 @@ TORRENT_API lt_torrent_id lt_add_torrent_file(lt_session_t session,
     auto* sw = to_sw(session);
     try {
         lt::error_code ec;
-        auto ti = std::make_shared<lt::torrent_info>(fp, ec);
+        auto ti = std::make_shared<lt::torrent_info>(std::string(fp), ec);
         if (ec) { set_err(ec.message()); return -1; }
         lt::add_torrent_params atp;
         atp.ti = ti; atp.save_path = path;
