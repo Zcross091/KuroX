@@ -33,6 +33,8 @@
 #include <libtorrent/version.hpp>
 #include <libtorrent/file_storage.hpp>
 #include <libtorrent/download_priority.hpp>
+#include <libtorrent/bdecode.hpp>
+#include <fstream>
 
 // ── cross-platform sockets ──────────────────────────────────────────────────────
 #ifdef _WIN32
@@ -2095,7 +2097,17 @@ TORRENT_API lt_torrent_id lt_add_torrent_file(lt_session_t session,
     auto* sw = to_sw(session);
     try {
         lt::error_code ec;
-        auto ti = std::make_shared<lt::torrent_info>(std::string(fp), ec);
+        // Read the torrent file into memory
+        std::ifstream file(fp, std::ios::binary);
+        if (!file) { set_err("cannot open file"); return -1; }
+        std::vector<char> buf((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+        file.close();
+        // Decode the bencoded torrent
+        lt::bdecode_node bn;
+        lt::error_code dec_ec;
+        int ret = lt::bdecode(buf.data(), buf.data() + buf.size(), bn, dec_ec);
+        if (ret != 0 || dec_ec) { set_err(dec_ec.message()); return -1; }
+        auto ti = std::make_shared<lt::torrent_info>(bn, ec);
         if (ec) { set_err(ec.message()); return -1; }
         lt::add_torrent_params atp;
         atp.ti = ti; atp.save_path = path;
