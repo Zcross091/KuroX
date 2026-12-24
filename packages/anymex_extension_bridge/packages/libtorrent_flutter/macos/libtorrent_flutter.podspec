@@ -72,6 +72,8 @@ Pod::Spec.new do |s|
         '"/usr/local/lib"',
       ].join(' '),
       'OTHER_LDFLAGS' => '-ltorrent-rasterbar -lssl -lcrypto',
+      'ARCHS' => 'arm64',
+      'VALID_ARCHS' => 'arm64',
       'OTHER_CPLUSPLUSFLAGS' => '-std=c++17 -DTORRENT_BRIDGE_EXPORTS -DTORRENT_USE_OPENSSL',
       'CLANG_CXX_LANGUAGE_STANDARD' => 'c++17',
     }

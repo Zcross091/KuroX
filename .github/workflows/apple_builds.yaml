@@ -109,7 +109,7 @@ jobs:
           cd ..
 
       - name: Build macOS App
-        run: flutter build macos --release --obfuscate --split-debug-info=build/symbols --tree-shake-icons --dart-define-from-file=keys.json
+        run: ARCHS=arm64 ONLY_ACTIVE_ARCH=YES flutter build macos --release --obfuscate --split-debug-info=build/symbols --tree-shake-icons --dart-define-from-file=keys.json
 
       - name: Package macOS Artifact
         run: |
