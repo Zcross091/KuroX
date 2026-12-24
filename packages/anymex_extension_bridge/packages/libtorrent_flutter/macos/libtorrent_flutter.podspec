@@ -71,7 +71,7 @@ Pod::Spec.new do |s|
         '"/opt/homebrew/lib"',
         '"/usr/local/lib"',
       ].join(' '),
-      'OTHER_LDFLAGS' => '-ltorrent-rasterbar -lboost_system -lssl -lcrypto',
+      'OTHER_LDFLAGS' => '-ltorrent-rasterbar -lssl -lcrypto',
       'OTHER_CPLUSPLUSFLAGS' => '-std=c++17 -DTORRENT_BRIDGE_EXPORTS -DTORRENT_USE_OPENSSL',
       'CLANG_CXX_LANGUAGE_STANDARD' => 'c++17',
     }
