@@ -198,7 +198,7 @@ jobs:
           path: output-ios/*
 
   attach-to-release:
-    needs: [resolve-tag, build-macos, build-ios]
+    needs: [resolve-tag, build-macos]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
