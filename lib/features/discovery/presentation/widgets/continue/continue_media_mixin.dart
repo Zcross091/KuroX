@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shonenx/core/localization/l10n_extension.dart';
 import 'package:shonenx/features/history/presentation/widgets/fix_source_sheet.dart';
 import 'package:shonenx/shared/models/unified_media.dart';
 import 'package:shonenx/source_engine/models/source_info.dart';
@@ -81,33 +82,33 @@ mixin ContinueMediaMixin<T extends ConsumerStatefulWidget> on ConsumerState<T> {
       ),
       items: [
         if (onViewDetails != null)
-          const PopupMenuItem(
+          PopupMenuItem(
             value: 'details',
             child: Row(
               children: [
-                Icon(Icons.info_outline, size: 18),
-                SizedBox(width: 8),
-                Text('Open Details (No Play)'),
+                const Icon(Icons.info_outline, size: 18),
+                const SizedBox(width: 8),
+                Text(context.l10n.openDetailsNoPlay),
               ],
             ),
           ),
-        const PopupMenuItem(
+        PopupMenuItem(
           value: 'remove_history',
           child: Row(
             children: [
-              Icon(Icons.delete_outline, size: 18),
-              SizedBox(width: 8),
-              Text('Remove from History'),
+              const Icon(Icons.delete_outline, size: 18),
+              const SizedBox(width: 8),
+              Text(context.l10n.removeFromHistory),
             ],
           ),
         ),
-        const PopupMenuItem(
+        PopupMenuItem(
           value: 'fix_source',
           child: Row(
             children: [
-              Icon(Icons.build_circle_outlined, size: 18),
-              SizedBox(width: 8),
-              Text('Fix Source'),
+              const Icon(Icons.build_circle_outlined, size: 18),
+              const SizedBox(width: 8),
+              Text(context.l10n.fixSource),
             ],
           ),
         ),
@@ -125,9 +126,9 @@ mixin ContinueMediaMixin<T extends ConsumerStatefulWidget> on ConsumerState<T> {
         await onRemoveHistory();
 
         if (mounted) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(const SnackBar(content: Text('Removed from history')));
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(context.l10n.removedFromHistory)),
+          );
         }
         break;
 
@@ -143,9 +144,7 @@ mixin ContinueMediaMixin<T extends ConsumerStatefulWidget> on ConsumerState<T> {
 
         if (result == true && mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Source preference updated! Try playing again.'),
-            ),
+            SnackBar(content: Text(context.l10n.sourcePreferenceUpdated)),
           );
         }
         break;

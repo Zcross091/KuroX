@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shonenx/core/localization/l10n_extension.dart';
 import 'package:shonenx/core/router/app_navigator.dart';
 import 'package:shonenx/shared/providers/ui_prefs_provider.dart';
 import 'package:shonenx/features/discovery/presentation/widgets/cards/media_card.dart';
@@ -54,14 +55,16 @@ class DynamicSourceFeed extends ConsumerWidget {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    'No active ${type.name.toLowerCase()} sources',
+                    context.l10n.noActiveSourcesOfType(
+                      type.name.toLowerCase(),
+                    ),
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Enable extension sources in Discovery settings.',
+                    context.l10n.enableExtensionSources,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
@@ -101,7 +104,7 @@ class DynamicSourceFeed extends ConsumerWidget {
             itemCount: 3,
             itemBuilder: (context, index) {
               return HorizontalSection<UnifiedMedia>(
-                title: 'Loading Extension Source',
+                title: context.l10n.loadingExtensionSource,
                 height: height,
                 data: const AsyncValue.loading(),
                 itemBuilder: (_, __) => const SizedBox.shrink(),
@@ -122,7 +125,8 @@ class DynamicSourceFeed extends ConsumerWidget {
           ),
         );
       },
-      error: (e, _) => Center(child: Text('Failed to load sources: $e')),
+      error: (e, _) =>
+          Center(child: Text(context.l10n.failedToLoadSources(e.toString()))),
     );
   }
 }

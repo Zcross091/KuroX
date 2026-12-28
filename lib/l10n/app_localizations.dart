@@ -595,6 +595,183 @@ abstract class AppLocalizations {
   String get shellResetDone;
 
   String get reorder;
+
+  String get accountFallback;
+  String get switchAccount;
+  String couldNotObtainToken(String provider);
+  String commentingAs(String provider);
+  String episodeShort(String episode);
+  String get noActiveSectionsOrSources;
+
+  String get loadingSources;
+
+  String get noDiscoverySourcesSelected;
+
+  String get noSourcesAvailableYet;
+
+  String get selectSources;
+
+  String get welcomeBack;
+
+  String get starOnGitHub;
+
+  String get discoveryMode;
+
+  String get airingCalendar;
+
+  String get personalizeRecommendations;
+
+  String get personalizeRecommendationsHint;
+
+  String get noCategoriesAvailable;
+
+  String get loadingGenreCategory;
+
+  String get loadingExtensionSource;
+
+  String get noActiveSourcesFound;
+
+  String get enableExtensionSources;
+
+  String get noDataFound;
+
+  String get selectSourceOrExtension;
+
+  String get cloudflareProtectionDetected;
+
+  String get noBaseUrlToSolveCloudflare;
+
+  String get solveCloudflareVerification;
+
+  String get solveCloudflareVerifySource;
+
+  String get fetching;
+
+  String get retrySearch;
+
+  String get switchSourceOrExtension;
+
+  String get browseExtensions;
+
+  String get noChaptersFound;
+
+  String get noEpisodesFound;
+
+  String get providerIndexingHint;
+
+  String get retryFetching;
+
+  String get batchDownload;
+
+  String get sortedNewestFirst;
+
+  String get sortedOldestFirst;
+
+  String get episodeViewMode;
+
+  String get sourceGeneric;
+
+  String get thisWeek;
+
+  String get closeSearch;
+
+  String get searchAnime;
+
+  String get searchAnimeRelease;
+
+  String get debridHighBitrateReleases;
+
+  String get refreshReleases;
+
+  String get scrapingToshoAndNyaa;
+
+  String get noTorrentReleasesFound;
+
+  String get cachedZeroWait;
+
+  String get dualAudio;
+
+  String get openDetailsNoPlay;
+
+  String get removeFromHistory;
+
+  String get fixSource;
+
+  String get removedFromHistory;
+
+  String get sourcePreferenceUpdated;
+
+  String get logOut;
+
+  String get commentAccounts;
+
+  String get connectMore;
+
+  String get selectEpisodeDiscussion;
+
+  String get filterLabel;
+
+  String get allSeries;
+
+  String get selectEpisode;
+
+  String get couldNotLoadDiscussion;
+
+  String get noCommentsYet;
+
+  String get beFirstToShare;
+
+  String get loadMore;
+
+  String get signInToJoin;
+
+  String get refreshComments;
+
+  String get signIn;
+
+  String get report;
+
+  String get delete;
+
+  String get reply;
+
+  String get go;
+
+  String failedToLoadFeed(String error);
+
+  String failedToLoadSources(String error);
+
+  String errorLoadingSources(String error);
+
+  String noActiveSourcesOfType(String type);
+
+  String failedToFetchEpisodes(String error);
+
+  String sourceVerificationTitle(String source);
+
+  String verificationCompletedRetrying(String source);
+
+  String failedToLoadScheduleFrom(String source);
+
+  String failedToLoadRelease(String error);
+
+  String streamingRawRelease(String resolution);
+
+  String uncompressedStreamsVia(String provider);
+
+  String errorSearchingReleases(String error);
+
+  String loginFailed(String error);
+
+  String failedToPost(String error);
+
+  String connectProvider(String provider);
+
+  String logoutConfirmProvider(String provider);
+
+  String enterEpisodeNumberRange(int max);
+
+  String episodeDiscussion(String episode);
 }
 
 class _AppLocalizationsDelegate

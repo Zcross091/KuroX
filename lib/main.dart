@@ -201,9 +201,19 @@ class ShonenXApp extends ConsumerWidget {
             GlobalUI.uiScaleFactor = themePrefs.uiScaleFactor;
             GlobalUI.uiRoundness = themePrefs.uiRoundness;
 
+            // Compose the in-app font scale with the OS accessibility text
+            // scale instead of replacing it, so system font-size settings are
+            // respected. Clamp to avoid extreme overflows on tiny screens.
+            final systemTextScale = MediaQuery.textScalerOf(
+              context,
+            ).scale(1.0);
+            final effectiveTextScale =
+                (themePrefs.fontScaleFactor * systemTextScale)
+                    .clamp(0.5, 2.5)
+                    .toDouble();
             final textScaledChild = MediaQuery(
               data: MediaQuery.of(context).copyWith(
-                textScaler: TextScaler.linear(themePrefs.fontScaleFactor),
+                textScaler: TextScaler.linear(effectiveTextScale),
               ),
               child: child,
             );

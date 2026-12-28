@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shonenx/core/localization/l10n_extension.dart';
 import 'package:shonenx/core/router/app_navigator.dart';
 import 'package:shonenx/features/discovery/presentation/widgets/cards/media_card.dart';
 import 'package:shonenx/features/discovery/presentation/widgets/rows/horizontal_section.dart';
@@ -44,7 +45,7 @@ class MultiSourceSearchFeed extends ConsumerWidget {
         if (active.isEmpty) {
           return Center(
             child: Text(
-              'No active sources found. Enable extensions in settings.',
+              context.l10n.noActiveSourcesFound,
               style: Theme.of(context).textTheme.titleMedium,
             ),
           );
@@ -69,7 +70,8 @@ class MultiSourceSearchFeed extends ConsumerWidget {
         );
       },
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (e, _) => Center(child: Text('Error loading sources: $e')),
+      error: (e, _) =>
+          Center(child: Text(context.l10n.errorLoadingSources(e.toString()))),
     );
   }
 }

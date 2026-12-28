@@ -336,4 +336,319 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get reorder => '重新排序';
+
+  @override
+  String get accountFallback => '帳號';
+
+  @override
+  String get switchAccount => '切換';
+
+  @override
+  String couldNotObtainToken(String provider) {
+    return '無法取得 $provider 的存取權杖。';
+  }
+
+  @override
+  String commentingAs(String provider) {
+    return '以 $provider 身分留言';
+  }
+
+  @override
+  String episodeShort(String episode) {
+    return '第 $episode 集';
+  }
+
+  @override
+  String get noActiveSectionsOrSources => '沒有啟用的區段或來源';
+
+  @override
+  String get loadingSources => '正在載入來源...';
+
+  @override
+  String get noDiscoverySourcesSelected => '尚未選擇探索來源。';
+
+  @override
+  String get noSourcesAvailableYet => '您選擇的來源尚無可用內容。';
+
+  @override
+  String get selectSources => '選擇來源';
+
+  @override
+  String get welcomeBack => '歡迎回來';
+
+  @override
+  String get starOnGitHub => '在 GitHub 上為 KuroX 加星';
+
+  @override
+  String get discoveryMode => '探索模式';
+
+  @override
+  String get airingCalendar => '播出日曆';
+
+  @override
+  String get personalizeRecommendations => '個人化您的推薦';
+
+  @override
+  String get personalizeRecommendationsHint => '點擊 ❤️ 或將任何動畫設為「已完成」來訓練您的推薦。';
+
+  @override
+  String get noCategoriesAvailable => '沒有可用的分類';
+
+  @override
+  String get loadingGenreCategory => '正在載入類型分類';
+
+  @override
+  String get loadingExtensionSource => '正在載入擴充來源';
+
+  @override
+  String get noActiveSourcesFound => '找不到啟用的來源。請在設定中啟用擴充功能。';
+
+  @override
+  String get enableExtensionSources => '請在探索設定中啟用擴充來源。';
+
+  @override
+  String get noDataFound => '找不到資料';
+
+  @override
+  String get selectSourceOrExtension => '選擇來源 / 擴充功能';
+
+  @override
+  String get cloudflareProtectionDetected => '此來源偵測到 Cloudflare 保護。請完成驗證挑戰以載入內容。';
+
+  @override
+  String get noBaseUrlToSolveCloudflare => '找不到可用於解決 Cloudflare 的基礎網址。';
+
+  @override
+  String get solveCloudflareVerification => '解決 Cloudflare 驗證';
+
+  @override
+  String get solveCloudflareVerifySource => '解決 Cloudflare / 驗證來源';
+
+  @override
+  String get fetching => '正在取得...';
+
+  @override
+  String get retrySearch => '重新搜尋';
+
+  @override
+  String get switchSourceOrExtension => '切換來源 / 擴充功能';
+
+  @override
+  String get browseExtensions => '瀏覽擴充功能';
+
+  @override
+  String get noChaptersFound => '此來源找不到章節。';
+
+  @override
+  String get noEpisodesFound => '此來源找不到集數。';
+
+  @override
+  String get providerIndexingHint => '提供者可能仍在建立索引，或需要重新嘗試比對。';
+
+  @override
+  String get retryFetching => '重新取得';
+
+  @override
+  String get batchDownload => '批次下載';
+
+  @override
+  String get sortedNewestFirst => '由新到舊排序';
+
+  @override
+  String get sortedOldestFirst => '由舊到新排序';
+
+  @override
+  String get episodeViewMode => '集數檢視模式';
+
+  @override
+  String get sourceGeneric => '來源';
+
+  @override
+  String get thisWeek => '本週';
+
+  @override
+  String get closeSearch => '關閉搜尋';
+
+  @override
+  String get searchAnime => '搜尋動畫';
+
+  @override
+  String get searchAnimeRelease => '搜尋動畫播出...';
+
+  @override
+  String get debridHighBitrateReleases => 'Debrid 高碼率版本';
+
+  @override
+  String get refreshReleases => '重新整理版本';
+
+  @override
+  String get scrapingToshoAndNyaa => '正在抓取 AnimeTosho 與 Nyaa...';
+
+  @override
+  String get noTorrentReleasesFound => '此集找不到種子版本。';
+
+  @override
+  String get cachedZeroWait => '已快取（0 毫秒等待）';
+
+  @override
+  String get dualAudio => '雙語音';
+
+  @override
+  String get openDetailsNoPlay => '開啟詳情（不播放）';
+
+  @override
+  String get removeFromHistory => '從歷史記錄移除';
+
+  @override
+  String get fixSource => '修正來源';
+
+  @override
+  String get removedFromHistory => '已從歷史記錄移除';
+
+  @override
+  String get sourcePreferenceUpdated => '來源偏好已更新！請再試一次播放。';
+
+  @override
+  String get logOut => '登出';
+
+  @override
+  String get commentAccounts => '留言帳號';
+
+  @override
+  String get connectMore => '連結更多';
+
+  @override
+  String get selectEpisodeDiscussion => '選擇集數討論';
+
+  @override
+  String get filterLabel => '篩選：';
+
+  @override
+  String get allSeries => '所有作品';
+
+  @override
+  String get selectEpisode => '選擇集數';
+
+  @override
+  String get couldNotLoadDiscussion => '無法載入討論';
+
+  @override
+  String get noCommentsYet => '尚無留言';
+
+  @override
+  String get beFirstToShare => '成為第一個分享想法的人。';
+
+  @override
+  String get loadMore => '載入更多';
+
+  @override
+  String get signInToJoin => '登入以加入討論';
+
+  @override
+  String get refreshComments => '重新整理留言';
+
+  @override
+  String get signIn => '登入';
+
+  @override
+  String get report => '檢舉';
+
+  @override
+  String get delete => '刪除';
+
+  @override
+  String get reply => '回覆';
+
+  @override
+  String get go => '前往';
+
+  @override
+  String failedToLoadFeed(String error) {
+    return '載入動態失敗：$error';
+  }
+
+  @override
+  String failedToLoadSources(String error) {
+    return '載入來源失敗：$error';
+  }
+
+  @override
+  String errorLoadingSources(String error) {
+    return '載入來源時發生錯誤：$error';
+  }
+
+  @override
+  String noActiveSourcesOfType(String type) {
+    return '沒有啟用的 $type 來源';
+  }
+
+  @override
+  String failedToFetchEpisodes(String error) {
+    return '取得集數失敗：$error';
+  }
+
+  @override
+  String sourceVerificationTitle(String source) {
+    return '$source 驗證';
+  }
+
+  @override
+  String verificationCompletedRetrying(String source) {
+    return '已為 $source 完成驗證！正在重試...';
+  }
+
+  @override
+  String failedToLoadScheduleFrom(String source) {
+    return '無法從 $source 載入播出時程';
+  }
+
+  @override
+  String failedToLoadRelease(String error) {
+    return '載入版本失敗：$error';
+  }
+
+  @override
+  String streamingRawRelease(String resolution) {
+    return '正在透過 Debrid 播放原始 $resolution 版本';
+  }
+
+  @override
+  String uncompressedStreamsVia(String provider) {
+    return '透過 $provider 播放未壓縮 BDMV 與 10-bit HEVC 串流';
+  }
+
+  @override
+  String errorSearchingReleases(String error) {
+    return '搜尋版本時發生錯誤：$error';
+  }
+
+  @override
+  String loginFailed(String error) {
+    return '登入失敗：$error';
+  }
+
+  @override
+  String failedToPost(String error) {
+    return '發文失敗：$error';
+  }
+
+  @override
+  String connectProvider(String provider) {
+    return '連結 $provider';
+  }
+
+  @override
+  String logoutConfirmProvider(String provider) {
+    return '確定要登出 $provider 嗎？';
+  }
+
+  @override
+  String enterEpisodeNumberRange(int max) {
+    return '輸入集數（1 - $max）...';
+  }
+
+  @override
+  String episodeDiscussion(String episode) {
+    return '第 $episode 集討論';
+  }
 }

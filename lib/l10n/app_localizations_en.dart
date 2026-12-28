@@ -340,4 +340,319 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reorder => 'Reorder';
+
+  @override
+  String get accountFallback => 'Account';
+
+  @override
+  String get switchAccount => 'Switch';
+
+  @override
+  String couldNotObtainToken(String provider) {
+    return 'Could not obtain access token for $provider.';
+  }
+
+  @override
+  String commentingAs(String provider) {
+    return 'Commenting as $provider';
+  }
+
+  @override
+  String episodeShort(String episode) {
+    return 'Ep $episode';
+  }
+
+  @override
+  String get noActiveSectionsOrSources => 'No active sections or sources';
+
+  @override
+  String get loadingSources => 'Loading sources...';
+
+  @override
+  String get noDiscoverySourcesSelected => 'No discovery sources selected.';
+
+  @override
+  String get noSourcesAvailableYet => 'No sources available for your selection yet.';
+
+  @override
+  String get selectSources => 'Select Sources';
+
+  @override
+  String get welcomeBack => 'Welcome back';
+
+  @override
+  String get starOnGitHub => 'Star KuroX on GitHub';
+
+  @override
+  String get discoveryMode => 'Discovery Mode';
+
+  @override
+  String get airingCalendar => 'Airing Calendar';
+
+  @override
+  String get personalizeRecommendations => 'Personalize Your Recommendations';
+
+  @override
+  String get personalizeRecommendationsHint => 'Tap ❤️ or set status to "Completed" on any anime to train your recommendations.';
+
+  @override
+  String get noCategoriesAvailable => 'No categories available';
+
+  @override
+  String get loadingGenreCategory => 'Loading Genre Category';
+
+  @override
+  String get loadingExtensionSource => 'Loading Extension Source';
+
+  @override
+  String get noActiveSourcesFound => 'No active sources found. Enable extensions in settings.';
+
+  @override
+  String get enableExtensionSources => 'Enable extension sources in Discovery settings.';
+
+  @override
+  String get noDataFound => 'No data found';
+
+  @override
+  String get selectSourceOrExtension => 'Select Source / Extension';
+
+  @override
+  String get cloudflareProtectionDetected => 'Cloudflare protection detected for this source. Solve the verification challenge to load content.';
+
+  @override
+  String get noBaseUrlToSolveCloudflare => 'No base URL found to solve Cloudflare.';
+
+  @override
+  String get solveCloudflareVerification => 'Solve Cloudflare Verification';
+
+  @override
+  String get solveCloudflareVerifySource => 'Solve Cloudflare / Verify Source';
+
+  @override
+  String get fetching => 'Fetching...';
+
+  @override
+  String get retrySearch => 'Retry Search';
+
+  @override
+  String get switchSourceOrExtension => 'Switch Source / Extension';
+
+  @override
+  String get browseExtensions => 'Browse Extensions';
+
+  @override
+  String get noChaptersFound => 'No chapters found for this source.';
+
+  @override
+  String get noEpisodesFound => 'No episodes found for this source.';
+
+  @override
+  String get providerIndexingHint => 'The provider may still be indexing, or the match might need to be retried.';
+
+  @override
+  String get retryFetching => 'Retry Fetching';
+
+  @override
+  String get batchDownload => 'Batch Download';
+
+  @override
+  String get sortedNewestFirst => 'Sorted Newest First';
+
+  @override
+  String get sortedOldestFirst => 'Sorted Oldest First';
+
+  @override
+  String get episodeViewMode => 'Episode View Mode';
+
+  @override
+  String get sourceGeneric => 'Source';
+
+  @override
+  String get thisWeek => 'This Week';
+
+  @override
+  String get closeSearch => 'Close Search';
+
+  @override
+  String get searchAnime => 'Search Anime';
+
+  @override
+  String get searchAnimeRelease => 'Search anime release...';
+
+  @override
+  String get debridHighBitrateReleases => 'Debrid High-Bitrate Releases';
+
+  @override
+  String get refreshReleases => 'Refresh releases';
+
+  @override
+  String get scrapingToshoAndNyaa => 'Scraping AnimeTosho & Nyaa...';
+
+  @override
+  String get noTorrentReleasesFound => 'No torrent releases found for this episode.';
+
+  @override
+  String get cachedZeroWait => 'Cached (0ms wait)';
+
+  @override
+  String get dualAudio => 'Dual Audio';
+
+  @override
+  String get openDetailsNoPlay => 'Open Details (No Play)';
+
+  @override
+  String get removeFromHistory => 'Remove from History';
+
+  @override
+  String get fixSource => 'Fix Source';
+
+  @override
+  String get removedFromHistory => 'Removed from history';
+
+  @override
+  String get sourcePreferenceUpdated => 'Source preference updated! Try playing again.';
+
+  @override
+  String get logOut => 'Log Out';
+
+  @override
+  String get commentAccounts => 'Comment Accounts';
+
+  @override
+  String get connectMore => 'CONNECT MORE';
+
+  @override
+  String get selectEpisodeDiscussion => 'Select Episode Discussion';
+
+  @override
+  String get filterLabel => 'Filter:';
+
+  @override
+  String get allSeries => 'All Series';
+
+  @override
+  String get selectEpisode => 'Select Episode';
+
+  @override
+  String get couldNotLoadDiscussion => 'Could not load discussion';
+
+  @override
+  String get noCommentsYet => 'No comments yet';
+
+  @override
+  String get beFirstToShare => 'Be the first to share your thoughts.';
+
+  @override
+  String get loadMore => 'Load More';
+
+  @override
+  String get signInToJoin => 'Sign in to join the discussion';
+
+  @override
+  String get refreshComments => 'Refresh Comments';
+
+  @override
+  String get signIn => 'Sign In';
+
+  @override
+  String get report => 'Report';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get reply => 'Reply';
+
+  @override
+  String get go => 'Go';
+
+  @override
+  String failedToLoadFeed(String error) {
+    return 'Failed to load feed: $error';
+  }
+
+  @override
+  String failedToLoadSources(String error) {
+    return 'Failed to load sources: $error';
+  }
+
+  @override
+  String errorLoadingSources(String error) {
+    return 'Error loading sources: $error';
+  }
+
+  @override
+  String noActiveSourcesOfType(String type) {
+    return 'No active $type sources';
+  }
+
+  @override
+  String failedToFetchEpisodes(String error) {
+    return 'Failed to fetch episodes: $error';
+  }
+
+  @override
+  String sourceVerificationTitle(String source) {
+    return '$source Verification';
+  }
+
+  @override
+  String verificationCompletedRetrying(String source) {
+    return 'Verification completed for $source! Retrying...';
+  }
+
+  @override
+  String failedToLoadScheduleFrom(String source) {
+    return 'Failed to load schedule from $source';
+  }
+
+  @override
+  String failedToLoadRelease(String error) {
+    return 'Failed to load release: $error';
+  }
+
+  @override
+  String streamingRawRelease(String resolution) {
+    return 'Streaming raw $resolution release via Debrid';
+  }
+
+  @override
+  String uncompressedStreamsVia(String provider) {
+    return 'Uncompressed BDMV & 10-bit HEVC streams via $provider';
+  }
+
+  @override
+  String errorSearchingReleases(String error) {
+    return 'Error searching releases: $error';
+  }
+
+  @override
+  String loginFailed(String error) {
+    return 'Login failed: $error';
+  }
+
+  @override
+  String failedToPost(String error) {
+    return 'Failed to post: $error';
+  }
+
+  @override
+  String connectProvider(String provider) {
+    return 'Connect $provider';
+  }
+
+  @override
+  String logoutConfirmProvider(String provider) {
+    return 'Are you sure you want to log out of $provider?';
+  }
+
+  @override
+  String enterEpisodeNumberRange(int max) {
+    return 'Enter episode number (1 - $max)...';
+  }
+
+  @override
+  String episodeDiscussion(String episode) {
+    return 'Episode $episode Discussion';
+  }
 }

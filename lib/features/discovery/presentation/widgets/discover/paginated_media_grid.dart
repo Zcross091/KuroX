@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shonenx/core/localization/l10n_extension.dart';
 import 'package:shonenx/core/router/app_navigator.dart';
 import 'package:shonenx/core/utils/responsive.dart';
 import 'package:shonenx/shared/providers/ui_prefs_provider.dart';
@@ -71,7 +72,7 @@ class PaginatedMediaGrid extends ConsumerWidget {
       error: (e, _) => Center(child: Text(e.toString())),
       data: (result) {
         if (result == null || result.items.isEmpty) {
-          return const Center(child: Text('No results found'));
+          return Center(child: Text(context.l10n.noResults));
         }
 
         WidgetsBinding.instance.addPostFrameCallback((_) {

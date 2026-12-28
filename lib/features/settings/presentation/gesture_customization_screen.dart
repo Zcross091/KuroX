@@ -27,7 +27,13 @@ class GestureCustomizationScreen extends ConsumerWidget {
 
           // ── Live preview ──
           Center(
-            child: _GestureLivePreview(prefs: prefs),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 320),
+                child: _GestureLivePreview(prefs: prefs),
+              ),
+            ),
           ),
 
           const SizedBox(height: 24),
@@ -131,9 +137,8 @@ class _GestureLivePreview extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
 
-    return SizedBox(
-      width: 320,
-      height: 180,
+    return AspectRatio(
+      aspectRatio: 16 / 9,
       child: Container(
         decoration: BoxDecoration(
           color: cs.surfaceContainerHighest,

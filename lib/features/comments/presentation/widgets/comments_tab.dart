@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shonenx/core/commentum/commentum_auth_service.dart';
+import 'package:shonenx/core/localization/l10n_extension.dart';
 import 'package:shonenx/core/utils/formatting.dart';
 import 'package:shonenx/features/auth/providers/auth_provider.dart';
 import 'package:shonenx/features/comments/presentation/providers/comments_provider.dart';
@@ -108,7 +109,7 @@ class _CommentsTabWidgetState extends ConsumerState<CommentsTabWidget> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                'Could not obtain access token for ${provider.displayName}.',
+                context.l10n.couldNotObtainToken(provider.displayName),
               ),
             ),
           );
@@ -116,9 +117,9 @@ class _CommentsTabWidgetState extends ConsumerState<CommentsTabWidget> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Login failed: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(context.l10n.loginFailed(e.toString()))),
+        );
       }
     }
   }
@@ -150,9 +151,9 @@ class _CommentsTabWidgetState extends ConsumerState<CommentsTabWidget> {
       setState(() => _replyingTo = null);
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Failed to post: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(context.l10n.failedToPost(e.toString()))),
+        );
       }
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
@@ -166,12 +167,15 @@ class _CommentsTabWidgetState extends ConsumerState<CommentsTabWidget> {
   ) {
     AppDialog.show(
       context: context,
-      title: 'Log Out',
+      title: context.l10n.logOut,
       child: Text(
-        'Are you sure you want to log out of ${provider.displayName}?',
+        context.l10n.logoutConfirmProvider(provider.displayName),
       ),
       actions: [
-        TextButton(onPressed: () => context.pop(), child: const Text('Cancel')),
+        TextButton(
+          onPressed: () => context.pop(),
+          child: Text(context.l10n.cancel),
+        ),
         FilledButton(
           style: FilledButton.styleFrom(
             backgroundColor: Theme.of(context).colorScheme.error,
@@ -183,7 +187,7 @@ class _CommentsTabWidgetState extends ConsumerState<CommentsTabWidget> {
             await authService.signOut(provider);
             setState(() {});
           },
-          child: const Text('Log Out'),
+          child: Text(context.l10n.logOut),
         ),
       ],
     );
@@ -201,7 +205,7 @@ class _CommentsTabWidgetState extends ConsumerState<CommentsTabWidget> {
 
     AppBottomSheet.show(
       context: context,
-      title: 'Comment Accounts',
+      title: context.l10n.commentAccounts,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -313,7 +317,7 @@ class _CommentsTabWidgetState extends ConsumerState<CommentsTabWidget> {
                               color: cs.onSurfaceVariant.withValues(alpha: 0.6),
                             ),
                             splashRadius: 18,
-                            tooltip: 'Log Out',
+                            tooltip: context.l10n.logOut,
                             onPressed: () =>
                                 _confirmLogout(context, authService, p),
                           ),
@@ -333,7 +337,7 @@ class _CommentsTabWidgetState extends ConsumerState<CommentsTabWidget> {
             Padding(
               padding: const EdgeInsets.only(left: 4, top: 8, bottom: 8),
               child: Text(
-                'CONNECT MORE',
+                context.l10n.connectMore,
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
@@ -368,7 +372,7 @@ class _CommentsTabWidgetState extends ConsumerState<CommentsTabWidget> {
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
-                          'Connect ${provider.displayName}',
+                          context.l10n.connectProvider(provider.displayName),
                           style: TextStyle(
                             fontWeight: FontWeight.w500,
                             fontSize: 14,
@@ -399,7 +403,7 @@ class _CommentsTabWidgetState extends ConsumerState<CommentsTabWidget> {
 
     AppBottomSheet.show(
       context: context,
-      title: 'Select Episode Discussion',
+      title: context.l10n.selectEpisodeDiscussion,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -412,7 +416,7 @@ class _CommentsTabWidgetState extends ConsumerState<CommentsTabWidget> {
                     controller: controller,
                     keyboardType: TextInputType.number,
                     decoration: InputDecoration(
-                      hintText: 'Enter episode number (1 - $maxEps)...',
+                      hintText: context.l10n.enterEpisodeNumberRange(maxEps),
                       isDense: true,
                       contentPadding: const EdgeInsets.symmetric(
                         horizontal: 12,
@@ -440,7 +444,7 @@ class _CommentsTabWidgetState extends ConsumerState<CommentsTabWidget> {
                       setState(() => _selectedEpisodeNumber = num);
                     }
                   },
-                  child: const Text('Go'),
+                  child: Text(context.l10n.go),
                 ),
               ],
             ),
@@ -533,7 +537,7 @@ class _CommentsTabWidgetState extends ConsumerState<CommentsTabWidget> {
                 Icon(Icons.filter_list_rounded, size: 16, color: cs.primary),
                 const SizedBox(width: 8),
                 Text(
-                  'Filter:',
+                  context.l10n.filterLabel,
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
@@ -548,7 +552,7 @@ class _CommentsTabWidgetState extends ConsumerState<CommentsTabWidget> {
                       children: [
                         FilterChip(
                           visualDensity: VisualDensity.compact,
-                          label: const Text('All Series'),
+                          label: Text(context.l10n.allSeries),
                           selected: _selectedEpisodeNumber == null,
                           onSelected: (_) {
                             setState(() => _selectedEpisodeNumber = null);
@@ -565,8 +569,10 @@ class _CommentsTabWidgetState extends ConsumerState<CommentsTabWidget> {
                           ),
                           label: Text(
                             _selectedEpisodeNumber != null
-                                ? 'Ep $_selectedEpisodeNumber'
-                                : 'Select Episode',
+                                ? context.l10n.episodeShort(
+                                    '$_selectedEpisodeNumber',
+                                  )
+                                : context.l10n.selectEpisode,
                           ),
                           onPressed: () => _showEpisodePickerSheet(context),
                         ),
@@ -587,7 +593,11 @@ class _CommentsTabWidgetState extends ConsumerState<CommentsTabWidget> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Episode ${formatEpisodeNumber(_selectedEpisodeNumber ?? widget.initialEpisodeNumber)} Discussion',
+                    context.l10n.episodeDiscussion(
+                      formatEpisodeNumber(
+                        _selectedEpisodeNumber ?? widget.initialEpisodeNumber,
+                      ),
+                    ),
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
@@ -614,7 +624,7 @@ class _CommentsTabWidgetState extends ConsumerState<CommentsTabWidget> {
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      'Could not load discussion',
+                      context.l10n.couldNotLoadDiscussion,
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w600,
                       ),
@@ -630,7 +640,7 @@ class _CommentsTabWidgetState extends ConsumerState<CommentsTabWidget> {
                     const SizedBox(height: 16),
                     FilledButton.tonal(
                       onPressed: () => ref.invalidate(commentsProvider(_args)),
-                      child: const Text('Retry'),
+                      child: Text(context.l10n.retry),
                     ),
                   ],
                 ),
@@ -649,14 +659,14 @@ class _CommentsTabWidgetState extends ConsumerState<CommentsTabWidget> {
                       ),
                       const SizedBox(height: 12),
                       Text(
-                        'No comments yet',
+                        context.l10n.noCommentsYet,
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w600,
                         ),
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Be the first to share your thoughts.',
+                        context.l10n.beFirstToShare,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: cs.onSurfaceVariant,
                         ),
@@ -691,7 +701,7 @@ class _CommentsTabWidgetState extends ConsumerState<CommentsTabWidget> {
                                 onPressed: () => ref
                                     .read(commentsProvider(_args).notifier)
                                     .loadMore(),
-                                child: const Text('Load More'),
+                                child: Text(context.l10n.loadMore),
                               ),
                       ),
                     );
@@ -747,7 +757,7 @@ class _CommentsTabWidgetState extends ConsumerState<CommentsTabWidget> {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              'Sign in to join the discussion',
+              context.l10n.signInToJoin,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: cs.onSurfaceVariant,
                 fontWeight: FontWeight.w500,
@@ -762,7 +772,7 @@ class _CommentsTabWidgetState extends ConsumerState<CommentsTabWidget> {
               size: 20,
               color: cs.onSurfaceVariant,
             ),
-            tooltip: 'Refresh Comments',
+            tooltip: context.l10n.refreshComments,
           ),
           const SizedBox(width: 4),
           TextButton(
@@ -775,7 +785,7 @@ class _CommentsTabWidgetState extends ConsumerState<CommentsTabWidget> {
               ref.read(commentumAuthServiceProvider),
             ),
             child: Text(
-              'Sign In',
+              context.l10n.signIn,
               style: TextStyle(fontWeight: FontWeight.w600, color: cs.primary),
             ),
           ),
@@ -826,7 +836,7 @@ class _CommentsTabWidgetState extends ConsumerState<CommentsTabWidget> {
                 Text(
                   hasValidProfile
                       ? profile.username
-                      : (active?.displayName ?? 'Account'),
+                      : (active?.displayName ?? context.l10n.accountFallback),
                   style: theme.textTheme.bodyMedium?.copyWith(
                     fontWeight: FontWeight.w700,
                     color: cs.onSurface,
@@ -835,7 +845,7 @@ class _CommentsTabWidgetState extends ConsumerState<CommentsTabWidget> {
                   overflow: TextOverflow.ellipsis,
                 ),
                 Text(
-                  'Commenting as ${active?.displayName ?? 'AniList'}',
+                  context.l10n.commentingAs(active?.displayName ?? 'AniList'),
                   style: TextStyle(
                     fontSize: 11,
                     color: cs.onSurfaceVariant.withValues(alpha: 0.7),
@@ -852,7 +862,7 @@ class _CommentsTabWidgetState extends ConsumerState<CommentsTabWidget> {
               size: 20,
               color: cs.onSurfaceVariant,
             ),
-            tooltip: 'Refresh Comments',
+            tooltip: context.l10n.refreshComments,
           ),
           const SizedBox(width: 4),
           FilledButton.tonalIcon(
@@ -864,9 +874,9 @@ class _CommentsTabWidgetState extends ConsumerState<CommentsTabWidget> {
             ),
             onPressed: () => _showAccountSelectorSheet(authService),
             icon: const Icon(Icons.swap_horiz_rounded, size: 18),
-            label: const Text(
-              'Switch',
-              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+            label: Text(
+              context.l10n.switchAccount,
+              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
             ),
           ),
         ],
@@ -955,12 +965,18 @@ class _CommentsTabWidgetState extends ConsumerState<CommentsTabWidget> {
                             ),
                           ),
                           const SizedBox(width: 12),
-                          const Row(
+                          Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(Icons.chat_bubble_outline_rounded, size: 13),
-                              SizedBox(width: 4),
-                              Text('Reply', style: TextStyle(fontSize: 11)),
+                              const Icon(
+                                Icons.chat_bubble_outline_rounded,
+                                size: 13,
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                context.l10n.reply,
+                                style: const TextStyle(fontSize: 11),
+                              ),
                             ],
                           ),
                         ],

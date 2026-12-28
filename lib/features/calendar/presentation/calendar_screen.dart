@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shonenx/core/localization/l10n_extension.dart';
 import 'package:shonenx/features/calendar/presentation/widgets/calendar_day_row.dart';
 import 'package:shonenx/features/calendar/presentation/widgets/calendar_source_selector.dart';
 import 'package:shonenx/features/calendar/presentation/widgets/calendar_week_header.dart';
@@ -54,7 +55,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
         weekStart.day == currentWeekMonday.day;
 
     return AppScaffold(
-      title: 'Airing Calendar',
+      title: context.l10n.airingCalendar,
       actions: [
         Material(
           color: cs.surfaceContainerHighest.withValues(alpha: 0.4),
@@ -101,7 +102,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
         if (!isCurrentWeek)
           IconButton(
             icon: const Icon(Icons.today_rounded, size: 20),
-            tooltip: 'This Week',
+            tooltip: context.l10n.thisWeek,
             visualDensity: VisualDensity.compact,
             onPressed: () {
               ref.read(selectedWeekStartProvider.notifier).jumpToCurrentWeek();
@@ -112,7 +113,9 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
             _isSearchOpen ? Icons.close_rounded : Icons.search_rounded,
             size: 20,
           ),
-          tooltip: _isSearchOpen ? 'Close Search' : 'Search Anime',
+          tooltip: _isSearchOpen
+              ? context.l10n.closeSearch
+              : context.l10n.searchAnime,
           visualDensity: VisualDensity.compact,
           onPressed: () {
             setState(() {
@@ -138,7 +141,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                   ref.read(calendarSearchQueryProvider.notifier).setQuery(val);
                 },
                 decoration: InputDecoration(
-                  hintText: 'Search anime release...',
+                  hintText: context.l10n.searchAnimeRelease,
                   prefixIcon: const Icon(Icons.search_rounded, size: 18),
                   suffixIcon: _searchController.text.isNotEmpty
                       ? IconButton(
@@ -203,7 +206,9 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                         ),
                         const SizedBox(height: 12),
                         Text(
-                          'Failed to load schedule from ${prefs.source.displayName}',
+                          context.l10n.failedToLoadScheduleFrom(
+                            prefs.source.displayName,
+                          ),
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 14,
@@ -223,7 +228,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                             );
                           },
                           icon: const Icon(Icons.refresh_rounded, size: 16),
-                          label: const Text('Retry'),
+                          label: Text(context.l10n.retry),
                         ),
                       ],
                     ),

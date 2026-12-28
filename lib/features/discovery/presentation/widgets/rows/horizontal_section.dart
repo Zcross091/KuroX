@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shonenx/core/localization/l10n_extension.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 class HorizontalSection<T> extends StatelessWidget {
@@ -30,7 +31,7 @@ class HorizontalSection<T> extends StatelessWidget {
     required this.itemBuilder,
     required this.height,
     this.gap,
-    this.emptyText = 'No data found',
+    this.emptyText = '',
     this.emptyWidget,
     this.onMoreTap,
     this.skeletonItemBuilder,
@@ -122,13 +123,15 @@ class HorizontalSection<T> extends StatelessWidget {
                     SizedBox(width: gap ?? 10.0),
               ),
             ),
-            error: (e, _) => Center(child: Text('Error: $e')),
+            error: (e, _) => Center(child: Text('${context.l10n.error}: $e')),
             data: (items) {
               if (items.isEmpty) {
                 return emptyWidget ??
                     Center(
                       child: Text(
-                        emptyText,
+                        emptyText.isEmpty
+                            ? context.l10n.noDataFound
+                            : emptyText,
                         style: TextStyle(color: Colors.grey[600]),
                       ),
                     );

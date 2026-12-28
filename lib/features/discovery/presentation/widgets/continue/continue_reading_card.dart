@@ -153,9 +153,11 @@ class _ContinueReadingItemState extends ConsumerState<ContinueReadingItem>
     final currentTextScale = MediaQuery.of(context).textScaler.scale(1.0);
     final scaleFactor = layout.width / baseLayout.width;
     final normalizedCard = MediaQuery(
-      data: MediaQuery.of(
-        context,
-      ).copyWith(textScaler: TextScaler.linear(currentTextScale / scaleFactor)),
+      data: MediaQuery.of(context).copyWith(
+        textScaler: TextScaler.linear(
+          (currentTextScale / scaleFactor).clamp(0.5, 1.5).toDouble(),
+        ),
+      ),
       child: card,
     );
 

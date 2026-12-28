@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shonenx/core/localization/l10n_extension.dart';
 import 'package:shonenx/core/router/app_navigator.dart';
 import 'package:shonenx/features/discovery/domain/models/home_section.dart';
 import 'package:shonenx/features/discovery/presentation/widgets/cards/media_card.dart';
@@ -137,10 +138,12 @@ class HomeScreen extends ConsumerWidget {
                   builder: (context, emptyRef, _) {
                     final prefs = emptyRef.watch(discoveryPrefsProvider);
                     if (prefs.mode != MetadataMode.source) {
-                      return const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 40),
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 40),
                         child: Center(
-                          child: Text('No active sections or sources'),
+                          child: Text(
+                            context.l10n.noActiveSectionsOrSources,
+                          ),
                         ),
                       );
                     }
@@ -152,14 +155,14 @@ class HomeScreen extends ConsumerWidget {
                       availableMangaSourcesProvider,
                     );
                     if (animeSources.isLoading || mangaSources.isLoading) {
-                      return const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 48),
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 48),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            CircularProgressIndicator(strokeWidth: 2),
-                            SizedBox(height: 12),
-                            Text('Loading sources...'),
+                            const CircularProgressIndicator(strokeWidth: 2),
+                            const SizedBox(height: 12),
+                            Text(context.l10n.loadingSources),
                           ],
                         ),
                       );
@@ -175,8 +178,8 @@ class HomeScreen extends ConsumerWidget {
                         children: [
                           Text(
                             prefs.activeSources.isEmpty
-                                ? 'No discovery sources selected.'
-                                : 'No sources available for your selection yet.',
+                                ? context.l10n.noDiscoverySourcesSelected
+                                : context.l10n.noSourcesAvailableYet,
                             textAlign: TextAlign.center,
                           ),
                           const SizedBox(height: 12),
@@ -188,7 +191,7 @@ class HomeScreen extends ConsumerWidget {
                               useRootNavigator: true,
                               builder: (_) => const DiscoveryModeSheet(),
                             ),
-                            child: const Text('Select Sources'),
+                            child: Text(context.l10n.selectSources),
                           ),
                         ],
                       ),
@@ -278,7 +281,7 @@ class HomeScreen extends ConsumerWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                        'Welcome back',
+                        context.l10n.welcomeBack,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.labelLarge?.copyWith(
@@ -308,7 +311,7 @@ class HomeScreen extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             _HeaderButton(
-              tooltip: 'Star KuroX on GitHub',
+              tooltip: context.l10n.starOnGitHub,
               icon: Icons.star_rounded,
               iconColor: Colors.amber.shade400,
               onTap: () => StarRepoSheet.show(context),
@@ -328,7 +331,7 @@ class HomeScreen extends ConsumerWidget {
                 final isTracker = mode == MetadataMode.tracker;
 
                 return _HeaderButton(
-                  tooltip: 'Discovery Mode',
+                  tooltip: context.l10n.discoveryMode,
                   onTap: () => showModalBottomSheet(
                     context: context,
                     isScrollControlled: true,
@@ -345,13 +348,13 @@ class HomeScreen extends ConsumerWidget {
             ),
             const SizedBox(width: 8),
             _HeaderButton(
-              tooltip: 'Airing Calendar',
+              tooltip: context.l10n.airingCalendar,
               onTap: () => context.pushCalendar(),
               icon: Icons.calendar_month_outlined,
             ),
             const SizedBox(width: 8),
             _HeaderButton(
-              tooltip: 'Settings',
+              tooltip: context.l10n.settings,
               onTap: () => context.pushSettings(),
               icon: Icons.settings_outlined,
             ),
@@ -448,13 +451,13 @@ class _HomeFeedSectionRowState extends ConsumerState<HomeFeedSectionRow>
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Personalize Your Recommendations',
+                            context.l10n.personalizeRecommendations,
                             style: Theme.of(context).textTheme.titleSmall
                                 ?.copyWith(fontWeight: FontWeight.bold),
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            'Tap ❤️ or set status to "Completed" on any anime to train your recommendations.',
+                            context.l10n.personalizeRecommendationsHint,
                             style: Theme.of(context).textTheme.bodySmall
                                 ?.copyWith(
                                   color: Theme.of(context)

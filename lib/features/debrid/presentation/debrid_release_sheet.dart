@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shonenx/core/localization/l10n_extension.dart';
 import 'package:shonenx/features/debrid/domain/models/torrent_release.dart';
 import 'package:shonenx/features/debrid/providers/debrid_provider.dart';
 import 'package:shonenx/features/player/providers/player_controller.dart';
@@ -53,6 +54,7 @@ class _DebridReleaseSheetState extends ConsumerState<DebridReleaseSheet> {
     setState(() => _loadingRelease = release);
     final nav = Navigator.of(context);
     final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
 
     try {
       await widget.controller.loadDebridStream(release);
@@ -60,7 +62,7 @@ class _DebridReleaseSheetState extends ConsumerState<DebridReleaseSheet> {
         nav.pop();
         messenger.showSnackBar(
           SnackBar(
-            content: Text('Streaming raw ${release.resolution} release via Debrid'),
+            content: Text(l10n.streamingRawRelease(release.resolution)),
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -70,7 +72,7 @@ class _DebridReleaseSheetState extends ConsumerState<DebridReleaseSheet> {
         setState(() => _loadingRelease = null);
         messenger.showSnackBar(
           SnackBar(
-            content: Text('Failed to load release: $e'),
+            content: Text(l10n.failedToLoadRelease(e.toString())),
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -115,13 +117,15 @@ class _DebridReleaseSheetState extends ConsumerState<DebridReleaseSheet> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Debrid High-Bitrate Releases',
+                        context.l10n.debridHighBitrateReleases,
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                       Text(
-                        'Uncompressed BDMV & 10-bit HEVC streams via ${config.provider.displayName}',
+                        context.l10n.uncompressedStreamsVia(
+                          config.provider.displayName,
+                        ),
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: cs.onSurfaceVariant,
                         ),
@@ -131,7 +135,7 @@ class _DebridReleaseSheetState extends ConsumerState<DebridReleaseSheet> {
                 ),
                 IconButton(
                   icon: const Icon(Icons.refresh_rounded),
-                  tooltip: 'Refresh releases',
+                  tooltip: context.l10n.refreshReleases,
                   onPressed: _isLoading ? null : _loadReleases,
                 ),
               ],
@@ -140,13 +144,13 @@ class _DebridReleaseSheetState extends ConsumerState<DebridReleaseSheet> {
           const Divider(height: 1),
           Expanded(
             child: _isLoading
-                ? const Center(
+                ? Center(
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        CircularProgressIndicator(),
-                        SizedBox(height: 12),
-                        Text('Scraping AnimeTosho & Nyaa...'),
+                        const CircularProgressIndicator(),
+                        const SizedBox(height: 12),
+                        Text(context.l10n.scrapingToshoAndNyaa),
                       ],
                     ),
                   )
@@ -155,7 +159,7 @@ class _DebridReleaseSheetState extends ConsumerState<DebridReleaseSheet> {
                         child: Padding(
                           padding: const EdgeInsets.all(24.0),
                           child: Text(
-                            'Error searching releases: $_error',
+                            context.l10n.errorSearchingReleases(_error!),
                             textAlign: TextAlign.center,
                             style: TextStyle(color: cs.error),
                           ),
@@ -174,7 +178,9 @@ class _DebridReleaseSheetState extends ConsumerState<DebridReleaseSheet> {
                                     color: cs.onSurfaceVariant.withValues(alpha: 0.5),
                                   ),
                                   const SizedBox(height: 12),
-                                  const Text('No torrent releases found for this episode.'),
+                                  Text(
+                                    context.l10n.noTorrentReleasesFound,
+                                  ),
                                 ],
                               ),
                             ),
@@ -242,18 +248,18 @@ class _DebridReleaseSheetState extends ConsumerState<DebridReleaseSheet> {
                                               color: Colors.green.withValues(alpha: 0.6),
                                             ),
                                           ),
-                                          child: const Row(
+                                          child: Row(
                                             mainAxisSize: MainAxisSize.min,
                                             children: [
-                                              Icon(
+                                              const Icon(
                                                 Icons.bolt_rounded,
                                                 size: 10,
                                                 color: Colors.greenAccent,
                                               ),
-                                              SizedBox(width: 2),
+                                              const SizedBox(width: 2),
                                               Text(
-                                                'Cached (0ms wait)',
-                                                style: TextStyle(
+                                                context.l10n.cachedZeroWait,
+                                                style: const TextStyle(
                                                   fontSize: 10,
                                                   fontWeight: FontWeight.bold,
                                                   color: Colors.greenAccent,
@@ -272,9 +278,9 @@ class _DebridReleaseSheetState extends ConsumerState<DebridReleaseSheet> {
                                             color: Colors.indigo.withValues(alpha: 0.2),
                                             borderRadius: BorderRadius.circular(4),
                                           ),
-                                          child: const Text(
-                                            'Dual Audio',
-                                            style: TextStyle(
+                                          child: Text(
+                                            context.l10n.dualAudio,
+                                            style: const TextStyle(
                                               fontSize: 10,
                                               fontWeight: FontWeight.bold,
                                               color: Colors.lightBlueAccent,

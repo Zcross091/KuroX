@@ -282,8 +282,9 @@ class AppTheme {
       TargetPlatform.android: AppPageTransition(),
       TargetPlatform.linux: AppPageTransition(),
       TargetPlatform.windows: AppPageTransition(),
-      TargetPlatform.iOS: AppPageTransition(),
-      TargetPlatform.macOS: AppPageTransition(),
+      // Keep native swipe-back / interactive pop on Apple platforms.
+      TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+      TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
       TargetPlatform.fuchsia: AppPageTransition(),
     },
   );

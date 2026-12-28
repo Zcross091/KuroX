@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:shonenx/core/localization/l10n_extension.dart';
 import 'package:shonenx/core/router/app_navigator.dart';
 import 'package:shonenx/core/utils/responsive.dart';
 import 'package:shonenx/features/discovery/domain/media_args.dart';
@@ -143,7 +144,7 @@ class _EpisodeListPanelState extends ConsumerState<EpisodeListPanel> {
       backgroundColor: Colors.transparent,
       builder: (sheetContext) {
         return AppBottomSheet(
-          title: 'Select Source / Extension',
+          title: context.l10n.selectSourceOrExtension,
           child: SourceSelectorList(
             availableSources: availableSources,
             currentSource: currentPref?.sourceInfo,
@@ -254,9 +255,9 @@ class _EpisodeListPanelState extends ConsumerState<EpisodeListPanel> {
                 Text(
                   progressMsg,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
-                    color: Colors.white70,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -290,8 +291,8 @@ class _EpisodeListPanelState extends ConsumerState<EpisodeListPanel> {
                 const SizedBox(height: 16),
                 Text(
                   isCfError
-                      ? 'Cloudflare protection detected for this source. Solve the verification challenge to load content.'
-                      : 'Failed to fetch episodes: $e',
+                      ? context.l10n.cloudflareProtectionDetected
+                      : context.l10n.failedToFetchEpisodes(e.toString()),
                   textAlign: TextAlign.center,
                   style: Theme.of(
                     context,
@@ -321,14 +322,20 @@ class _EpisodeListPanelState extends ConsumerState<EpisodeListPanel> {
                               final solved = await CFClient.solveForUrl(
                                 context,
                                 url,
-                                title:
-                                    '${currentSource?.name ?? "Source"} Verification',
+                                title: context.l10n.sourceVerificationTitle(
+                                  currentSource?.name ??
+                                      context.l10n.sourceGeneric,
+                                ),
                               );
                               if (solved && context.mounted) {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
                                     content: Text(
-                                      'Verification completed for ${currentSource?.name ?? "source"}! Retrying...',
+                                      context.l10n
+                                          .verificationCompletedRetrying(
+                                            currentSource?.name ??
+                                                context.l10n.sourceGeneric,
+                                          ),
                                     ),
                                   ),
                                 );
@@ -336,16 +343,16 @@ class _EpisodeListPanelState extends ConsumerState<EpisodeListPanel> {
                               }
                             } else {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
+                                SnackBar(
                                   content: Text(
-                                    'No base URL found to solve Cloudflare.',
+                                    context.l10n.noBaseUrlToSolveCloudflare,
                                   ),
                                 ),
                               );
                             }
                           },
                     icon: const Icon(Icons.verified_user_rounded),
-                    label: const Text('Solve Cloudflare Verification'),
+                    label: Text(context.l10n.solveCloudflareVerification),
                   ),
                   const SizedBox(height: 8),
                 ],
@@ -363,17 +370,19 @@ class _EpisodeListPanelState extends ConsumerState<EpisodeListPanel> {
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
                           : const Icon(Icons.refresh_rounded),
-                      label: Text(isBusy ? 'Fetching...' : 'Retry Search'),
+                      label: Text(
+                        isBusy ? context.l10n.fetching : context.l10n.retrySearch,
+                      ),
                     ),
                     OutlinedButton.icon(
                       onPressed: () => _showSourceSelector(context, matchArgs),
                       icon: const Icon(Icons.swap_horiz_rounded),
-                      label: const Text('Switch Source / Extension'),
+                      label: Text(context.l10n.switchSourceOrExtension),
                     ),
                     TextButton.icon(
                       onPressed: () => context.pushSettingsExtensions(),
                       icon: const Icon(Icons.extension_rounded),
-                      label: const Text('Browse Extensions'),
+                      label: Text(context.l10n.browseExtensions),
                     ),
                   ],
                 ),
@@ -402,8 +411,8 @@ class _EpisodeListPanelState extends ConsumerState<EpisodeListPanel> {
                   const SizedBox(height: 16),
                   Text(
                     widget.media.type == MediaType.MANGA
-                        ? 'No chapters found for this source.'
-                        : 'No episodes found for this source.',
+                        ? context.l10n.noChaptersFound
+                        : context.l10n.noEpisodesFound,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w600,
                     ),
@@ -411,7 +420,7 @@ class _EpisodeListPanelState extends ConsumerState<EpisodeListPanel> {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'The provider may still be indexing, or the match might need to be retried.',
+                    context.l10n.providerIndexingHint,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
@@ -421,18 +430,22 @@ class _EpisodeListPanelState extends ConsumerState<EpisodeListPanel> {
                     const SizedBox(height: 12),
                     OutlinedButton.icon(
                       icon: const Icon(Icons.security_rounded, size: 18),
-                      label: const Text('Solve Cloudflare / Verify Source'),
+                      label: Text(context.l10n.solveCloudflareVerifySource),
                       onPressed: () async {
                         final solved = await CFClient.solveForUrl(
                           context,
                           state.source.baseUrl!,
-                          title: '${state.source.name} Verification',
+                          title: context.l10n.sourceVerificationTitle(
+                            state.source.name,
+                          ),
                         );
                         if (solved && context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
                               content: Text(
-                                'Verification completed for ${state.source.name}! Retrying...',
+                                context.l10n.verificationCompletedRetrying(
+                                  state.source.name,
+                                ),
                               ),
                             ),
                           );
@@ -456,17 +469,21 @@ class _EpisodeListPanelState extends ConsumerState<EpisodeListPanel> {
                                 child: CircularProgressIndicator(strokeWidth: 2),
                               )
                             : const Icon(Icons.refresh_rounded),
-                        label: Text(isBusy ? 'Fetching...' : 'Retry Fetching'),
+                        label: Text(
+                          isBusy
+                              ? context.l10n.fetching
+                              : context.l10n.retryFetching,
+                        ),
                       ),
                       OutlinedButton.icon(
                         onPressed: () => _showSourceSelector(context, matchArgs),
                         icon: const Icon(Icons.swap_horiz_rounded),
-                        label: const Text('Switch Source / Extension'),
+                        label: Text(context.l10n.switchSourceOrExtension),
                       ),
                       TextButton.icon(
                         onPressed: () => context.pushSettingsExtensions(),
                         icon: const Icon(Icons.extension_rounded),
-                        label: const Text('Browse Extensions'),
+                        label: Text(context.l10n.browseExtensions),
                       ),
                     ],
                   ),
@@ -747,7 +764,7 @@ class _EpisodeListPanelState extends ConsumerState<EpisodeListPanel> {
                               ),
                               iconSize: 20,
                               color: cs.primary,
-                              tooltip: 'Batch Download',
+                              tooltip: context.l10n.batchDownload,
                             ),
                           _ViewModeToggle(
                             current: viewMode,
@@ -770,8 +787,8 @@ class _EpisodeListPanelState extends ConsumerState<EpisodeListPanel> {
                           ),
                           iconSize: 18,
                           tooltip: _descending
-                              ? 'Sorted Newest First'
-                              : 'Sorted Oldest First',
+                              ? context.l10n.sortedNewestFirst
+                              : context.l10n.sortedOldestFirst,
                         ),
                       ],
                     ),
@@ -1200,7 +1217,7 @@ class _ViewModeToggle extends StatelessWidget {
       child: PopupMenuButton<EpisodeViewMode>(
         initialValue: current,
         onSelected: onChanged,
-        tooltip: 'Episode View Mode',
+        tooltip: context.l10n.episodeViewMode,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(GlobalUI.uiRoundness),
         ),

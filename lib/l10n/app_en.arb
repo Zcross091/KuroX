@@ -5,7 +5,9 @@
     "description": "The name of the application"
   },
   "settings": "Settings",
-  "@settings": { "description": "Settings screen title" },
+  "@settings": {
+    "description": "Settings screen title"
+  },
   "appearance": "Appearance",
   "player": "Player",
   "reader": "Reader",
@@ -95,8 +97,12 @@
   "@pageOf": {
     "description": "Page indicator accessibility label",
     "placeholders": {
-      "current": { "type": "int" },
-      "total": { "type": "int" }
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "searchHint": "Search anime or manga...",
@@ -119,5 +125,243 @@
   "shellHaptics": "Haptic Feedback",
   "shellHapticsSubtitle": "Vibrate when interacting with navigation",
   "shellResetDone": "Shell reset to default",
-  "reorder": "Reorder"
+  "reorder": "Reorder",
+  "noActiveSectionsOrSources": "No active sections or sources",
+  "loadingSources": "Loading sources...",
+  "noDiscoverySourcesSelected": "No discovery sources selected.",
+  "noSourcesAvailableYet": "No sources available for your selection yet.",
+  "selectSources": "Select Sources",
+  "welcomeBack": "Welcome back",
+  "starOnGitHub": "Star KuroX on GitHub",
+  "discoveryMode": "Discovery Mode",
+  "airingCalendar": "Airing Calendar",
+  "personalizeRecommendations": "Personalize Your Recommendations",
+  "personalizeRecommendationsHint": "Tap ❤️ or set status to \"Completed\" on any anime to train your recommendations.",
+  "noCategoriesAvailable": "No categories available",
+  "loadingGenreCategory": "Loading Genre Category",
+  "loadingExtensionSource": "Loading Extension Source",
+  "noActiveSourcesFound": "No active sources found. Enable extensions in settings.",
+  "enableExtensionSources": "Enable extension sources in Discovery settings.",
+  "noDataFound": "No data found",
+  "selectSourceOrExtension": "Select Source / Extension",
+  "cloudflareProtectionDetected": "Cloudflare protection detected for this source. Solve the verification challenge to load content.",
+  "noBaseUrlToSolveCloudflare": "No base URL found to solve Cloudflare.",
+  "solveCloudflareVerification": "Solve Cloudflare Verification",
+  "solveCloudflareVerifySource": "Solve Cloudflare / Verify Source",
+  "fetching": "Fetching...",
+  "retrySearch": "Retry Search",
+  "switchSourceOrExtension": "Switch Source / Extension",
+  "browseExtensions": "Browse Extensions",
+  "noChaptersFound": "No chapters found for this source.",
+  "noEpisodesFound": "No episodes found for this source.",
+  "providerIndexingHint": "The provider may still be indexing, or the match might need to be retried.",
+  "retryFetching": "Retry Fetching",
+  "batchDownload": "Batch Download",
+  "sortedNewestFirst": "Sorted Newest First",
+  "sortedOldestFirst": "Sorted Oldest First",
+  "episodeViewMode": "Episode View Mode",
+  "sourceGeneric": "Source",
+  "thisWeek": "This Week",
+  "closeSearch": "Close Search",
+  "searchAnime": "Search Anime",
+  "searchAnimeRelease": "Search anime release...",
+  "debridHighBitrateReleases": "Debrid High-Bitrate Releases",
+  "refreshReleases": "Refresh releases",
+  "scrapingToshoAndNyaa": "Scraping AnimeTosho & Nyaa...",
+  "noTorrentReleasesFound": "No torrent releases found for this episode.",
+  "cachedZeroWait": "Cached (0ms wait)",
+  "dualAudio": "Dual Audio",
+  "openDetailsNoPlay": "Open Details (No Play)",
+  "removeFromHistory": "Remove from History",
+  "fixSource": "Fix Source",
+  "removedFromHistory": "Removed from history",
+  "sourcePreferenceUpdated": "Source preference updated! Try playing again.",
+  "logOut": "Log Out",
+  "commentAccounts": "Comment Accounts",
+  "connectMore": "CONNECT MORE",
+  "selectEpisodeDiscussion": "Select Episode Discussion",
+  "filterLabel": "Filter:",
+  "allSeries": "All Series",
+  "selectEpisode": "Select Episode",
+  "couldNotLoadDiscussion": "Could not load discussion",
+  "noCommentsYet": "No comments yet",
+  "beFirstToShare": "Be the first to share your thoughts.",
+  "loadMore": "Load More",
+  "signInToJoin": "Sign in to join the discussion",
+  "refreshComments": "Refresh Comments",
+  "signIn": "Sign In",
+  "report": "Report",
+  "delete": "Delete",
+  "reply": "Reply",
+  "go": "Go",
+  "failedToLoadFeed": "Failed to load feed: {error}",
+  "@failedToLoadFeed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "failedToLoadSources": "Failed to load sources: {error}",
+  "@failedToLoadSources": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "errorLoadingSources": "Error loading sources: {error}",
+  "@errorLoadingSources": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "noActiveSourcesOfType": "No active {type} sources",
+  "@noActiveSourcesOfType": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "failedToFetchEpisodes": "Failed to fetch episodes: {error}",
+  "@failedToFetchEpisodes": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "sourceVerificationTitle": "{source} Verification",
+  "@sourceVerificationTitle": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationCompletedRetrying": "Verification completed for {source}! Retrying...",
+  "@verificationCompletedRetrying": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "failedToLoadScheduleFrom": "Failed to load schedule from {source}",
+  "@failedToLoadScheduleFrom": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "failedToLoadRelease": "Failed to load release: {error}",
+  "@failedToLoadRelease": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "streamingRawRelease": "Streaming raw {resolution} release via Debrid",
+  "@streamingRawRelease": {
+    "placeholders": {
+      "resolution": {
+        "type": "String"
+      }
+    }
+  },
+  "uncompressedStreamsVia": "Uncompressed BDMV & 10-bit HEVC streams via {provider}",
+  "@uncompressedStreamsVia": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "errorSearchingReleases": "Error searching releases: {error}",
+  "@errorSearchingReleases": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "loginFailed": "Login failed: {error}",
+  "@loginFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "failedToPost": "Failed to post: {error}",
+  "@failedToPost": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "connectProvider": "Connect {provider}",
+  "@connectProvider": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "logoutConfirmProvider": "Are you sure you want to log out of {provider}?",
+  "@logoutConfirmProvider": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "enterEpisodeNumberRange": "Enter episode number (1 - {max})...",
+  "@enterEpisodeNumberRange": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "episodeDiscussion": "Episode {episode} Discussion",
+  "@episodeDiscussion": {
+    "placeholders": {
+      "episode": {
+        "type": "String"
+      }
+    }
+  },
+  "accountFallback": "Account",
+  "switchAccount": "Switch",
+  "couldNotObtainToken": "Could not obtain access token for {provider}.",
+  "@couldNotObtainToken": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "commentingAs": "Commenting as {provider}",
+  "@commentingAs": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "episodeShort": "Ep {episode}",
+  "@episodeShort": {
+    "placeholders": {
+      "episode": {
+        "type": "String"
+      }
+    }
+  }
 }

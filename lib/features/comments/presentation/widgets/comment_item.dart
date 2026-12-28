@@ -1,5 +1,6 @@
 import 'package:commentum_client/commentum_client.dart';
 import 'package:flutter/material.dart';
+import 'package:shonenx/core/localization/l10n_extension.dart';
 
 class CommentItem extends StatelessWidget {
   final Comment comment;
@@ -200,9 +201,9 @@ class CommentItem extends StatelessWidget {
                         foregroundColor: cs.onSurfaceVariant,
                       ),
                       onPressed: () => onReply(comment),
-                      child: const Text(
-                        'Reply',
-                        style: TextStyle(
+                      child: Text(
+                        context.l10n.reply,
+                        style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                         ),
@@ -226,14 +227,14 @@ class CommentItem extends StatelessWidget {
                           if (val == 'delete') onDelete(comment);
                         },
                         itemBuilder: (context) => [
-                          const PopupMenuItem(
+                          PopupMenuItem(
                             value: 'report',
-                            child: Text('Report'),
+                            child: Text(context.l10n.report),
                           ),
                           if (canDelete)
-                            const PopupMenuItem(
+                            PopupMenuItem(
                               value: 'delete',
-                              child: Text('Delete'),
+                              child: Text(context.l10n.delete),
                             ),
                         ],
                       ),

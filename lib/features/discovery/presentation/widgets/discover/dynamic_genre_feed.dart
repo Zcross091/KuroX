@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shonenx/core/localization/l10n_extension.dart';
 import 'package:shonenx/core/router/app_navigator.dart';
 import 'package:shonenx/shared/providers/ui_prefs_provider.dart';
 import 'package:shonenx/features/discovery/presentation/widgets/cards/media_card.dart';
@@ -34,7 +35,7 @@ class DynamicGenreFeed extends ConsumerWidget {
     return genresState.when(
       data: (genres) {
         if (genres.isEmpty && !hasSignals) {
-          return const Center(child: Text('No categories available'));
+          return Center(child: Text(context.l10n.noCategoriesAvailable));
         }
 
         final totalCount = genres.length + (hasSignals ? 1 : 0);
@@ -75,7 +76,7 @@ class DynamicGenreFeed extends ConsumerWidget {
             itemCount: 3,
             itemBuilder: (context, index) {
               return HorizontalSection<UnifiedMedia>(
-                title: 'Loading Genre Category',
+                title: context.l10n.loadingGenreCategory,
                 height: height,
                 data: const AsyncValue.loading(),
                 itemBuilder: (_, __) => const SizedBox.shrink(),
@@ -96,7 +97,8 @@ class DynamicGenreFeed extends ConsumerWidget {
           ),
         );
       },
-      error: (e, _) => Center(child: Text('Failed to load feed: $e')),
+      error: (e, _) =>
+          Center(child: Text(context.l10n.failedToLoadFeed(e.toString()))),
     );
   }
 }

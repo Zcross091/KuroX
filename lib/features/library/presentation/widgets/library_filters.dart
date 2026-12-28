@@ -11,38 +11,57 @@ class LibraryFiltersWidget extends ConsumerWidget {
     final theme = Theme.of(context);
     final viewState = ref.watch(libraryViewStateProvider);
 
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: TrackedStatus.values
-            .where((s) => s != TrackedStatus.unknown)
-            .map((status) {
-          final isActive = viewState.status == status;
-          return Padding(
-            padding: const EdgeInsets.only(right: 8.0),
-            child: ChoiceChip(
-              label: Text(
-                status.getLabelForMedia(viewState.mediaType),
-                style: TextStyle(
-                  color: isActive
-                      ? theme.colorScheme.onSecondaryContainer
-                      : theme.colorScheme.onSurface,
-                ),
-              ),
-              selected: isActive,
-              selectedColor: theme.colorScheme.secondaryContainer,
-              checkmarkColor: theme.colorScheme.onSecondaryContainer,
-              onSelected: (selected) {
-                if (selected) {
-                  ref.read(libraryViewStateProvider.notifier).setStatus(status);
-                }
-              },
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        const horizontalPadding = 16.0;
+        final minRowWidth =
+            (constraints.maxWidth - horizontalPadding * 2).clamp(
+          0.0,
+          double.infinity,
+        ).toDouble();
+        return SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(
+            horizontal: horizontalPadding,
+            vertical: 8,
+          ),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minWidth: minRowWidth),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: TrackedStatus.values
+                  .where((s) => s != TrackedStatus.unknown)
+                  .map((status) {
+                final isActive = viewState.status == status;
+                return Padding(
+                  padding: const EdgeInsets.only(right: 8.0),
+                  child: ChoiceChip(
+                    label: Text(
+                      status.getLabelForMedia(viewState.mediaType),
+                      style: TextStyle(
+                        color: isActive
+                            ? theme.colorScheme.onSecondaryContainer
+                            : theme.colorScheme.onSurface,
+                      ),
+                    ),
+                    selected: isActive,
+                    selectedColor: theme.colorScheme.secondaryContainer,
+                    checkmarkColor: theme.colorScheme.onSecondaryContainer,
+                    onSelected: (selected) {
+                      if (selected) {
+                        ref
+                            .read(libraryViewStateProvider.notifier)
+                            .setStatus(status);
+                      }
+                    },
+                  ),
+                );
+              }).toList(),
             ),
-          );
-        }).toList(),
-      ),
+          ),
+        );
+      },
     );
   }
 }
