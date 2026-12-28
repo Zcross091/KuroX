@@ -14,6 +14,7 @@ class ExtensionSecurityPolicy {
     'gogoanime.tel',
     'animepahe.ru',
     'hianime.to',
+    'hianime.fm',
   };
 
   /// Validates whether an extension's network request URL complies with security policies.

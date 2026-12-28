@@ -14,8 +14,21 @@ import 'package:shonenx/source_engine/providers/anime_source.dart';
 import 'package:shonenx/core/utils/swallowed_error.dart';
 
 class HiAnimeSource implements AnimeSource {
-  static const String defaultBaseUrl = 'https://hianime.at';
+  static const String defaultBaseUrl = 'https://hianime.fm';
   String _baseUrl = defaultBaseUrl;
+
+  /// Alternate hosts tried when the primary endpoint times out or errors.
+  static const List<String> _mirrors = [
+    'https://hianime.fm',
+    'https://hianime.to',
+    'https://aniwatchtv.to',
+  ];
+
+  List<String> _candidateBases() {
+    final base =
+        _baseUrl.endsWith('/') ? _baseUrl.substring(0, _baseUrl.length - 1) : _baseUrl;
+    return [base, ..._mirrors.where((mirror) => mirror != base)];
+  }
 
   final http.Client _client = http.Client();
   final ScopedLogger _log = AppLogger.scope('HiAnimeSource');
@@ -52,9 +65,9 @@ class HiAnimeSource implements AnimeSource {
         name: 'API Endpoint',
         description: 'Primary endpoint for Public API streams',
         type: SettingType.select,
-        defaultValue: 'https://hianime.at',
+        defaultValue: 'https://hianime.fm',
         options: const [
-          'https://hianime.at',
+          'https://hianime.fm',
           'https://hianime.to',
           'https://aniwatchtv.to',
         ],
@@ -142,30 +155,28 @@ class HiAnimeSource implements AnimeSource {
   }
 
   Future<List<UnifiedMedia>> _executeSearch(String cleanQuery, int page) async {
-    final url = cleanQuery.isEmpty
-        ? '$_baseUrl/top-airing?page=$page'
-        : '$_baseUrl/search?keyword=${Uri.encodeQueryComponent(cleanQuery)}&page=$page';
+    for (final base in _candidateBases()) {
+      final url = cleanQuery.isEmpty
+          ? '$base/top-airing?page=$page'
+          : '$base/search?keyword=${Uri.encodeQueryComponent(cleanQuery)}&page=$page';
+      try {
+        final response = await _client.get(
+          Uri.parse(url),
+          headers: _defaultHeaders,
+        ).timeout(const Duration(seconds: 8));
+        if (response.statusCode != 200) continue;
 
-    http.Response response;
-    try {
-      response = await _client.get(
-        Uri.parse(url),
-        headers: _defaultHeaders,
-      ).timeout(const Duration(seconds: 8));
-    } catch (_) {
-      // Fallback to hianime.at if original domain timed out
-      final fallbackUrl = cleanQuery.isEmpty
-          ? 'https://hianime.at/top-airing?page=$page'
-          : 'https://hianime.at/search?keyword=${Uri.encodeQueryComponent(cleanQuery)}&page=$page';
-      response = await _client.get(
-        Uri.parse(fallbackUrl),
-        headers: _defaultHeaders,
-      ).timeout(const Duration(seconds: 8));
+        final results = _parseSearchResults(response.body);
+        if (results.isNotEmpty) return results;
+      } catch (_) {
+        // Try the next mirror if this domain failed
+      }
     }
+    return [];
+  }
 
-    if (response.statusCode != 200) return [];
-
-    final document = html_parser.parse(response.body);
+  List<UnifiedMedia> _parseSearchResults(String body) {
+    final document = html_parser.parse(body);
     final items = document.querySelectorAll('.film_list-wrap .flw-item');
 
     final results = <UnifiedMedia>[];
@@ -310,11 +321,12 @@ class HiAnimeSource implements AnimeSource {
         return [];
       }
 
-      // 2. Fetch episodes list AJAX (supports both hianime.at and hianime.to)
+      // 2. Fetch episodes list AJAX (primary domain plus mirror hosts)
       final epEndpoints = [
         '$_baseUrl/api/theme/episode/list/$rawId',
         '$_baseUrl/ajax/v2/episode/list/$rawId',
-        'https://hianime.at/api/theme/episode/list/$rawId',
+        'https://hianime.fm/api/theme/episode/list/$rawId',
+        'https://hianime.to/api/theme/episode/list/$rawId',
       ];
 
       http.Response? response;
@@ -393,7 +405,8 @@ class HiAnimeSource implements AnimeSource {
       final srvEndpoints = [
         '$_baseUrl/api/theme/episode/servers?episodeId=$epId',
         '$_baseUrl/ajax/v2/episode/servers?episodeId=$epId',
-        'https://hianime.at/api/theme/episode/servers?episodeId=$epId',
+        'https://hianime.fm/api/theme/episode/servers?episodeId=$epId',
+        'https://hianime.to/api/theme/episode/servers?episodeId=$epId',
       ];
 
       http.Response? response;
@@ -438,7 +451,7 @@ class HiAnimeSource implements AnimeSource {
         final serverType = isDub ? ServerType.dub : ServerType.sub;
 
         if (serverHash != null && serverHash.isNotEmpty) {
-          // hianime.at direct embed hash
+          // Direct embed hash
           servers.add(
             VideoServer(
               id: 'hash:$serverHash',
@@ -475,7 +488,7 @@ class HiAnimeSource implements AnimeSource {
   ) async {
     final methodLog = _log.child('getSources');
     try {
-      // 1. Direct embed resolution (e.g. zokoanime / megaplay on hianime.at)
+      // 1. Direct embed resolution (e.g. zokoanime / megaplay embeds)
       if (server.id.startsWith('hash:')) {
         final rawHash = server.id.substring(5);
         final embedUrl = utf8.decode(base64.decode(base64.normalize(rawHash)));

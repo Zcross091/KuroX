@@ -24,6 +24,9 @@ class SourceSettingsNotifier extends Notifier<Map<String, dynamic>> {
     return _loadSettings();
   }
 
+  static const _legacyHianimeBaseUrl = 'https://hianime.at';
+  static const _hianimeBaseUrl = 'https://hianime.fm';
+
   Map<String, dynamic> _loadSettings() {
     final keys = _storage.getKeys();
     final prefix = 'source_setting_${sourceId}_';
@@ -32,7 +35,15 @@ class SourceSettingsNotifier extends Notifier<Map<String, dynamic>> {
     for (final key in keys) {
       if (key.startsWith(prefix)) {
         final settingId = key.replaceFirst(prefix, '');
-        map[settingId] = _storage.get(key);
+        var value = _storage.get(key);
+        // One-time migration: the built-in Public API source moved to hianime.fm.
+        if (sourceId == 'inbuilt_hianime' &&
+            settingId == 'base_url' &&
+            value == _legacyHianimeBaseUrl) {
+          value = _hianimeBaseUrl;
+          _storage.setString(key, value);
+        }
+        map[settingId] = value;
       }
     }
     return map;

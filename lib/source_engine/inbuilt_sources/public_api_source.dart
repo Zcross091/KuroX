@@ -34,7 +34,7 @@ class PublicApiSource implements AnimeSource {
         type: SourceType.inbuilt,
         mediaType: MediaType.ANIME,
         iconUrl: null,
-        baseUrl: 'https://hianime.at',
+        baseUrl: 'https://hianime.fm',
         lang: 'all',
       );
 
