@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 import 'package:html/parser.dart' as html_parser;
 import 'package:http/http.dart' as http;
+import 'package:shonenx/core/network/cf_client.dart';
 import 'package:shonenx/core/utils/app_logger.dart';
 import 'package:shonenx/shared/models/unified_episode.dart';
 import 'package:shonenx/shared/models/unified_media.dart';
@@ -30,6 +31,56 @@ class HiAnimeSource implements AnimeSource {
     return [base, ..._mirrors.where((mirror) => mirror != base)];
   }
 
+  /// Normalizes any cached/provider id (full mirror URL, `/watch/<slug>?ep=…`
+  /// path, or bare slug) down to the plain anime slug, e.g. `naruto-1335`.
+  static String normalizeSlug(String id) {
+    var value = id.trim();
+    final pipe = value.indexOf('|');
+    if (pipe >= 0) value = value.substring(0, pipe);
+    value = value.split('?').first.split('#').first.trim();
+    if (value.contains('://')) {
+      final uri = Uri.tryParse(value);
+      if (uri != null && uri.pathSegments.isNotEmpty) {
+        value = uri.pathSegments.last;
+      }
+    } else if (value.contains('/')) {
+      final segments = value.split('/').where((s) => s.isNotEmpty).toList();
+      if (segments.isNotEmpty) value = segments.last;
+    }
+    return value.trim();
+  }
+
+  /// Trailing numeric id of a slug (`naruto-1335` → `1335`), if present.
+  static String? slugTrailingId(String slug) {
+    final normalized = normalizeSlug(slug);
+    if (RegExp(r'^\d+$').hasMatch(normalized)) return normalized;
+    return RegExp(r'-(\d+)$').firstMatch(normalized)?.group(1);
+  }
+
+  /// Extracts the raw numeric anime id from a detail page body.
+  /// hianime.fm exposes it via `<meta name="hi-anime-id">` / `data-animeid`;
+  /// older mirrors used `data-anime-id` attributes instead.
+  static String? extractRawIdFromHtml(String body) {
+    final doc = html_parser.parse(body);
+    final metaId =
+        doc.querySelector('meta[name="hi-anime-id"]')?.attributes['content']?.trim();
+    if (metaId != null && metaId.isNotEmpty) return metaId;
+    final dataAnimeId =
+        doc.querySelector('[data-animeid]')?.attributes['data-animeid']?.trim();
+    if (dataAnimeId != null && dataAnimeId.isNotEmpty) return dataAnimeId;
+    final legacy = doc.querySelector('#ani_detail')?.attributes['data-anime-id'] ??
+        doc.querySelector('.anis-content')?.attributes['data-anime-id'] ??
+        doc.querySelector('.anisc-detail')?.attributes['data-id'];
+    if (legacy != null && legacy.isNotEmpty) return legacy;
+    final canonical = doc.querySelector('link[rel="canonical"]')?.attributes['href'] ??
+        doc.querySelector('meta[property="og:url"]')?.attributes['content'];
+    if (canonical != null) {
+      final id = slugTrailingId(canonical);
+      if (id != null) return id;
+    }
+    return null;
+  }
+
   final http.Client _client = http.Client();
   final ScopedLogger _log = AppLogger.scope('HiAnimeSource');
 
@@ -40,6 +91,35 @@ class HiAnimeSource implements AnimeSource {
         'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8',
     'Accept-Language': 'en-US,en;q=0.9',
   };
+
+  String get _effectiveUserAgent {
+    final ua = CFClient.instance.currentUserAgent;
+    return ua.isNotEmpty ? ua : _defaultHeaders['User-Agent']!;
+  }
+
+  /// GET with Cloudflare clearance (cookies + the UA they were solved with)
+  /// from the in-app WebView solver, when available. Callers pass only their
+  /// extra headers (e.g. Referer); defaults are merged here.
+  Future<http.Response> _get(
+    Uri uri, {
+    Map<String, String>? headers,
+    Duration timeout = const Duration(seconds: 12),
+  }) async {
+    final merged = <String, String>{..._defaultHeaders};
+    try {
+      await CFClient.instance.init();
+      final cfUserAgent = CFClient.instance.currentUserAgent;
+      if (cfUserAgent.isNotEmpty) merged['User-Agent'] = cfUserAgent;
+      final cfCookies = CFClient.instance.getCookiesForHost(uri.host);
+      if (cfCookies != null && cfCookies.isNotEmpty) {
+        merged['Cookie'] = cfCookies;
+      }
+    } catch (_) {
+      // Cloudflare clearance is optional; fall back to plain requests.
+    }
+    if (headers != null) merged.addAll(headers);
+    return _client.get(uri, headers: merged).timeout(timeout);
+  }
 
   @override
   SourceInfo get sourceInfo => SourceInfo(
@@ -160,10 +240,7 @@ class HiAnimeSource implements AnimeSource {
           ? '$base/top-airing?page=$page'
           : '$base/search?keyword=${Uri.encodeQueryComponent(cleanQuery)}&page=$page';
       try {
-        final response = await _client.get(
-          Uri.parse(url),
-          headers: _defaultHeaders,
-        ).timeout(const Duration(seconds: 8));
+        final response = await _get(Uri.parse(url));
         if (response.statusCode != 200) continue;
 
         final results = _parseSearchResults(response.body);
@@ -194,15 +271,7 @@ class HiAnimeSource implements AnimeSource {
           posterEl?.attributes['src'] ??
           '';
 
-      String cleanSlug = href;
-      if (cleanSlug.startsWith('http')) {
-        final uri = Uri.tryParse(cleanSlug);
-        cleanSlug = (uri != null && uri.pathSegments.isNotEmpty)
-            ? uri.pathSegments.last
-            : cleanSlug;
-      } else if (cleanSlug.startsWith('/')) {
-        cleanSlug = cleanSlug.substring(1);
-      }
+      final cleanSlug = normalizeSlug(href);
 
       if (cleanSlug.isEmpty) continue;
 
@@ -230,15 +299,12 @@ class HiAnimeSource implements AnimeSource {
   Future<UnifiedMedia> getDetails(String providerId, MediaType type) async {
     final methodLog = _log.child('getDetails');
     try {
-      final slug = providerId.contains('|')
-          ? providerId.split('|')[0]
-          : providerId;
+      final slug = normalizeSlug(providerId);
 
-      final url = slug.startsWith('http') ? slug : '$_baseUrl/$slug';
-      final response = await _client.get(
-        Uri.parse(url),
-        headers: _defaultHeaders,
-      ).timeout(const Duration(seconds: 6));
+      final response = await _get(
+        Uri.parse('$_baseUrl/$slug'),
+        timeout: const Duration(seconds: 12),
+      );
 
       if (response.statusCode != 200) {
         throw Exception('Failed to fetch details (HTTP ${response.statusCode})');
@@ -287,41 +353,24 @@ class HiAnimeSource implements AnimeSource {
 
   @override
   Future<List<UnifiedEpisode>> getEpisodes(String animeId) async {
-    final cleanId = animeId.contains('|') ? animeId.split('|')[0] : animeId;
+    final cleanId = normalizeSlug(animeId);
+    if (cleanId.isEmpty) return [];
     if (_episodesCache.containsKey(cleanId)) {
       return _episodesCache[cleanId]!;
     }
 
     final methodLog = _log.child('getEpisodes');
     try {
-      // 1. Resolve raw anime numeric id
-      String? rawId;
-      final numericMatch = RegExp(r'-(\d+)$').firstMatch(cleanId);
-      if (numericMatch != null) {
-        rawId = numericMatch.group(1);
-      } else if (RegExp(r'^\d+$').hasMatch(cleanId)) {
-        rawId = cleanId;
-      }
-
-      if (rawId == null) {
-        final detailUrl = cleanId.startsWith('http') ? cleanId : '$_baseUrl/$cleanId';
-        final pageRes = await _client.get(
-          Uri.parse(detailUrl),
-          headers: _defaultHeaders,
-        ).timeout(const Duration(seconds: 5));
-
-        final doc = html_parser.parse(pageRes.body);
-        rawId = doc.querySelector('#ani_detail')?.attributes['data-anime-id'] ??
-            doc.querySelector('.anis-content')?.attributes['data-anime-id'] ??
-            doc.querySelector('.anisc-detail')?.attributes['data-id'];
-      }
-
+      // 1. Resolve raw anime numeric id (handles slugs without a numeric
+      // suffix and stale cached ids from older mirrors)
+      final rawId = await _resolveRawId(cleanId);
       if (rawId == null) {
         methodLog.w('Could not resolve raw numeric ID for $animeId');
         return [];
       }
 
       // 2. Fetch episodes list AJAX (primary domain plus mirror hosts)
+      final referer = cleanId == rawId ? '$_baseUrl/' : '$_baseUrl/$cleanId';
       final epEndpoints = [
         '$_baseUrl/api/theme/episode/list/$rawId',
         '$_baseUrl/ajax/v2/episode/list/$rawId',
@@ -329,68 +378,105 @@ class HiAnimeSource implements AnimeSource {
         'https://hianime.to/api/theme/episode/list/$rawId',
       ];
 
-      http.Response? response;
       for (final endpoint in epEndpoints) {
         try {
-          final res = await _client.get(
+          final res = await _get(
             Uri.parse(endpoint),
             headers: {
-              ..._defaultHeaders,
               'X-Requested-With': 'XMLHttpRequest',
-              'Referer': '$_baseUrl/$cleanId',
+              'Referer': referer,
             },
-          ).timeout(const Duration(seconds: 5));
+            timeout: Duration(
+              seconds: endpoint.startsWith(_baseUrl) ? 12 : 6,
+            ),
+          );
 
-          if (res.statusCode == 200 && res.body.contains('ep-item')) {
-            response = res;
-            break;
-          }
+          if (res.statusCode != 200 || !res.body.contains('ep-item')) continue;
+
+          final episodes = _parseEpisodes(res.body);
+          if (episodes.isEmpty) continue;
+
+          episodes.sort((a, b) => a.number.compareTo(b.number));
+          _episodesCache[cleanId] = episodes;
+          return episodes;
         } catch (e, st) {
           logSwallowedError(e, st);
         }
       }
 
-      if (response == null || response.statusCode != 200) return [];
-
-      final data = jsonDecode(response.body);
-      final html = data['html'] as String? ?? '';
-      if (html.isEmpty) return [];
-
-      final doc = html_parser.parse(html);
-      final epItems = doc.querySelectorAll('.ep-item');
-
-      final episodes = <UnifiedEpisode>[];
-
-      for (final item in epItems) {
-        final id = item.attributes['data-id'];
-        final numberStr = item.attributes['data-number'];
-        final title = item.attributes['title']?.trim() ??
-            item.querySelector('.ep-name')?.text.trim() ??
-            'Episode $numberStr';
-
-        if (id == null || numberStr == null) continue;
-
-        final epNum = double.tryParse(numberStr) ?? 0.0;
-
-        episodes.add(
-          UnifiedEpisode(
-            id: '$id|$numberStr|$title',
-            title: title,
-            number: epNum,
-          ),
-        );
-      }
-
-      episodes.sort((a, b) => a.number.compareTo(b.number));
-
-      if (episodes.isNotEmpty) {
-        _episodesCache[cleanId] = episodes;
-      }
-      return episodes;
+      return [];
     } catch (e, st) {
       methodLog.e('getEpisodes failed for $animeId', [e, st]);
       return [];
     }
+  }
+
+  Future<String?> _resolveRawId(String cleanId) async {
+    final direct = slugTrailingId(cleanId);
+    if (direct != null) return direct;
+
+    // Slug without a numeric suffix: resolve via the detail page
+    // (hianime.fm exposes `<meta name="hi-anime-id">`; older mirrors
+    // used `data-anime-id` attributes).
+    try {
+      final res = await _get(
+        Uri.parse('$_baseUrl/$cleanId'),
+        timeout: const Duration(seconds: 12),
+      );
+      if (res.statusCode == 200) {
+        final fromPage = extractRawIdFromHtml(res.body);
+        if (fromPage != null) return fromPage;
+      }
+    } catch (e, st) {
+      logSwallowedError(e, st);
+    }
+
+    // Last resort: search by the slug words and reuse the matched slug's id.
+    final titleGuess = cleanId.replaceAll('-', ' ').trim();
+    if (titleGuess.isNotEmpty) {
+      try {
+        final results = await _executeSearch(titleGuess, 1);
+        for (final result in results) {
+          final id = slugTrailingId(result.id);
+          if (id != null) return id;
+        }
+      } catch (e, st) {
+        logSwallowedError(e, st);
+      }
+    }
+    return null;
+  }
+
+  List<UnifiedEpisode> _parseEpisodes(String body) {
+    final data = jsonDecode(body);
+    final html = data['html'] as String? ?? '';
+    if (html.isEmpty) return [];
+
+    final doc = html_parser.parse(html);
+    final epItems = doc.querySelectorAll('.ep-item');
+
+    final episodes = <UnifiedEpisode>[];
+
+    for (final item in epItems) {
+      final id = item.attributes['data-id'];
+      final numberStr = item.attributes['data-number'];
+      final title = item.attributes['title']?.trim() ??
+          item.querySelector('.ep-name')?.text.trim() ??
+          'Episode $numberStr';
+
+      if (id == null || numberStr == null) continue;
+
+      final epNum = double.tryParse(numberStr) ?? 0.0;
+
+      episodes.add(
+        UnifiedEpisode(
+          id: '$id|$numberStr|$title',
+          title: title,
+          number: epNum,
+        ),
+      );
+    }
+    return episodes;
   }
 
   @override
@@ -412,14 +498,16 @@ class HiAnimeSource implements AnimeSource {
       http.Response? response;
       for (final endpoint in srvEndpoints) {
         try {
-          final res = await _client.get(
+          final res = await _get(
             Uri.parse(endpoint),
             headers: {
-              ..._defaultHeaders,
               'X-Requested-With': 'XMLHttpRequest',
               'Referer': '$_baseUrl/',
             },
-          ).timeout(const Duration(seconds: 5));
+            timeout: Duration(
+              seconds: endpoint.startsWith(_baseUrl) ? 10 : 6,
+            ),
+          );
 
           if (res.statusCode == 200 && res.body.contains('server-item')) {
             response = res;
@@ -496,13 +584,13 @@ class HiAnimeSource implements AnimeSource {
         final embedUri = Uri.parse(embedUrl);
         final embedHost = '${embedUri.scheme}://${embedUri.host}';
 
-        final embedRes = await _client.get(
+        final embedRes = await _get(
           embedUri,
           headers: {
-            ..._defaultHeaders,
             'Referer': '$_baseUrl/',
           },
-        ).timeout(const Duration(seconds: 5));
+          timeout: const Duration(seconds: 10),
+        );
 
         if (embedRes.statusCode != 200) return [];
 
@@ -543,7 +631,7 @@ class HiAnimeSource implements AnimeSource {
                 quality: defaultQuality,
                 headers: {
                   'Referer': '$embedHost/',
-                  'User-Agent': _defaultHeaders['User-Agent']!,
+                  'User-Agent': _effectiveUserAgent,
                 },
                 subtitles: subtitles,
               ),
@@ -554,13 +642,13 @@ class HiAnimeSource implements AnimeSource {
 
       // 2. Fallback to Zorotheme / MegaCloud resolution (hianime.to)
       final sourcesUrl = '$_baseUrl/ajax/v2/episode/sources?id=${server.id}';
-      final response = await _client.get(
+      final response = await _get(
         Uri.parse(sourcesUrl),
         headers: {
-          ..._defaultHeaders,
           'X-Requested-With': 'XMLHttpRequest',
         },
-      ).timeout(const Duration(seconds: 5));
+        timeout: const Duration(seconds: 10),
+      );
 
       if (response.statusCode != 200) return [];
 
@@ -576,14 +664,14 @@ class HiAnimeSource implements AnimeSource {
       if (sourceId.isEmpty) return [];
 
       final embedApiUrl = '$embedHost/embed-2/ajax/e-1/getSources?id=$sourceId';
-      final streamResponse = await _client.get(
+      final streamResponse = await _get(
         Uri.parse(embedApiUrl),
         headers: {
-          ..._defaultHeaders,
           'X-Requested-With': 'XMLHttpRequest',
           'Referer': link,
         },
-      ).timeout(const Duration(seconds: 5));
+        timeout: const Duration(seconds: 10),
+      );
 
       if (streamResponse.statusCode != 200) return [];
 
@@ -607,7 +695,7 @@ class HiAnimeSource implements AnimeSource {
       final defaultQuality = isDub ? 'Auto (Dub)' : 'Auto';
       final headers = <String, String>{
         'Referer': '$embedHost/',
-        'User-Agent': _defaultHeaders['User-Agent']!,
+        'User-Agent': _effectiveUserAgent,
       };
 
       final videoStreams = <VideoStream>[];
