@@ -7,6 +7,7 @@ import 'package:shonenx/features/tracking/domain/models/tracker_type.dart';
 import 'package:shonenx/features/tracking/engine/remote_tracker.dart';
 import 'package:shonenx/features/tracking/engine/tracking_service.dart';
 import 'package:shonenx/features/tracking/providers/tracker_profile_provider.dart';
+import 'package:shonenx/features/tracking/providers/media_tracking_provider.dart';
 import 'package:shonenx/core/utils/swallowed_error.dart';
 
 /// Normalizes a manually pasted tracker token or redirect URL.
@@ -108,6 +109,7 @@ class AuthTokensNotifier extends AsyncNotifier<Map<TrackerType, String>> {
           .saveProfile(tracker.type, profile);
 
       tracker.toggleTracker(ref, true);
+      ref.invalidate(mediaTrackingProvider);
     } catch (e) {
       await _rollbackToken(tracker, previousToken);
       await _restoreSession(tracker.type, previousSession);
@@ -130,6 +132,7 @@ class AuthTokensNotifier extends AsyncNotifier<Map<TrackerType, String>> {
           .read(trackerProfileProvider.notifier)
           .saveProfile(tracker.type, profile);
       tracker.toggleTracker(ref, true);
+      ref.invalidate(mediaTrackingProvider);
     } catch (e) {
       await _rollbackToken(tracker, previousToken);
       await _restoreSession(tracker.type, previousSession);
@@ -277,5 +280,6 @@ class AuthTokensNotifier extends AsyncNotifier<Map<TrackerType, String>> {
       ..remove(tracker.type);
 
     state = AsyncData(updated);
+    ref.invalidate(mediaTrackingProvider);
   }
 }

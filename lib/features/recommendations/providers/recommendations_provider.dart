@@ -9,6 +9,7 @@ import 'package:shonenx/features/library/domain/models/library_entry.dart';
 import 'package:shonenx/features/recommendations/data/liked_anime_repository.dart';
 import 'package:shonenx/features/recommendations/data/media_enrichment_cache.dart';
 import 'package:shonenx/features/recommendations/domain/models/liked_anime.dart';
+import 'package:shonenx/features/recommendations/domain/models/media_identity.dart';
 import 'package:shonenx/features/recommendations/domain/models/recommendation_strings.dart';
 import 'package:shonenx/features/recommendations/domain/models/recommended_anime.dart';
 import 'package:shonenx/features/recommendations/domain/models/user_taste_profile.dart';
@@ -310,9 +311,13 @@ final recommendedAnimeFeedProvider =
             if (rec.type != mediaType) continue;
             if (profile.isExcluded(rec)) continue;
             candidates.add(rec);
-            seedReasons[rec.id] =
+            final reason =
                 '${RecommendationStrings.seedPrefix}'
                 '${seed.title.availableTitle}';
+            seedReasons[rec.id] = reason;
+            for (final key in MediaIdentity.keys(rec)) {
+              seedReasons[key] = reason;
+            }
           }
         }
 

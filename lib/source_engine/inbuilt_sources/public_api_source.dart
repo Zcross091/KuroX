@@ -18,7 +18,7 @@ import 'package:shonenx/source_engine/providers/anime_source.dart';
 /// - Cartoon & Animated Classics with Hindi + English Dual Audio (RareToon backend).
 /// - Deduplicated search & interleaved trending with no broken banners.
 /// - Unified playback and stream resolution.
-class PublicApiSource implements AnimeSource {
+class PublicApiSource implements AnimeSource, SourceConfigurable {
   final HiAnimeSource _anime = HiAnimeSource();
   final RareToonSource _cartoon = RareToonSource();
   final ScopedLogger _log = AppLogger.scope('PublicApiSource');
@@ -42,7 +42,63 @@ class PublicApiSource implements AnimeSource {
   Future<List<SourceSetting>> getSettingsSchema() async {
     final animeSettings = await _anime.getSettingsSchema();
     final cartoonSettings = await _cartoon.getSettingsSchema();
-    return [...animeSettings, ...cartoonSettings];
+    // Both backends expose a `base_url` setting; prefix the ids so the two
+    // tiles don't overwrite each other in the merged settings sheet.
+    return [
+      ...animeSettings.map(
+        (s) => SourceSetting(
+          id: 'anime_${s.id}',
+          name: 'Anime ${s.name}',
+          description: s.description,
+          type: s.type,
+          defaultValue: s.defaultValue,
+          options: s.options,
+        ),
+      ),
+      ...cartoonSettings.map(
+        (s) => SourceSetting(
+          id: 'cartoon_${s.id}',
+          name: 'Cartoon ${s.name}',
+          description: s.description,
+          type: s.type,
+          defaultValue: s.defaultValue,
+          options: s.options,
+        ),
+      ),
+    ];
+  }
+
+  @override
+  Future<bool> saveSetting(String settingId, dynamic value) async {
+    bool applied;
+    if (settingId.startsWith('anime_')) {
+      applied = await _anime.saveSetting(
+        settingId.substring('anime_'.length),
+        value,
+      );
+    } else if (settingId.startsWith('cartoon_')) {
+      applied = await _cartoon.saveSetting(
+        settingId.substring('cartoon_'.length),
+        value,
+      );
+    } else if (settingId == 'base_url') {
+      // Legacy un-prefixed key: applies to the anime backend.
+      applied = await _anime.saveSetting('base_url', value);
+    } else {
+      return false;
+    }
+    if (applied) {
+      _searchCache.clear();
+      _trendingCache.clear();
+    }
+    return applied;
+  }
+
+  @override
+  void applySettings(Map<String, dynamic> settings) {
+    for (final entry in settings.entries) {
+      saveSetting(entry.key, entry.value);
+    }
   }
 
   @override

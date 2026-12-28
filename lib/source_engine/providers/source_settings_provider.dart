@@ -36,12 +36,18 @@ class SourceSettingsNotifier extends Notifier<Map<String, dynamic>> {
       if (key.startsWith(prefix)) {
         final settingId = key.replaceFirst(prefix, '');
         var value = _storage.get(key);
-        // One-time migration: the built-in Public API source moved to hianime.fm.
-        if (sourceId == 'inbuilt_hianime' &&
-            settingId == 'base_url' &&
-            value == _legacyHianimeBaseUrl) {
-          _storage.setString(key, _hianimeBaseUrl);
-          value = _hianimeBaseUrl;
+        // One-time migration: Public API now stores per-backend endpoints
+        // (`anime_base_url` / `cartoon_base_url`) and moved to hianime.fm.
+        if (sourceId == 'inbuilt_hianime' && settingId == 'base_url') {
+          var migrated =
+              (value is String && value.isNotEmpty) ? value : _hianimeBaseUrl;
+          if (migrated == _legacyHianimeBaseUrl) {
+            migrated = _hianimeBaseUrl;
+          }
+          _storage.remove(key);
+          _storage.setString('${prefix}anime_base_url', migrated);
+          map['anime_base_url'] = migrated;
+          continue;
         }
         map[settingId] = value;
       }
@@ -73,8 +79,8 @@ class SourceSettingsNotifier extends Notifier<Map<String, dynamic>> {
 
     state = {...state, settingId: value};
 
-    if (mediaSource is BaseSourceAdapter) {
-      mediaSource.saveSetting(settingId, value);
+    if (mediaSource is SourceConfigurable) {
+      (mediaSource as SourceConfigurable).saveSetting(settingId, value);
     }
   }
 

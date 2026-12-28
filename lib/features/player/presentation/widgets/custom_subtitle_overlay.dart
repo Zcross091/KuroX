@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shonenx/features/player/providers/custom_subtitle_provider.dart';
 import 'package:shonenx/features/player/domain/subtitle_prefs.dart';
+import 'package:shonenx/features/player/providers/player_controller.dart';
 import 'package:shonenx/features/player/providers/subtitle_prefs_provider.dart';
+import 'package:shonenx/features/player/providers/subtitle_translation_provider.dart';
 import 'package:shonenx/features/player/providers/video_engine_provider.dart';
 import 'package:shonenx/features/player/utils/subtitle_parser.dart';
 
@@ -12,7 +14,22 @@ class CustomSubtitleOverlay extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final prefs = ref.watch(subtitlePrefsProvider);
-    if (!prefs.useCustomSubtitle) return const SizedBox.shrink();
+    final translationState = ref.watch(runtimeSubtitleTranslationProvider);
+    final activeSubtitleUrl = ref.watch(
+      playerControllerProvider.select((s) => s.activeSubtitle?.url),
+    );
+    final translationRendering =
+        translationState.isEnabled &&
+        translationState.translatedCues != null &&
+        translationState.translatedCues!.isNotEmpty &&
+        translationState.currentSourceUrl != null &&
+        translationState.currentSourceUrl == activeSubtitleUrl;
+
+    // Translated cues always need the Flutter overlay; in Internal mode the
+    // native player cannot render runtime-translated text.
+    if (!prefs.useCustomSubtitle && !translationRendering) {
+      return const SizedBox.shrink();
+    }
 
     final cuesAsync = ref.watch(customSubtitleProvider);
 

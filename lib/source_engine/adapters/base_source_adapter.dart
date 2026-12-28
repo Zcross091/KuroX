@@ -38,7 +38,7 @@ class _SourceCache {
   }
 }
 
-abstract class BaseSourceAdapter implements MediaSource {
+abstract class BaseSourceAdapter implements MediaSource, SourceConfigurable {
   @override
   final SourceInfo sourceInfo;
   final bridge.Source source;
@@ -151,6 +151,7 @@ abstract class BaseSourceAdapter implements MediaSource {
     }
   }
 
+  @override
   Future<bool> saveSetting(String settingId, dynamic value) async {
     final methodLog = log.child('saveSetting');
     try {
@@ -372,6 +373,13 @@ abstract class BaseSourceAdapter implements MediaSource {
     } catch (e, st) {
       methodLog.e('getDetails failed', e, st);
       throw Exception('Failed to get details');
+    }
+  }
+
+  @override
+  void applySettings(Map<String, dynamic> settings) {
+    for (final entry in settings.entries) {
+      saveSetting(entry.key, entry.value);
     }
   }
 }

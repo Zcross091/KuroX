@@ -6,6 +6,62 @@ import 'package:shonenx/features/tracking/domain/models/tracker_type.dart';
 import 'package:shonenx/shared/widgets/app_dialog.dart';
 
 class KitsuAuthenticator extends Authenticator {
+  String? _refreshToken;
+  DateTime? _expiresAt;
+
+  @override
+  String? get lastRefreshToken => _refreshToken;
+
+  @override
+  DateTime? get lastTokenExpiresAt => _expiresAt;
+
+  void _captureSession(dynamic json) {
+    if (json is! Map) return;
+    final refresh = json['refresh_token']?.toString();
+    if (refresh != null && refresh.isNotEmpty) {
+      _refreshToken = refresh;
+    }
+    final expiresIn = json['expires_in'];
+    final seconds = expiresIn is num
+        ? expiresIn.toInt()
+        : int.tryParse(expiresIn?.toString() ?? '');
+    if (seconds != null && seconds > 0) {
+      _expiresAt = DateTime.now().toUtc().add(Duration(seconds: seconds));
+    }
+  }
+
+  Future<Map<String, dynamic>?> _requestToken(Map<String, dynamic> body) async {
+    try {
+      final response = await HTTP().post(
+        'https://kitsu.io/api/oauth/token',
+        body: body,
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+        },
+      );
+      final json = response.json;
+      if (json is Map && json['access_token'] != null) {
+        return Map<String, dynamic>.from(json);
+      }
+    } catch (_) {
+      return null;
+    }
+    return null;
+  }
+
+  @override
+  Future<String?> refreshAccessToken(String refreshToken) async {
+    final json = await _requestToken({
+      'grant_type': 'refresh_token',
+      'refresh_token': refreshToken,
+    });
+    final accessToken = json?['access_token']?.toString();
+    if (accessToken == null || accessToken.isEmpty) return null;
+    _captureSession(json);
+    return accessToken;
+  }
+
   @override
   String get providerName => TrackerType.kitsu.name;
 
@@ -30,7 +86,7 @@ class KitsuAuthenticator extends Authenticator {
       barrierDismissible: false,
       title: 'Login to Kitsu',
       showCloseButton: true,
-      child: const _KitsuLoginForm(),
+      child: _KitsuLoginForm(onSession: _captureSession),
     );
 
     if (result == null || result.isEmpty) {
@@ -42,7 +98,9 @@ class KitsuAuthenticator extends Authenticator {
 }
 
 class _KitsuLoginForm extends StatefulWidget {
-  const _KitsuLoginForm();
+  final void Function(dynamic json) onSession;
+
+  const _KitsuLoginForm({required this.onSession});
 
   @override
   State<_KitsuLoginForm> createState() => _KitsuLoginFormState();
@@ -95,6 +153,7 @@ class _KitsuLoginFormState extends State<_KitsuLoginForm> {
       final String? accessToken = json is Map ? json['access_token']?.toString() : null;
 
       if (accessToken != null && accessToken.isNotEmpty) {
+        widget.onSession(json);
         if (mounted) Navigator.of(context).pop(accessToken);
       } else {
         final err = json is Map ? (json['error_description'] ?? json['error']) : null;

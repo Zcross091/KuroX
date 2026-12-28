@@ -281,28 +281,49 @@ class ResilientRemoteTracker implements RemoteTracker {
         const PaginatedResult(items: [], hasNextPage: false);
   }
 
+  /// Providers use incompatible id namespaces (AniList/MAL/Kitsu/TMDB numeric
+  /// ids, TVMaze `tvm_` ids, source slugs). Only forward an id to the fallback
+  /// when the fallback is the same tracker or the id explicitly belongs to the
+  /// fallback's namespace; otherwise the fallback would load an unrelated title
+  /// or poison tracking ids.
+  bool _canUseFallbackForId(String id) {
+    if (identical(primary, fallback) || primary.type == fallback.type) {
+      return false;
+    }
+    final lower = id.trim().toLowerCase();
+    final fallbackId = fallback.type.id.toLowerCase();
+    return lower.startsWith('${fallbackId}_') ||
+        lower.startsWith('$fallbackId:');
+  }
+
+  String _stripFallbackPrefix(String id) {
+    final fallbackId = fallback.type.id;
+    final lower = id.toLowerCase();
+    for (final sep in const ['_', ':']) {
+      final prefix = '${fallbackId.toLowerCase()}$sep';
+      if (lower.startsWith(prefix)) {
+        return id.substring(prefix.length);
+      }
+    }
+    return id;
+  }
+
   @override
   Future<UnifiedMedia> getDetails(String providerId, MediaType type) async {
     if (providerId.startsWith('tvm_')) {
       final tvmMedia = await TvMazeService.getShowDetails(providerId);
       if (tvmMedia != null) return tvmMedia;
+      throw StateError('TVMaze show not found: $providerId');
     }
     try {
       return await primary.getDetails(providerId, type);
     } catch (e) {
+      if (!_canUseFallbackForId(providerId)) rethrow;
       log(
         'getDetails failed on ${primary.type.displayName}, trying fallback: $e',
         name: 'ResilientRemoteTracker',
       );
-      try {
-        return await fallback.getDetails(providerId, type);
-      } catch (_) {
-        if (!providerId.startsWith('tvm_')) {
-          final tvmMedia = await TvMazeService.getShowDetails(providerId);
-          if (tvmMedia != null) return tvmMedia;
-        }
-        rethrow;
-      }
+      return await fallback.getDetails(_stripFallbackPrefix(providerId), type);
     }
   }
 
@@ -321,6 +342,7 @@ class ResilientRemoteTracker implements RemoteTracker {
         hasNextPage: false,
       );
     }
+    final fallbackAllowed = _canUseFallbackForId(providerId);
     try {
       final result = await primary.getCharacters(
         providerId,
@@ -328,16 +350,22 @@ class ResilientRemoteTracker implements RemoteTracker {
         perPage: perPage,
         type: type,
       );
-      if (result.items.isNotEmpty) return result;
+      if (result.items.isNotEmpty || !fallbackAllowed) return result;
       return await fallback.getCharacters(
-        providerId,
+        _stripFallbackPrefix(providerId),
         page: page,
         perPage: perPage,
         type: type,
       );
     } catch (_) {
+      if (!fallbackAllowed) {
+        return PaginatedResult<MediaCharacter>(
+          items: const [],
+          hasNextPage: false,
+        );
+      }
       return await fallback.getCharacters(
-        providerId,
+        _stripFallbackPrefix(providerId),
         page: page,
         perPage: perPage,
         type: type,
@@ -347,12 +375,18 @@ class ResilientRemoteTracker implements RemoteTracker {
 
   @override
   Future<MediaCharacter?> getCharacterDetails(String characterId) async {
+    final fallbackAllowed = _canUseFallbackForId(characterId);
     try {
       final char = await primary.getCharacterDetails(characterId);
-      if (char != null) return char;
-      return await fallback.getCharacterDetails(characterId);
+      if (char != null || !fallbackAllowed) return char;
+      return await fallback.getCharacterDetails(
+        _stripFallbackPrefix(characterId),
+      );
     } catch (_) {
-      return await fallback.getCharacterDetails(characterId);
+      if (!fallbackAllowed) return null;
+      return await fallback.getCharacterDetails(
+        _stripFallbackPrefix(characterId),
+      );
     }
   }
 

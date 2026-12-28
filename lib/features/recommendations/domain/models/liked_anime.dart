@@ -93,27 +93,17 @@ class LikedAnime {
     );
   }
 
-  /// All ids that can match this like across providers.
-  Set<String> get identityKeys {
-    final keys = <String>{};
-    void add(String? value) {
-      final trimmed = value?.trim();
-      if (trimmed != null && trimmed.isNotEmpty) keys.add(trimmed);
-    }
+  /// All namespaced ids that can match this like across providers.
+  Set<String> get identityKeys => MediaIdentity.keys(toUnifiedMedia());
 
-    add(id);
-    add(providerId);
-    add(sourceId);
-    add(externalIds.anilist);
-    add(externalIds.mal);
-    add(externalIds.simkl);
-    add(externalIds.tmdb);
-    add(externalIds.kitsu);
-    for (final entry in externalIds.extra.entries) {
-      add(entry.value);
-    }
-    return keys;
-  }
+  /// Older likes persisted before external ids were saved only have an
+  /// unscoped numeric provider id. They are matched by id + title so they
+  /// cannot collide with an unrelated title in another id namespace.
+  bool get isLegacyUnscoped =>
+      externalIds.isEmpty &&
+      (sourceId == null || sourceId!.trim().isEmpty) &&
+      !(providerId?.trim().toLowerCase().startsWith('tvm_') ?? false) &&
+      !id.trim().toLowerCase().startsWith('tvm_');
 
   UnifiedMedia toUnifiedMedia() {
     return UnifiedMedia(
@@ -298,13 +288,23 @@ class LikedAnime {
   }
 }
 
-/// Returns true when [media] is already in the liked [map], matching across
-/// provider id namespaces as well as the legacy bare-id key.
-bool isMediaLiked(Map<String, LikedAnime> map, UnifiedMedia media) {
-  if (map.containsKey(media.id)) return true;
+/// Returns true when [liked] refers to the same title as [media].
+bool likedAnimeMatches(UnifiedMedia media, LikedAnime liked) {
   final keys = MediaIdentity.keys(media);
+  if (liked.identityKeys.any(keys.contains)) return true;
+  if (liked.isLegacyUnscoped && liked.id.trim() == media.id.trim()) {
+    final a = MediaIdentity.normalizeTitle(liked.title);
+    final b = MediaIdentity.normalizeTitle(media.title.availableTitle);
+    return a.isNotEmpty && a == b;
+  }
+  return false;
+}
+
+/// Returns true when [media] is already in the liked [map], matching across
+/// provider id namespaces as well as legacy unscoped likes.
+bool isMediaLiked(Map<String, LikedAnime> map, UnifiedMedia media) {
   for (final liked in map.values) {
-    if (liked.identityKeys.any(keys.contains)) return true;
+    if (likedAnimeMatches(media, liked)) return true;
   }
   return false;
 }

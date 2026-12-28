@@ -28,7 +28,8 @@ class KitsuTracker extends BaseTracker
 
   Future<String?> _getToken() async {
     final tokens = await ref.read(authTokensProvider.future);
-    return tokens[TrackerType.kitsu];
+    if (tokens[TrackerType.kitsu] == null) return null;
+    return ref.read(authTokensProvider.notifier).ensureFreshToken(this);
   }
 
   @override

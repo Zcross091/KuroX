@@ -13,6 +13,7 @@ class UserTasteProfile {
   final Map<String, double> studioAffinities;
   final List<UnifiedMedia> seedAnime;
   final Set<String> excludedIds;
+  final Set<String> excludedTitles;
 
   // Signal counts for diagnostic and UI display
   final int likedCount;
@@ -32,6 +33,7 @@ class UserTasteProfile {
     this.studioAffinities = const {},
     this.seedAnime = const [],
     this.excludedIds = const {},
+    this.excludedTitles = const {},
     this.likedCount = 0,
     this.completedCount = 0,
     this.watchingCount = 0,
@@ -53,8 +55,12 @@ class UserTasteProfile {
 
   /// Whether [media] should be filtered out of the feed. Matches across
   /// provider id namespaces, not just the bare media id.
-  bool isExcluded(UnifiedMedia media) =>
-      MediaIdentity.intersects(media, excludedIds);
+  bool isExcluded(UnifiedMedia media) {
+    if (MediaIdentity.intersects(media, excludedIds)) return true;
+    if (excludedTitles.isEmpty) return false;
+    final title = MediaIdentity.normalizeTitle(media.title.availableTitle);
+    return title.isNotEmpty && excludedTitles.contains(title);
+  }
 
   /// Returns genres sorted by descending affinity (strongest preferences first).
   List<String> get topPositiveGenres {

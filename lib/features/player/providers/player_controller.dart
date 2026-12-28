@@ -161,6 +161,20 @@ class PlayerController extends Notifier<PlayerState> {
       }
     });
 
+    // Translated cues are rendered by the Flutter overlay even in native
+    // (internal player) subtitle mode. Hide native subtitles while translated
+    // cues are active so the raw and translated tracks never overlap.
+    ref.listen(
+      runtimeSubtitleTranslationProvider.select(
+        (t) => t.isEnabled && t.translatedCues != null && t.translatedCues!.isNotEmpty,
+      ),
+      (prev, current) {
+        if (prev != current) {
+          _applyNativeSubtitle(state.activeSubtitle);
+        }
+      },
+    );
+
     // Auto-select preferred audio track when tracks become available
     ref.listen(videoEngineStateProvider.select((s) => s.audioTracks), (
       _,
@@ -853,22 +867,55 @@ class PlayerController extends Notifier<PlayerState> {
 
   // Update active subtitle track and save language preference
   Future<void> changeSubtitle(SubtitleTrack? newSubtitle) async {
-    if (newSubtitle != null && newSubtitle.url.isNotEmpty) {
-      _resolver.preferredSubtitleLang = newSubtitle.language;
+    final translationNotifier = ref.read(
+      runtimeSubtitleTranslationProvider.notifier,
+    );
+    final previousTranslation = ref.read(runtimeSubtitleTranslationProvider);
+    final sub = newSubtitle;
+    String? retranslateTo;
+
+    if (sub != null && sub.url.isNotEmpty) {
+      final isExternal = !sub.url.startsWith('internal:');
+      _resolver.preferredSubtitleLang = sub.language;
       ref
           .read(playerPrefsProvider.notifier)
-          .setDefaultSubtitleLang(newSubtitle.language);
-      ref.read(runtimeSubtitleTranslationProvider.notifier).resetForNewStream();
-    } else if (newSubtitle != null) {
+          .setDefaultSubtitleLang(sub.language);
+      if (!isExternal) {
+        // Internal tracks have no external cue URL to translate.
+        translationNotifier.disableTranslation();
+      } else if (previousTranslation.isEnabled) {
+        final targetLang =
+            previousTranslation.targetLanguage ??
+            ref.read(subtitleTranslationPrefsProvider).defaultTargetLanguage;
+        final alreadyTarget =
+            targetLang.isNotEmpty &&
+            _resolver.matchesLanguage(sub.language, targetLang);
+        if (targetLang.isEmpty || alreadyTarget) {
+          translationNotifier.disableTranslation();
+        } else {
+          // Keep translation enabled and retranslate the newly selected track
+          // once the player state points at it.
+          translationNotifier.resetForNewStream();
+          retranslateTo = targetLang;
+        }
+      } else {
+        translationNotifier.resetForNewStream();
+      }
+    } else if (sub != null) {
       _resolver.preferredSubtitleLang = 'Off';
       ref.read(playerPrefsProvider.notifier).setDefaultSubtitleLang('Off');
-      ref
-          .read(runtimeSubtitleTranslationProvider.notifier)
-          .disableTranslation();
+      translationNotifier.disableTranslation();
     }
 
     state = state.copyWith(activeSubtitle: newSubtitle, error: null);
     await _applyNativeSubtitle(newSubtitle);
+    if (retranslateTo != null) {
+      unawaited(
+        ref
+            .read(runtimeSubtitleTranslationProvider.notifier)
+            .translateCurrentSubtitles(targetLang: retranslateTo),
+      );
+    }
   }
 
   // Update active audio track and save preference
@@ -891,9 +938,19 @@ class PlayerController extends Notifier<PlayerState> {
   // Set native subtitle track (or clear it if using custom Flutter overlay)
   Future<void> _applyNativeSubtitle(SubtitleTrack? subtitle) async {
     final useCustom = ref.read(subtitlePrefsProvider).useCustomSubtitle;
+    final translation = ref.read(runtimeSubtitleTranslationProvider);
+    final translationRendering =
+        translation.isEnabled &&
+        translation.translatedCues != null &&
+        translation.translatedCues!.isNotEmpty &&
+        subtitle != null &&
+        translation.currentSourceUrl == subtitle.url;
     final isInternal = subtitle != null && subtitle.url.startsWith('internal:');
     try {
-      if ((useCustom && !isInternal) || subtitle == null || subtitle.url.isEmpty) {
+      if (translationRendering ||
+          (useCustom && !isInternal) ||
+          subtitle == null ||
+          subtitle.url.isEmpty) {
         await ref.read(videoEngineProvider).setSubtitle(null);
       } else {
         await ref.read(videoEngineProvider).setSubtitle(subtitle);

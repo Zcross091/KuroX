@@ -71,7 +71,7 @@ class AnilistTrackerQueries {
         id
         status
         progress
-        score
+        score(format: POINT_10_DECIMAL)
       }
     }
   ''';

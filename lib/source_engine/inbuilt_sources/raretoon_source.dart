@@ -14,7 +14,7 @@ import 'package:shonenx/source_engine/providers/anime_source.dart';
 /// Allows streaming Western Cartoons (Ben 10, Generator Rex, Teen Titans,
 /// Avatar, Regular Show, etc.) with Hindi & English Dual-Audio webstreams
 /// without needing torrent downloads or external Debrid accounts.
-class RareToonSource implements AnimeSource {
+class RareToonSource implements AnimeSource, SourceConfigurable {
   static const String defaultBaseUrl = 'https://toonworld4all.me';
   String _baseUrl = defaultBaseUrl;
 
@@ -60,6 +60,28 @@ class RareToonSource implements AnimeSource {
           ],
         ),
       ];
+
+  @override
+  Future<bool> saveSetting(String settingId, dynamic value) async {
+    if (settingId == 'base_url' && value is String && value.isNotEmpty) {
+      _baseUrl = value.endsWith('/')
+          ? value.substring(0, value.length - 1)
+          : value;
+      _searchCache.clear();
+      _episodesCache.clear();
+      _serversCache.clear();
+      return true;
+    }
+    return false;
+  }
+
+  @override
+  void applySettings(Map<String, dynamic> settings) {
+    final value = settings['base_url'];
+    if (value is String && value.isNotEmpty) {
+      saveSetting('base_url', value);
+    }
+  }
 
   @override
   Future<List<String>> getFilterGenres() async => const [

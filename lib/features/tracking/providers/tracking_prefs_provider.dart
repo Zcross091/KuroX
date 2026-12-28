@@ -160,13 +160,34 @@ class TrackingPrefsNotifier extends Notifier<TrackingPrefsState> {
     final updatedMap = Map<TrackerType, bool>.from(state.enabledTrackers);
     updatedMap[type] = isEnabled;
 
+    var primary = state.primaryTracker;
     if (isEnabled) {
-      setPrimaryTracker(type);
-    } else {
-      setPrimaryTracker(TrackerType.local);
+      // Only adopt the newly enabled tracker as primary when there is no
+      // usable primary yet. Logging into a secondary tracker must not steal
+      // the user's existing primary choice.
+      final currentUsable =
+          primary != TrackerType.local && (updatedMap[primary] ?? false);
+      if (!currentUsable) {
+        primary = type;
+      }
+    } else if (primary == type) {
+      // Falling back to the first still-enabled tracker keeps tracking alive
+      // when the primary is disabled/logged out; only fall back to Local when
+      // nothing else is enabled.
+      final next = TrackerType.values.firstWhere(
+        (t) =>
+            t != TrackerType.local &&
+            t != type &&
+            (updatedMap[t] ?? false),
+        orElse: () => TrackerType.local,
+      );
+      primary = next;
     }
 
-    state = state.copyWith(enabledTrackers: updatedMap);
+    state = state.copyWith(
+      enabledTrackers: updatedMap,
+      primaryTracker: primary,
+    );
     _saveDb();
   }
 

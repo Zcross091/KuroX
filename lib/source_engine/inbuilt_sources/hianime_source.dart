@@ -14,7 +14,7 @@ import 'package:shonenx/source_engine/models/source_setting.dart';
 import 'package:shonenx/source_engine/providers/anime_source.dart';
 import 'package:shonenx/core/utils/swallowed_error.dart';
 
-class HiAnimeSource implements AnimeSource {
+class HiAnimeSource implements AnimeSource, SourceConfigurable {
   static const String defaultBaseUrl = 'https://hianime.fm';
   String _baseUrl = defaultBaseUrl;
 
@@ -155,6 +155,7 @@ class HiAnimeSource implements AnimeSource {
     ];
   }
 
+  @override
   Future<bool> saveSetting(String settingId, dynamic value) async {
     if (settingId == 'base_url' && value is String && value.isNotEmpty) {
       _baseUrl = value.endsWith('/') ? value.substring(0, value.length - 1) : value;
@@ -164,6 +165,14 @@ class HiAnimeSource implements AnimeSource {
       return true;
     }
     return false;
+  }
+
+  @override
+  void applySettings(Map<String, dynamic> settings) {
+    final value = settings['base_url'];
+    if (value is String && value.isNotEmpty) {
+      saveSetting('base_url', value);
+    }
   }
 
   @override
@@ -496,13 +505,19 @@ class HiAnimeSource implements AnimeSource {
       ];
 
       http.Response? response;
+      String? responseBase;
       for (final endpoint in srvEndpoints) {
+        final endpointUri = Uri.parse(endpoint);
+        final endpointBase =
+            '${endpointUri.scheme}://${endpointUri.host}';
         try {
           final res = await _get(
-            Uri.parse(endpoint),
+            endpointUri,
             headers: {
               'X-Requested-With': 'XMLHttpRequest',
-              'Referer': '$_baseUrl/',
+              // The Referer must match the host that actually served the
+              // request, not always the configured primary host.
+              'Referer': '$endpointBase/',
             },
             timeout: Duration(
               seconds: endpoint.startsWith(_baseUrl) ? 10 : 6,
@@ -511,6 +526,7 @@ class HiAnimeSource implements AnimeSource {
 
           if (res.statusCode == 200 && res.body.contains('server-item')) {
             response = res;
+            responseBase = endpointBase;
             break;
           }
         } catch (e, st) {
@@ -519,6 +535,13 @@ class HiAnimeSource implements AnimeSource {
       }
 
       if (response == null || response.statusCode != 200) return [];
+      final servingBase = responseBase ?? _baseUrl;
+      final configuredBase = _baseUrl.endsWith('/')
+          ? _baseUrl.substring(0, _baseUrl.length - 1)
+          : _baseUrl;
+      final serverIdPrefix = servingBase == configuredBase
+          ? ''
+          : '$servingBase|';
 
       final data = jsonDecode(response.body);
       final html = data['html'] as String? ?? '';
@@ -548,10 +571,11 @@ class HiAnimeSource implements AnimeSource {
             ),
           );
         } else if (serverId != null && serverId.isNotEmpty) {
-          // hianime.to server id
+          // Server id is only valid on the host that served the list; keep
+          // the host alongside it so getSources queries the same mirror.
           servers.add(
             VideoServer(
-              id: serverId,
+              id: '$serverIdPrefix$serverId',
               name: '$serverName (${isDub ? 'Dub' : 'Sub'})',
               type: serverType,
             ),
@@ -596,56 +620,72 @@ class HiAnimeSource implements AnimeSource {
 
         final pMatch = RegExp(r'window\.__P\s*=\s*"([^"]+)"').firstMatch(embedRes.body);
         if (pMatch != null) {
-          final blob = pMatch.group(1)!;
-          final bytes = base64.decode(base64.normalize(blob));
-          final xored = Uint8List(bytes.length);
-          const key = 'otaku-embed-v1';
-          for (int i = 0; i < bytes.length; i++) {
-            xored[i] = bytes[i] ^ key.codeUnitAt(i % key.length);
-          }
-
-          final jsonStr = utf8.decode(xored);
-          final streamData = jsonDecode(jsonStr);
-          final m3u8Url = streamData['src']?.toString();
-
-          if (m3u8Url != null && m3u8Url.isNotEmpty) {
-            final subtitles = <SubtitleTrack>[];
-            if (streamData['subtitles'] is List) {
-              for (final sub in streamData['subtitles']) {
-                if (sub is Map && sub['src'] != null) {
-                  final label = sub['label']?.toString() ?? sub['lang']?.toString() ?? 'English';
-                  subtitles.add(SubtitleTrack(
-                    url: sub['src'].toString(),
-                    language: label,
-                  ));
-                }
-              }
+          try {
+            final blob = pMatch.group(1)!;
+            final bytes = base64.decode(base64.normalize(blob));
+            final xored = Uint8List(bytes.length);
+            const key = 'otaku-embed-v1';
+            for (int i = 0; i < bytes.length; i++) {
+              xored[i] = bytes[i] ^ key.codeUnitAt(i % key.length);
             }
 
-            final isDub = server.type == ServerType.dub;
-            final defaultQuality = isDub ? 'Auto (Dub)' : 'Auto';
+            final jsonStr = utf8.decode(xored);
+            final streamData = jsonDecode(jsonStr);
+            final m3u8Url = streamData['src']?.toString();
 
-            return [
-              VideoStream(
-                url: m3u8Url,
-                quality: defaultQuality,
-                headers: {
-                  'Referer': '$embedHost/',
-                  'User-Agent': _effectiveUserAgent,
-                },
-                subtitles: subtitles,
-              ),
-            ];
+            if (m3u8Url != null && m3u8Url.isNotEmpty) {
+              final subtitles = <SubtitleTrack>[];
+              if (streamData['subtitles'] is List) {
+                for (final sub in streamData['subtitles']) {
+                  if (sub is Map && sub['src'] != null) {
+                    final label = sub['label']?.toString() ?? sub['lang']?.toString() ?? 'English';
+                    subtitles.add(SubtitleTrack(
+                      url: sub['src'].toString(),
+                      language: label,
+                    ));
+                  }
+                }
+              }
+
+              final isDub = server.type == ServerType.dub;
+              final defaultQuality = isDub ? 'Auto (Dub)' : 'Auto';
+
+              return [
+                VideoStream(
+                  url: m3u8Url,
+                  quality: defaultQuality,
+                  headers: {
+                    'Referer': '$embedHost/',
+                    'User-Agent': _effectiveUserAgent,
+                  },
+                  subtitles: subtitles,
+                ),
+              ];
+            }
+          } catch (e, st) {
+            methodLog.w('Failed to decode embed hash: $e', [st]);
           }
         }
+        // A hash embed can only be resolved from its embed page; never fall
+        // through to the ajax endpoint with a literal `hash:` id.
+        return [];
       }
 
-      // 2. Fallback to Zorotheme / MegaCloud resolution (hianime.to)
-      final sourcesUrl = '$_baseUrl/ajax/v2/episode/sources?id=${server.id}';
+      // 2. Fallback to Zorotheme / MegaCloud resolution
+      var serverHost = _baseUrl;
+      var rawServerId = server.id;
+      final separator = server.id.indexOf('|');
+      if (separator > 0) {
+        serverHost = server.id.substring(0, separator);
+        rawServerId = server.id.substring(separator + 1);
+      }
+      final sourcesUrl =
+          '$serverHost/ajax/v2/episode/sources?id=$rawServerId';
       final response = await _get(
         Uri.parse(sourcesUrl),
         headers: {
           'X-Requested-With': 'XMLHttpRequest',
+          'Referer': '$serverHost/',
         },
         timeout: const Duration(seconds: 10),
       );

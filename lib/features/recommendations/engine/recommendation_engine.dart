@@ -79,7 +79,16 @@ class RecommendationEngine {
       final candidateStudios = candidate.studios ?? const <String>[];
 
       // ─── 1. Direct Seed Recommendation Link ─────────────────────────
-      final seedReason = seedReasons?[candidate.id];
+      String? seedReason;
+      if (seedReasons != null) {
+        seedReason = seedReasons[candidate.id];
+        if (seedReason == null) {
+          for (final key in MediaIdentity.keys(candidate)) {
+            seedReason = seedReasons[key];
+            if (seedReason != null) break;
+          }
+        }
+      }
       final isDirectSeed = seedReason != null;
       if (isDirectSeed) {
         score += seedBonus;

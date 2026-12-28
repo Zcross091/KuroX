@@ -22,3 +22,11 @@ class SourceSetting {
   bool get isSelect => type == SettingType.select;
   bool get isMultiSelect => type == SettingType.multiSelect;
 }
+
+/// Implemented by sources whose settings can be applied at runtime, not only
+/// persisted to SharedPreferences.
+abstract interface class SourceConfigurable {
+  Future<bool> saveSetting(String settingId, dynamic value);
+
+  void applySettings(Map<String, dynamic> settings);
+}

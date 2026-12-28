@@ -27,6 +27,11 @@ class AnilistTracker extends BaseTracker
 
   AnilistTracker(this.ref) : _http = ref.read(httpClientProvider);
 
+  static const Duration _profileCacheTtl = Duration(minutes: 3);
+  TrackerProfile? _profileCache;
+  DateTime? _profileCachedAt;
+  String? _profileCacheToken;
+
   Future<String?> _getToken() async {
     final tokens = await ref.read(authTokensProvider.future);
     return tokens[TrackerType.anilist];
@@ -177,6 +182,14 @@ class AnilistTracker extends BaseTracker
     final token = await _getToken();
     if (token == null) throw Exception('Anilist is not authenticated');
 
+    final cached = _profileCache;
+    if (cached != null &&
+        _profileCacheToken == token &&
+        _profileCachedAt != null &&
+        DateTime.now().difference(_profileCachedAt!) < _profileCacheTtl) {
+      return cached;
+    }
+
     return executeApi('PROFILE', () async {
       final res = await _http.post(
         'https://graphql.anilist.co',
@@ -186,6 +199,7 @@ class AnilistTracker extends BaseTracker
           'Content-Type': 'application/json',
           'Referer': 'https://anilist.co',
         },
+        cacheDuration: _profileCacheTtl,
       );
 
       final body = res.json;
@@ -229,7 +243,7 @@ class AnilistTracker extends BaseTracker
         return res.isEmpty ? null : res;
       }
 
-      return TrackerProfile(
+      final profile = TrackerProfile(
         id: viewer['id']?.toString() ?? '',
         username: viewer['name'] ?? '',
         avatarUrl: viewer['avatar']?['large'],
@@ -246,6 +260,10 @@ class AnilistTracker extends BaseTracker
         lastSyncedAt: DateTime.now(),
         favorites: parseFavs(viewer['favourites'] as Map?),
       );
+      _profileCache = profile;
+      _profileCacheToken = token;
+      _profileCachedAt = DateTime.now();
+      return profile;
     });
   }
 

@@ -1,6 +1,5 @@
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shonenx/features/recommendations/domain/models/liked_anime.dart';
-import 'package:shonenx/features/recommendations/domain/models/media_identity.dart';
 import 'package:shonenx/shared/models/unified_media.dart';
 import 'package:shonenx/core/utils/swallowed_error.dart';
 
@@ -44,11 +43,8 @@ class LikedAnimeRepository {
   /// while still supporting the legacy bare-id key.
   String? findKeyFor(UnifiedMedia media) {
     final all = loadAll();
-    if (all.containsKey(media.id)) return media.id;
-
-    final keys = MediaIdentity.keys(media);
     for (final entry in all.entries) {
-      if (entry.value.identityKeys.any(keys.contains)) {
+      if (likedAnimeMatches(media, entry.value)) {
         return entry.key;
       }
     }
@@ -71,9 +67,13 @@ class LikedAnimeRepository {
 
   Future<bool> toggle(UnifiedMedia media) async {
     final all = loadAll();
-    final existingKey = all.containsKey(media.id)
-        ? media.id
-        : findKeyFor(media);
+    String? existingKey;
+    for (final entry in all.entries) {
+      if (likedAnimeMatches(media, entry.value)) {
+        existingKey = entry.key;
+        break;
+      }
+    }
     if (existingKey != null) {
       all.remove(existingKey);
       await saveAll(all);

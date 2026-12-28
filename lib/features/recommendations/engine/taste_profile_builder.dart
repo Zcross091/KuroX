@@ -64,6 +64,7 @@ class TasteProfileBuilder {
     final seedAnime = <UnifiedMedia>[];
     final seedKeys = <String>{};
     final excludedIds = <String>{};
+    final excludedTitles = <String>{};
 
     int likedCount = 0;
     int completedCount = 0;
@@ -84,6 +85,14 @@ class TasteProfileBuilder {
 
     void exclude(UnifiedMedia media) {
       excludedIds.addAll(MediaIdentity.keys(media));
+    }
+
+    void excludeLiked(LikedAnime liked, UnifiedMedia media) {
+      exclude(media);
+      if (liked.isLegacyUnscoped) {
+        final title = MediaIdentity.normalizeTitle(liked.title);
+        if (title.isNotEmpty) excludedTitles.add(title);
+      }
     }
 
     void apply(UnifiedMedia media, double weight, {bool isSeed = false}) {
@@ -113,7 +122,7 @@ class TasteProfileBuilder {
     for (final item in liked) {
       likedCount++;
       final media = item.toUnifiedMedia();
-      exclude(media);
+      excludeLiked(item, media);
       apply(media, likedGenreWeight, isSeed: true);
     }
 
@@ -303,6 +312,7 @@ class TasteProfileBuilder {
       studioAffinities: studioAffinities,
       seedAnime: seedAnime,
       excludedIds: excludedIds,
+      excludedTitles: excludedTitles,
       likedCount: likedCount,
       completedCount: completedCount,
       watchingCount: watchingCount,
