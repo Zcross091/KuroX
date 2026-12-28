@@ -596,7 +596,7 @@ class _CommentsTabWidgetState extends ConsumerState<CommentsTabWidget> {
                     context.l10n.episodeDiscussion(
                       formatEpisodeNumber(
                         _selectedEpisodeNumber ?? widget.initialEpisodeNumber,
-                      ),
+                      ) ?? '?',
                     ),
                     style: TextStyle(
                       fontSize: 13,

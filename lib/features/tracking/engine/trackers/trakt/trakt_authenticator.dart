@@ -9,7 +9,7 @@ import 'package:shonenx/core/network/http_client.dart';
 import 'package:shonenx/features/tracking/domain/models/tracker_credentials.dart';
 import 'package:shonenx/features/tracking/domain/models/tracker_type.dart';
 
-class TraktAuthenticator implements Authenticator {
+class TraktAuthenticator extends Authenticator {
   final TrackerCredentials? customCredentials;
 
   TraktAuthenticator({this.customCredentials});

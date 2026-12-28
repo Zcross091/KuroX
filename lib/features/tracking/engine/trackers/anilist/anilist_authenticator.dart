@@ -76,7 +76,7 @@ class AnilistCallbackResult {
   const AnilistCallbackResult({this.accessToken, this.code});
 }
 
-class AnilistAuthenticator implements Authenticator {
+class AnilistAuthenticator extends Authenticator {
   final TrackerCredentials? customCredentials;
   final bool _isDesktop;
 

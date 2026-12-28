@@ -5,7 +5,7 @@ import 'package:shonenx/core/router/app_router.dart';
 import 'package:shonenx/features/tracking/domain/models/tracker_type.dart';
 import 'package:shonenx/shared/widgets/app_dialog.dart';
 
-class KitsuAuthenticator implements Authenticator {
+class KitsuAuthenticator extends Authenticator {
   @override
   String get providerName => TrackerType.kitsu.name;
 

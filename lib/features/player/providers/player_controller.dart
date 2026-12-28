@@ -567,15 +567,15 @@ class PlayerController extends Notifier<PlayerState> {
 
       // Step 8: Initialize video engine with selected quality and subtitle track
       var streamToPlay = qualityResult.active;
-      final server = ref.read(streamServerProvider);
+      final streamServer = ref.read(streamServerProvider);
       if (_currentHlsStreamId != null) {
-        server.unregister(_currentHlsStreamId!);
+        streamServer.unregister(_currentHlsStreamId!);
         _currentHlsStreamId = null;
       }
       if (streamToPlay.requiresProxy) {
         final id = DateTime.now().millisecondsSinceEpoch.toString();
         _currentHlsStreamId = id;
-        final localUrl = await server.register(
+        final localUrl = await streamServer.register(
           HlsStream(
             id: id,
             upstreamUrl: streamToPlay.url,

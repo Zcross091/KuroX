@@ -11,7 +11,7 @@ import 'package:shonenx/features/tracking/domain/models/tracker_type.dart';
 
 import 'package:shonenx/features/tracking/domain/models/tracker_credentials.dart';
 
-class MalAuthenticator implements Authenticator {
+class MalAuthenticator extends Authenticator {
   final TrackerCredentials? customCredentials;
 
   MalAuthenticator({this.customCredentials});

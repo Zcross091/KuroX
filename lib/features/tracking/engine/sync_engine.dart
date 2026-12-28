@@ -185,7 +185,7 @@ class SyncEngine {
         updateStatus = TrackedStatus.completed;
       }
 
-      syncTasks.add(() async {
+      Future<bool> updateTracker() async {
         try {
           await tracker.updateListItem(
             media: media,
@@ -200,7 +200,9 @@ class SyncEngine {
           log.e('Sync failed (${tracker.type.displayName})', e, st);
           return false;
         }
-      });
+      }
+
+      syncTasks.add(updateTracker());
     }
 
     if (syncTasks.isNotEmpty) {

@@ -7,7 +7,7 @@ import 'package:shonenx/core/utils/env.dart';
 import 'package:shonenx/features/tracking/domain/models/tracker_credentials.dart';
 import 'package:shonenx/features/tracking/domain/models/tracker_type.dart';
 
-class SimklAuthenticator implements Authenticator {
+class SimklAuthenticator extends Authenticator {
   final TrackerCredentials? customCredentials;
 
   SimklAuthenticator({this.customCredentials});
