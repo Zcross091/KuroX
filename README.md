@@ -206,29 +206,7 @@ git clone https://github.com/Zcross091/KuroX.git && cd KuroX && flutter pub get 
 
 The desktop output is written to `build/linux/x64/release/bundle`, `build/macos/Build/Products/Release/KuroX.app`, or `build/windows/x64/runner/Release`. Android APKs are written to `build/app/outputs/flutter-apk/`. Make sure the platform toolchain for your target is installed first.
 
-<details>
-<summary><b>🤖 Copy-paste prompt for your AI coding assistant</b></summary>
-
-```text
-Clone https://github.com/Zcross091/KuroX.git and build KuroX locally on this PC.
-
-1. Install Flutter 3.35.7 (Dart 3.9.2) and enable the desktop target for this OS.
-2. In the KuroX folder, run `flutter pub get`.
-3. Run the quality gate before building:
-   - `flutter analyze --no-fatal-infos --no-fatal-warnings`
-   - `flutter test`
-   Fix any errors before continuing.
-4. Build a release for my platform:
-   - Windows: `flutter build windows --release`
-   - Linux: `flutter build linux --release`
-   - macOS: `flutter build macos --release`
-   - Android: `flutter build apk --release --split-per-abi`
-5. Tell me where the built binary/installer is and report any warnings or failures.
-
-If the build needs API keys, copy `keys.example.json` to `keys.json` and fill in your own credentials. Do not commit `keys.json`.
-```
-
-</details>
+If the build needs API keys, copy `keys.example.json` to `keys.json` and fill in your own credentials. Never commit `keys.json`.
 
 For prerequisites and step-by-step manual instructions, see **[Building From Source](#-building-from-source)**.
 
