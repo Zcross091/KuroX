@@ -40,8 +40,8 @@ class SourceSettingsNotifier extends Notifier<Map<String, dynamic>> {
         if (sourceId == 'inbuilt_hianime' &&
             settingId == 'base_url' &&
             value == _legacyHianimeBaseUrl) {
+          _storage.setString(key, _hianimeBaseUrl);
           value = _hianimeBaseUrl;
-          _storage.setString(key, value);
         }
         map[settingId] = value;
       }
