@@ -29,6 +29,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
   Timer? _quoteDelayTimer;
   bool _showQuotes = false;
   bool _isInitialized = false;
+  bool _reduceMotion = false;
+  bool _depsInitialized = false;
 
   @override
   void initState() {
@@ -94,13 +96,28 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     _initializeApp();
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_depsInitialized) return;
+    _depsInitialized = true;
+    _reduceMotion = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    if (_reduceMotion) {
+      // Skip the entrance animation and quote rotation; show a static splash.
+      _animController.value = 1.0;
+      _quoteDelayTimer?.cancel();
+      _quoteTimer?.cancel();
+      _showQuotes = true;
+    }
+  }
+
   int _calculateReadingTime(String quote) {
     final msPerChar = quote.length * 40;
     return msPerChar.clamp(2800, 7000);
   }
 
   void _scheduleNextQuote() {
-    if (_currentQuote == null) return;
+    if (_currentQuote == null || _reduceMotion) return;
     _quoteTimer?.cancel();
     final durationMs = _calculateReadingTime(_currentQuote!.quote);
 

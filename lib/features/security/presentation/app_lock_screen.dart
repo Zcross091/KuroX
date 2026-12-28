@@ -133,7 +133,10 @@ class _AppLockScreenState extends ConsumerState<AppLockScreen>
       _statusMessage = msg;
       _enteredPin = '';
     });
-    _shakeController.forward(from: 0.0);
+    final reduceMotion = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    if (!reduceMotion) {
+      _shakeController.forward(from: 0.0);
+    }
   }
 
   @override
@@ -220,8 +223,13 @@ class _AppLockScreenState extends ConsumerState<AppLockScreen>
                         _pinLength,
                         (index) {
                           final isFilled = index < _enteredPin.length;
+                          final reduceMotion =
+                              MediaQuery.maybeOf(context)?.disableAnimations ??
+                              false;
                           return AnimatedContainer(
-                            duration: const Duration(milliseconds: 200),
+                            duration: reduceMotion
+                                ? Duration.zero
+                                : const Duration(milliseconds: 200),
                             margin: const EdgeInsets.symmetric(horizontal: 10),
                             width: isFilled ? 18 : 14,
                             height: isFilled ? 18 : 14,

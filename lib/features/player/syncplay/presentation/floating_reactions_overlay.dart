@@ -24,6 +24,10 @@ class _FloatingReactionsOverlayState
     _sub = service.onReaction.listen((reaction) {
       if (mounted) {
         setState(() {
+          // Bound the overlay so a burst of reactions can't grow it forever.
+          if (_activeReactions.length >= 40) {
+            _activeReactions.removeAt(0);
+          }
           _activeReactions.add(reaction);
         });
       }
@@ -81,6 +85,9 @@ class _FloatingEmojiItemState extends State<_FloatingEmojiItem>
   late Animation<double> _translateAnimation;
   late Animation<double> _fadeAnimation;
   late Animation<double> _scaleAnimation;
+  Timer? _reduceMotionTimer;
+  bool _started = false;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -106,11 +113,29 @@ class _FloatingEmojiItemState extends State<_FloatingEmojiItem>
       ),
     );
 
-    _controller.forward().then((_) => widget.onComplete());
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
+    _reduceMotion = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    if (_reduceMotion) {
+      // Show the reaction briefly in a fixed position instead of animating.
+      _reduceMotionTimer = Timer(const Duration(milliseconds: 1400), () {
+        if (mounted) widget.onComplete();
+      });
+    } else {
+      _controller.forward().then((_) {
+        if (mounted) widget.onComplete();
+      });
+    }
   }
 
   @override
   void dispose() {
+    _reduceMotionTimer?.cancel();
     _controller.dispose();
     super.dispose();
   }
@@ -119,6 +144,35 @@ class _FloatingEmojiItemState extends State<_FloatingEmojiItem>
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
     final leftPos = size.width * widget.reaction.horizontalPercent;
+
+    final content = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          widget.reaction.emoji,
+          style: const TextStyle(fontSize: 34),
+        ),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+          decoration: BoxDecoration(
+            color: Colors.black.withValues(alpha: 0.65),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Text(
+            widget.reaction.senderName,
+            style: const TextStyle(
+              fontSize: 9,
+              color: Colors.white,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ),
+      ],
+    );
+
+    if (_reduceMotion) {
+      return Positioned(left: leftPos, bottom: 120, child: content);
+    }
 
     return AnimatedBuilder(
       animation: _controller,
@@ -130,30 +184,7 @@ class _FloatingEmojiItemState extends State<_FloatingEmojiItem>
             opacity: _fadeAnimation.value,
             child: Transform.scale(
               scale: _scaleAnimation.value,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    widget.reaction.emoji,
-                    style: const TextStyle(fontSize: 34),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.65),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      widget.reaction.senderName,
-                      style: const TextStyle(
-                        fontSize: 9,
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+              child: content,
             ),
           ),
         );

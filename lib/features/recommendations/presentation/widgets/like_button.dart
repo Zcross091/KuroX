@@ -53,7 +53,10 @@ class _LikeButtonState extends ConsumerState<LikeButton>
 
   Future<void> _handleTap() async {
     HapticFeedback.mediumImpact();
-    _animController.forward(from: 0.0);
+    final reduceMotion = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    if (!reduceMotion) {
+      _animController.forward(from: 0.0);
+    }
 
     bool? isNowLiked;
     try {

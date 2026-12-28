@@ -26,6 +26,10 @@ class _AiringCountdownBadgeState extends ConsumerState<AiringCountdownBadge>
   Timer? _ticker;
   late AnimationController _pulseController;
   late Animation<double> _pulseAnimation;
+  bool _reduceMotion = false;
+  bool _tickerEnabled = true;
+  bool _pulsing = false;
+  bool _depsInitialized = false;
 
   @override
   void initState() {
@@ -33,7 +37,7 @@ class _AiringCountdownBadgeState extends ConsumerState<AiringCountdownBadge>
     _pulseController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1400),
-    )..repeat(reverse: true);
+    );
 
     _pulseAnimation = Tween<double>(begin: 0.85, end: 1.0).animate(
       CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
@@ -41,8 +45,53 @@ class _AiringCountdownBadgeState extends ConsumerState<AiringCountdownBadge>
 
     // Update countdown every 30 seconds
     _ticker = Timer.periodic(const Duration(seconds: 30), (_) {
-      if (mounted) setState(() {});
+      if (!mounted) return;
+      _syncPulse();
+      setState(() {});
     });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final reduceMotion = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    final tickerEnabled = TickerMode.of(context);
+    if (!_depsInitialized ||
+        reduceMotion != _reduceMotion ||
+        tickerEnabled != _tickerEnabled) {
+      _depsInitialized = true;
+      _reduceMotion = reduceMotion;
+      _tickerEnabled = tickerEnabled;
+      _syncPulse();
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant AiringCountdownBadge oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.entry.airingAt != widget.entry.airingAt ||
+        oldWidget.entry.isAired != widget.entry.isAired) {
+      _syncPulse();
+    }
+  }
+
+  void _syncPulse() {
+    if (!mounted) return;
+    final airingAt = widget.entry.airingAt;
+    final diff = airingAt?.difference(DateTime.now());
+    final isAired = widget.entry.isAired || (diff != null && diff.isNegative);
+    final isImminent = diff != null && !diff.isNegative && diff.inHours < 2;
+    final shouldPulse =
+        isImminent && !isAired && !_reduceMotion && _tickerEnabled;
+
+    if (shouldPulse && !_pulsing) {
+      _pulsing = true;
+      _pulseController.repeat(reverse: true);
+    } else if (!shouldPulse && _pulsing) {
+      _pulsing = false;
+      _pulseController.stop();
+      _pulseController.value = 0;
+    }
   }
 
   @override
@@ -95,7 +144,7 @@ class _AiringCountdownBadgeState extends ConsumerState<AiringCountdownBadge>
             animation: _pulseAnimation,
             builder: (context, child) {
               return Transform.scale(
-                scale: isImminent ? _pulseAnimation.value : 1.0,
+                scale: isImminent && _pulsing ? _pulseAnimation.value : 1.0,
                 child: Container(
                   padding: EdgeInsets.symmetric(
                     horizontal: widget.compact ? 4.5 : 6,
