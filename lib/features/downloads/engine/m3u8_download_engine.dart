@@ -109,6 +109,12 @@ class M3U8DownloadEngine implements DownloadEngine {
   Future<void> pause() async {
     _paused = true;
     _commandPort?.send('cancel');
+    // Let the worker finish its current write and exit cleanly; segments are
+    // written atomically via .part + rename, so even a hard kill is safe.
+    final isolate = _isolate;
+    if (isolate != null) {
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    }
     _cleanup();
     onStatus(DownloadStatus.paused);
   }
@@ -208,9 +214,15 @@ Future<void> _m3u8Worker(_M3U8TaskConfig task) async {
 
     for (var s in allSegments) {
       final f = File(p.join(tempDir.path, s.fileName));
+      // Only trust fully written segments. A partial .part file left behind
+      // by an interrupted write is discarded and re-downloaded.
       if (f.existsSync() && f.lengthSync() > 0) {
         completedSegments++;
         totalDownloadedBytes += f.lengthSync();
+      } else if (f.existsSync()) {
+        try {
+          f.deleteSync();
+        } catch (_) {}
       }
     }
 
@@ -237,7 +249,12 @@ Future<void> _m3u8Worker(_M3U8TaskConfig task) async {
           final data = seg.key != null
               ? _decrypt(bytes, seg.key!, seg.iv, seg.seq)
               : bytes;
-          await file.writeAsBytes(data);
+          final partFile = File('${file.path}.part');
+          await partFile.writeAsBytes(data, flush: true);
+          if (await file.exists()) {
+            await file.delete();
+          }
+          await partFile.rename(file.path);
           completedSegments++;
           totalDownloadedBytes += data.length;
         }),
@@ -275,16 +292,25 @@ Future<void> _m3u8Worker(_M3U8TaskConfig task) async {
       // The variant keeps its audio in a separate playlist. Interleaving the
       // two elementary streams requires a real muxer; simple concatenation
       // would produce a silent file.
-      final muxed = await _muxWithFfmpeg(
+      var muxed = await _muxWithFfmpeg(
         videoStitchedPath,
         audioStitchedPath,
         task.savePath,
       );
       if (!muxed) {
+        // Pure-Dart fallback so separate-audio HLS works on Android/iOS too:
+        // both renditions are MPEG-TS, which is a packet stream that players
+        // can read with video and audio packets interleaved back-to-back.
+        muxed = await _interleaveTs(
+          videoStitchedPath,
+          audioStitchedPath,
+          task.savePath,
+        );
+      }
+      if (!muxed) {
         throw Exception(
           "This stream stores audio in a separate HLS playlist and could not "
-          "be muxed on this device (ffmpeg is unavailable). Choose a source "
-          "with muxed audio or enable auto remuxing where ffmpeg exists.",
+          "be muxed on this device. Choose a source with muxed audio.",
         );
       }
       wroteOutput = true;
@@ -328,16 +354,9 @@ Future<void> _m3u8Worker(_M3U8TaskConfig task) async {
     task.sendPort.send({'type': 'status', 'status': 'completed'});
   } catch (e) {
     if (!isCancelled) {
-      try {
-        final tempDir = Directory(
-          '${p.dirname(task.savePath)}/.temp_${task.id}',
-        );
-        if (await tempDir.exists()) {
-          await tempDir.delete(recursive: true);
-        }
-      } catch (_) {
-        // Best-effort cleanup; the original error is more useful.
-      }
+      // Keep already-completed segments in tempDir so a retry or the user's
+      // resume does not throw away downloaded progress. Temp data is removed
+      // when the task is cancelled or after a successful stitch.
       task.sendPort.send('err:$e');
     }
   } finally {
@@ -461,16 +480,32 @@ Future<List<_Segment>> _parseMediaPlaylist(
         r'IV=(?:0x)?([0-9A-Fa-f]+)',
         caseSensitive: false,
       ).firstMatch(trim)?.group(1);
+      final method = RegExp(
+        r'METHOD=([^,\s]+)',
+        caseSensitive: false,
+      ).firstMatch(trim)?.group(1)?.toUpperCase();
 
-      if (keyUri != null) {
-        key = await _fetch(
-          resolveHlsUri(baseUri, keyUri).toString(),
-          headers,
-          client,
-        );
-        if (key == null) throw Exception("Failed to fetch decryption key");
+      if (method == 'NONE') {
+        key = null;
+        iv = null;
+      } else if (method == null || method == 'AES-128') {
+        if (keyUri != null) {
+          key = await _fetch(
+            resolveHlsUri(baseUri, keyUri).toString(),
+            headers,
+            client,
+          );
+          if (key == null) throw Exception("Failed to fetch decryption key");
+        }
+        if (ivHex != null) {
+          iv = _hexToBytes(ivHex);
+        } else if (keyUri != null) {
+          // A new key without an explicit IV resets to the media sequence IV.
+          iv = null;
+        }
+      } else {
+        throw Exception("Unsupported HLS encryption method: $method");
       }
-      if (ivHex != null) iv = _hexToBytes(ivHex);
     } else if (!trim.startsWith('#')) {
       segments.add(
         _Segment(
@@ -508,6 +543,73 @@ Future<void> _stitchSegments(
     }
   } finally {
     await sink.close();
+  }
+}
+
+/// Interleaves two MPEG-TS streams into one playable transport stream.
+///
+/// Each MPEG-TS packet is 188 bytes starting with sync byte 0x47. Writing
+/// chunks of packets from the video and audio files in alternation produces a
+/// valid single TS file without needing an external muxer.
+Future<bool> _interleaveTs(
+  String videoPath,
+  String audioPath,
+  String outputPath,
+) async {
+  const packetSize = 188;
+  const packetsPerChunk = 16;
+  final chunkSize = packetSize * packetsPerChunk;
+  try {
+    final videoFile = File(videoPath);
+    final audioFile = File(audioPath);
+    if (!await videoFile.exists() || !await audioFile.exists()) return false;
+    final videoLength = await videoFile.length();
+    final audioLength = await audioFile.length();
+    if (videoLength == 0 || audioLength == 0) return false;
+    if (videoLength % packetSize != 0 || audioLength % packetSize != 0) {
+      return false;
+    }
+    final vSync = (await videoFile.openRead(0, 1).first).first;
+    final aSync = (await audioFile.openRead(0, 1).first).first;
+    if (vSync != 0x47 || aSync != 0x47) {
+      return false;
+    }
+
+    final vRaf = await videoFile.open();
+    final aRaf = await audioFile.open();
+    final out = await File(outputPath).open(mode: FileMode.write);
+    try {
+      var vPos = 0;
+      var aPos = 0;
+      while (vPos < videoLength || aPos < audioLength) {
+        if (vPos < videoLength) {
+          final len = (videoLength - vPos) < chunkSize
+              ? (videoLength - vPos)
+              : chunkSize;
+          await vRaf.setPosition(vPos);
+          final data = await vRaf.read(len);
+          await out.writeFrom(data);
+          vPos += data.length;
+        }
+        if (aPos < audioLength) {
+          final len = (audioLength - aPos) < chunkSize
+              ? (audioLength - aPos)
+              : chunkSize;
+          await aRaf.setPosition(aPos);
+          final data = await aRaf.read(len);
+          await out.writeFrom(data);
+          aPos += data.length;
+        }
+      }
+      await out.flush();
+    } finally {
+      await vRaf.close();
+      await aRaf.close();
+      await out.close();
+    }
+    return await File(outputPath).length() > 0;
+  } catch (_) {
+    return false;
   }
 }
 

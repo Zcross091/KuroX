@@ -22,9 +22,15 @@ final continueWatchingPerAnimeProvider = StreamProvider.autoDispose
           .watchHistoryPerAnime(limit: limit);
     }, name: 'continueWatchingPerAnimeProvider');
 
+typedef HistoryQuery = ({String id, String? providerId, String? idMal});
+
 final historyEpisodesProvider = StreamProvider.autoDispose
-    .family<List<WatchHistoryEntry>, String>((ref, animeId) {
+    .family<List<WatchHistoryEntry>, HistoryQuery>((ref, query) {
       return ref
           .watch(watchHistoryRepositoryProvider)
-          .watchHistoryForAnime(animeId);
+          .watchHistoryForAnime(
+            query.id,
+            providerId: query.providerId,
+            animeIdMal: query.idMal,
+          );
     }, name: 'historyEpisodesProvider');

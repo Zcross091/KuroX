@@ -64,7 +64,11 @@ class _TvEpisodeShelfState extends ConsumerState<TvEpisodeShelf> {
     final episodesState = ref.watch(episodesListProvider(mediaArgs));
 
     final watchHistory =
-        ref.watch(historyEpisodesProvider(widget.media.id)).value ?? [];
+        ref.watch(historyEpisodesProvider((
+            id: widget.media.id,
+            providerId: widget.media.providerId,
+            idMal: widget.media.idMal,
+          ))).value ?? [];
     final readHistory =
         ref.watch(historyChaptersProvider(widget.media.id)).value ?? [];
 

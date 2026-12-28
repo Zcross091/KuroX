@@ -137,6 +137,79 @@ class SimklTracker extends BaseTracker
         'Content-Type': 'application/json',
       };
 
+      // Simkl's /sync/history reclassifies watchlist entries (hold /
+      // plantowatch / completed -> watching), so progress is synced first and
+      // add-to-list runs afterwards to enforce the requested status.
+      if (progress != null) {
+        final target = progress.toInt();
+        final isMovie = media.type == MediaType.MOVIE;
+
+        // Read the current watched count so lowered/zeroed progress also
+        // removes episodes from history instead of only ever adding them.
+        _invalidateCache();
+        int current = 0;
+        try {
+          final existing = await fetchUserListItem(
+            mediaId: trackingId,
+            mediaType: media.type,
+          );
+          current = existing?.progress.toInt() ?? 0;
+        } catch (_) {
+          current = target;
+        }
+
+        if (target > current) {
+          final start = current + 1;
+          final episodesList = isMovie
+              ? null
+              : List.generate(
+                  target - current,
+                  (i) => {'number': start + i},
+                );
+          final historyResponse = await _http.post(
+            'https://api.simkl.com/sync/history',
+            body: {
+              simklType: [
+                {
+                  'ids': {'simkl': id},
+                  if (episodesList != null) 'episodes': episodesList,
+                },
+              ],
+            },
+            headers: headers,
+          );
+          if (historyResponse.statusCode >= 400) {
+            throw Exception(
+              'Simkl Error ${historyResponse.statusCode}: Failed to update history',
+            );
+          }
+        } else if (target < current) {
+          final episodesList = isMovie
+              ? null
+              : List.generate(
+                  current - target,
+                  (i) => {'number': target + 1 + i},
+                );
+          final removeResponse = await _http.post(
+            'https://api.simkl.com/sync/history/remove',
+            body: {
+              simklType: [
+                {
+                  'ids': {'simkl': id},
+                  if (episodesList != null) 'episodes': episodesList,
+                },
+              ],
+            },
+            headers: headers,
+          );
+          if (removeResponse.statusCode >= 400) {
+            throw Exception(
+              'Simkl Error ${removeResponse.statusCode}: Failed to remove history',
+            );
+          }
+        }
+      }
+
       if (status != null) {
         final response = await _http.post(
           'https://api.simkl.com/sync/add-to-list',
@@ -177,25 +250,6 @@ class SimklTracker extends BaseTracker
         }
       }
 
-      if (progress != null && progress > 0) {
-        final episodesList = List.generate(
-          progress.toInt(),
-          (i) => {'number': i + 1},
-        );
-        await _http.post(
-          'https://api.simkl.com/sync/history',
-          body: {
-            simklType: [
-              {
-                'ids': {'simkl': id},
-                if (media.type != MediaType.MOVIE) 'episodes': episodesList,
-              },
-            ],
-          },
-          headers: headers,
-        );
-      }
-
       _invalidateCache();
     });
   }
@@ -206,7 +260,8 @@ class SimklTracker extends BaseTracker
     if (token == null) throw Exception('Simkl is not authenticated');
 
     return executeApi('PROFILE', () async {
-      final res = await _http.post(
+      // GET-only endpoint; the account id lives under `account.id`.
+      final res = await _http.get(
         'https://api.simkl.com/users/settings',
         headers: {
           'Authorization': 'Bearer $token',
@@ -215,13 +270,15 @@ class SimklTracker extends BaseTracker
         },
       );
 
-      final data = res.json;
-      final user = data['user'] as Map? ?? {};
+      final data = res.json is Map ? res.json as Map : const {};
+      final account = data['account'] as Map? ?? const {};
+      final user = data['user'] as Map? ?? const {};
+      final name = user['name'] ?? account['name'] ?? account['username'];
 
       return TrackerProfile(
-        id: user['id']?.toString() ?? '',
-        username: user['name'] ?? 'User',
-        avatarUrl: user['avatar'],
+        id: account['id']?.toString() ?? user['id']?.toString() ?? '',
+        username: name?.toString() ?? 'User',
+        avatarUrl: user['avatar'] ?? account['avatar'],
         lastSyncedAt: DateTime.now(),
       );
     });
@@ -287,7 +344,9 @@ class SimklTracker extends BaseTracker
     if (token == null) return [];
 
     return executeApi('FETCH_LIBRARY', () async {
-      final simklType = mediaType == MediaType.ANIME ? 'anime' : 'shows';
+      final simklType = mediaType == MediaType.ANIME
+          ? 'anime'
+          : (mediaType == MediaType.MOVIE ? 'movies' : 'shows');
       final simklStatus = _toSimklStatus(status);
 
       final res = await _http.get(

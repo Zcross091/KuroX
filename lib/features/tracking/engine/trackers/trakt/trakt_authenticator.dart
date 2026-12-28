@@ -23,11 +23,6 @@ class TraktAuthenticator extends Authenticator {
           ? customCredentials!.trimmedClientId
           : '030ef1d48c8b417c8052aa8bc0d9eb4f40f0c0587d1591880ca0eb65851725cf';
 
-  String get _clientSecret =>
-      customCredentials?.trimmedClientSecret.isNotEmpty == true
-          ? customCredentials!.trimmedClientSecret
-          : '4cefa94b7e9e62cf03b9b0098f98bc5bb10c14b3017a493a778cba22cf551ee6';
-
   String? _refreshToken;
   DateTime? _expiresAt;
 
@@ -115,12 +110,13 @@ class TraktAuthenticator extends Authenticator {
     final verifier = _generateVerifier();
     final challenge = _challengeFor(verifier);
 
-    final url = Uri.https('trakt.tv', '/oauth/authorize', {
+    final url = Uri.https('auth.trakt.tv', '/oauth/authorize', {
       'response_type': 'code',
       'client_id': _clientId,
       'redirect_uri': redirectUri,
       'code_challenge': challenge,
       'code_challenge_method': 'S256',
+      'scope': 'public offline_access',
     });
 
     final result = await FlutterWebAuth2.authenticate(
@@ -140,10 +136,10 @@ class TraktAuthenticator extends Authenticator {
       throw Exception('Trakt Auth Error: Failed to get authorization code.');
     }
 
+    // PKCE public clients must not send a client secret.
     return _exchangeToken({
       'grant_type': 'authorization_code',
       'client_id': _clientId,
-      'client_secret': _clientSecret,
       'redirect_uri': redirectUri,
       'code': code,
       'code_verifier': verifier,
@@ -157,7 +153,6 @@ class TraktAuthenticator extends Authenticator {
         'grant_type': 'refresh_token',
         'refresh_token': refreshToken,
         'client_id': _clientId,
-        'client_secret': _clientSecret,
         'redirect_uri': redirectUri,
       });
     } catch (_) {

@@ -7,6 +7,22 @@ part 'watch_history_entry.g.dart';
 
 @collection
 class WatchHistoryEntry {
+  /// Dub tracks keep their own resume row so switching between sub and dub
+  /// never starts one at the other's timestamp or overwrites its progress.
+  static const String dubSuffix = '::dub';
+
+  static String baseAnimeId(String animeId) =>
+      animeId.endsWith(dubSuffix)
+          ? animeId.substring(0, animeId.length - dubSuffix.length)
+          : animeId;
+
+  static bool isDubAnimeId(String animeId) => animeId.endsWith(dubSuffix);
+
+  static String animeIdForAudio(String animeId, {required bool isDub}) {
+    final base = baseAnimeId(animeId);
+    return isDub ? '$base$dubSuffix' : base;
+  }
+
   Id id = Isar.autoIncrement;
 
   @Index(unique: true, replace: true, composite: [CompositeIndex('episodeNumber')])

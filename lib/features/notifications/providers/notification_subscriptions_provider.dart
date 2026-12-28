@@ -5,6 +5,7 @@ import 'package:shonenx/shared/providers/database_provider.dart';
 import 'package:shonenx/core/services/notification_service.dart';
 import 'package:shonenx/core/utils/app_logger.dart';
 import 'package:shonenx/features/discovery/domain/media_preference.dart';
+import 'package:shonenx/features/notifications/domain/models/airing_schedule.dart';
 import 'package:shonenx/features/notifications/domain/models/notification_subscription.dart';
 import 'package:shonenx/features/notifications/providers/airing_data_repository_provider.dart';
 import 'package:shonenx/features/tracking/domain/models/tracker_type.dart';
@@ -37,6 +38,17 @@ class NotificationSubscriptionsNotifier
   String _mapKey(SubscriptionType type, String referenceId) =>
       '${type.name}_$referenceId';
 
+  String _payloadFor(NotificationSubscription sub) =>
+      '${sub.type.name}:${sub.referenceId}';
+
+  String _deepLinkFor(NotificationSubscription sub) {
+    final type = sub.type == SubscriptionType.mangaChapter ? 'manga' : 'anime';
+    return Uri(
+      path: '/discover/results',
+      queryParameters: {'query': sub.title, 'type': type},
+    ).toString();
+  }
+
   Future<void> _init() async {
     final subscriptions = await _isar.notificationSubscriptions
         .where()
@@ -46,10 +58,13 @@ class NotificationSubscriptionsNotifier
     for (var sub in subscriptions) {
       map[_mapKey(sub.type, sub.referenceId)] = sub;
 
-      // App Start Sync: Check if enabled and the latest scheduled is in the past
+      // App Start Sync: refresh reminders that are missing, in the past, or
+      // waiting for the next weekly episode.
       if (sub.isEnabled) {
-        if (sub.upcomingTime != null &&
-            sub.upcomingTime!.isBefore(DateTime.now())) {
+        final upcoming = sub.upcomingTime;
+        if (upcoming == null ||
+            upcoming.isBefore(DateTime.now()) ||
+            sub.upcomingIdentifier == null) {
           _syncSubscription(sub);
         }
       }
@@ -57,96 +72,203 @@ class NotificationSubscriptionsNotifier
     state = map;
   }
 
-  Future<void> _syncSubscription(NotificationSubscription sub) async {
-    final pref = await _isar.mediaPreferences.getByMediaTitle(sub.title);
-    final tracker = pref?.preferredTracker ?? TrackerType.anilist.id;
-    final targetTrackerType =
-        TrackerType.tryFromId(tracker) ?? TrackerType.anilist;
+  /// Returns the airing repository actually able to serve [trackerType].
+  ///
+  /// Only AniList and MyAnimeList have airing-data repositories; Kitsu/Simkl
+  /// IDs cannot be queried on AniList's API, so those fall back to the primary
+  /// remote tracker when it is supported, otherwise AniList.
+  TrackerType _repoTrackerFor(TrackerType trackerType) {
+    if (trackerType == TrackerType.myanimelist) {
+      return TrackerType.myanimelist;
+    }
+    if (trackerType == TrackerType.anilist) return TrackerType.anilist;
+    final primary = ref.read(primaryTrackerProvider).type;
+    if (primary == TrackerType.myanimelist ||
+        primary == TrackerType.anilist) {
+      return primary;
+    }
+    return TrackerType.anilist;
+  }
 
-    // Resolve the target ID if there is a tracker mismatch
-    String targetId = sub.referenceId;
-    final primaryTrackerType = ref.read(primaryTrackerProvider).type;
+  Future<MediaPreference?> _prefFor(NotificationSubscription sub) async {
+    try {
+      return await _isar.mediaPreferences.getByMediaTitle(sub.title);
+    } catch (_) {
+      return null;
+    }
+  }
 
-    if (targetTrackerType != primaryTrackerType) {
-      final targetTrackerService = targetTrackerType.getTracker(ref);
-      if (targetTrackerService is RemoteTracker) {
-        try {
-          final results = await targetTrackerService.searchMedia(
-            sub.title,
-            type: sub.type == SubscriptionType.mangaChapter
-                ? MediaType.MANGA
-                : MediaType.ANIME,
-          );
-          if (results.isNotEmpty) {
-            targetId = results.first.id;
-            _log.i(
-              'Auto-matched ID for ${sub.title}: ${sub.referenceId} -> $targetId on ${targetTrackerType.displayName}',
-            );
-          }
-        } catch (e) {
-          _log.w(
-            'Failed to auto-match ID for ${sub.title} on ${targetTrackerType.displayName}',
-          );
+  Future<List<AiringSchedule>> _upcomingFor(
+    TrackerType repoTracker,
+    String mediaId,
+  ) async {
+    final repo = ref.read(airingDataRepositoryProvider(repoTracker));
+    final schedules = await repo.getAiringSchedule(mediaId);
+    final now = DateTime.now();
+    final upcoming = schedules.where((s) => s.airingAt.isAfter(now)).toList()
+      ..sort((a, b) => a.airingAt.compareTo(b.airingAt));
+    return upcoming;
+  }
+
+  Future<String?> _searchTitleId(
+    TrackerType trackerType,
+    NotificationSubscription sub,
+  ) async {
+    try {
+      final service = trackerType.getTracker(ref);
+      if (service is RemoteTracker) {
+        final results = await service.searchMedia(
+          sub.title,
+          type: sub.type == SubscriptionType.mangaChapter
+              ? MediaType.MANGA
+              : MediaType.ANIME,
+        );
+        if (results.isNotEmpty) {
+          return results.first.id;
         }
+      }
+    } catch (e, st) {
+      logSwallowedError(e, st);
+    }
+    return null;
+  }
+
+  /// Resolves the actual upstream ID for a subscription and returns the
+  /// upcoming schedule. It validates the stored ID against the repository
+  /// first, then tries the user's saved tracker match, then title search.
+  Future<({String mediaId, List<AiringSchedule> upcoming})?>
+  _resolveSchedule(NotificationSubscription sub) async {
+    final pref = await _prefFor(sub);
+    final primary = ref.read(primaryTrackerProvider).type;
+    final preferred =
+        TrackerType.tryFromId(pref?.preferredTracker ?? '') ?? primary;
+    final repoTracker = _repoTrackerFor(preferred);
+
+    final candidates = <String>[];
+    if (pref?.trackerMediaId != null &&
+        pref!.trackerMediaId!.trim().isNotEmpty) {
+      candidates.add(pref.trackerMediaId!.trim());
+    }
+    if (sub.referenceId.trim().isNotEmpty &&
+        !candidates.contains(sub.referenceId.trim())) {
+      candidates.add(sub.referenceId.trim());
+    }
+
+    for (final id in candidates) {
+      try {
+        final upcoming = await _upcomingFor(repoTracker, id);
+        if (upcoming.isNotEmpty) {
+          return (mediaId: id, upcoming: upcoming);
+        }
+      } catch (e, st) {
+        logSwallowedError(e, st);
       }
     }
 
-    final repo = ref.read(airingDataRepositoryProvider(targetTrackerType));
-
-    try {
-      final schedules = await repo.getAiringSchedule(targetId);
-      final upcoming = schedules
-          .where((s) => s.airingAt.isAfter(DateTime.now()))
-          .toList();
-
-      if (upcoming.isNotEmpty) {
-        // If nextOnly mode, only schedule the very next upcoming episode.
-        // If entireSeason mode, schedule all found upcoming episodes.
-        final episodesToSchedule = sub.mode == SubscriptionMode.nextOnly
-            ? [upcoming.reduce((a, b) => a.airingAt.isBefore(b.airingAt) ? a : b)]
-            : upcoming;
-
-        for (final schedule in episodesToSchedule) {
-          final scheduledTime = schedule.airingAt.subtract(
-            Duration(minutes: sub.offsetMinutes),
+    // Stored IDs may belong to a namespace the repository cannot query (or
+    // the tracker match changed). Search the repository's tracker by title.
+    final searchId = await _searchTitleId(repoTracker, sub);
+    if (searchId != null && !candidates.contains(searchId)) {
+      try {
+        final upcoming = await _upcomingFor(repoTracker, searchId);
+        if (upcoming.isNotEmpty) {
+          _log.i(
+            'Auto-matched ID for ${sub.title}: ${sub.referenceId} -> '
+            '$searchId on ${repoTracker.displayName}',
           );
-          final notifId = NotificationService.generateId(
-            sub.type.name,
-            sub.referenceId,
-            'ep_${schedule.episode}',
-          );
-
-          if (scheduledTime.isAfter(DateTime.now())) {
-            await _notificationService.schedule(
-              id: notifId,
-              title: 'New Episode Alert: ${sub.title}',
-              body: 'Episode ${schedule.episode} is arriving soon!',
-              scheduleTime: scheduledTime,
-              payload: '${sub.type.name}:${sub.referenceId}',
-            );
-          }
+          return (mediaId: searchId, upcoming: upcoming);
         }
+      } catch (e, st) {
+        logSwallowedError(e, st);
+      }
+    }
 
-        // Update the subscription's immediate next target so we don't sync again until it passes
-        final nextTarget = upcoming.reduce(
-          (a, b) => a.airingAt.isBefore(b.airingAt) ? a : b,
+    return null;
+  }
+
+  Future<void> _scheduleNotification(
+    NotificationSubscription sub,
+    AiringSchedule schedule,
+  ) async {
+    final scheduledTime = schedule.airingAt.subtract(
+      Duration(minutes: sub.offsetMinutes),
+    );
+    if (!scheduledTime.isAfter(DateTime.now())) return;
+
+    final notifId = NotificationService.generateId(
+      sub.type.name,
+      sub.referenceId,
+      'ep_${schedule.episode}',
+    );
+
+    await _notificationService.schedule(
+      id: notifId,
+      title: 'New Episode Alert: ${sub.title}',
+      body: 'Episode ${schedule.episode} is arriving soon!',
+      scheduleTime: scheduledTime,
+      payload: _deepLinkFor(sub),
+    );
+  }
+
+  Future<void> _syncSubscription(NotificationSubscription sub) async {
+    if (!sub.isEnabled) return;
+    try {
+      await _notificationService.cancelForSubscription(
+        sub.type.name,
+        sub.referenceId,
+      );
+
+      // A specific target episode keeps its stored time/identifier.
+      if (sub.mode == SubscriptionMode.targetEpisode &&
+          sub.upcomingTime != null &&
+          sub.upcomingTime!.isAfter(DateTime.now())) {
+        final epLabel =
+            sub.upcomingIdentifier?.replaceAll('ep_', '') ?? 'new';
+        final notifId = NotificationService.generateId(
+          sub.type.name,
+          sub.referenceId,
+          sub.upcomingIdentifier ?? 'unknown',
         );
-        sub.upcomingTime = nextTarget.airingAt;
-        sub.upcomingIdentifier = 'ep_${nextTarget.episode}';
+        await _notificationService.schedule(
+          id: notifId,
+          title: 'New Episode Alert: ${sub.title}',
+          body: 'Episode $epLabel is arriving soon!',
+          scheduleTime: sub.upcomingTime!.subtract(
+            Duration(minutes: sub.offsetMinutes),
+          ),
+          payload: _deepLinkFor(sub),
+        );
+        return;
+      }
 
-        await _isar.writeTxn(() async {
-          await _isar.notificationSubscriptions.put(sub);
-        });
-
-        // Update local state map
-        state = {...state, _mapKey(sub.type, sub.referenceId): sub};
-      } else {
+      final resolved = await _resolveSchedule(sub);
+      if (resolved == null || resolved.upcoming.isEmpty) {
         _log.w(
           'Sync: Could not find next episode for ${sub.title}. Try opening the app later.',
         );
+        return;
       }
-    } catch (e) {
-      _log.e('Failed to sync schedule for ${sub.title}', e);
+
+      final upcoming = resolved.upcoming;
+      final episodesToSchedule = sub.mode == SubscriptionMode.nextOnly
+          ? [upcoming.first]
+          : upcoming;
+
+      for (final schedule in episodesToSchedule) {
+        await _scheduleNotification(sub, schedule);
+      }
+
+      final nextTarget = upcoming.first;
+      sub.upcomingTime = nextTarget.airingAt;
+      sub.upcomingIdentifier = 'ep_${nextTarget.episode}';
+
+      await _isar.writeTxn(() async {
+        await _isar.notificationSubscriptions.put(sub);
+      });
+
+      state = {...state, _mapKey(sub.type, sub.referenceId): sub};
+    } catch (e, st) {
+      _log.e('Failed to sync schedule for ${sub.title}', e, st);
     }
   }
 
@@ -196,129 +318,114 @@ class NotificationSubscriptionsNotifier
   }
 
   Future<void> saveSubscription(NotificationSubscription subscription) async {
-    // If entireSeason is enabled, we could fetch from repository here
-    if (subscription.mode == SubscriptionMode.entireSeason &&
-        subscription.isEnabled) {
-      final pref = await _isar.mediaPreferences.getByMediaTitle(
-        subscription.title,
-      );
-      final tracker = pref?.preferredTracker ?? TrackerType.anilist.id;
-      final targetTrackerType =
-          TrackerType.tryFromId(tracker) ?? TrackerType.anilist;
+    await _notificationService.cancelForSubscription(
+      subscription.type.name,
+      subscription.referenceId,
+    );
 
-      // Resolve ID
-      String targetId = subscription.referenceId;
-      final primaryTrackerType = ref.read(primaryTrackerProvider).type;
+    if (!subscription.isEnabled) {
+      await _persist(subscription);
+      return;
+    }
 
-      if (targetTrackerType != primaryTrackerType) {
-        final targetTrackerService = targetTrackerType.getTracker(ref);
-        if (targetTrackerService is RemoteTracker) {
-          try {
-            final results = await targetTrackerService.searchMedia(
-              subscription.title,
-              type: subscription.type == SubscriptionType.mangaChapter
-                  ? MediaType.MANGA
-                  : MediaType.ANIME,
-            );
-            if (results.isNotEmpty) {
-              targetId = results.first.id;
-              _log.i(
-                'Auto-matched ID for ${subscription.title}: ${subscription.referenceId} -> $targetId on ${targetTrackerType.displayName}',
-              );
-            }
-          } catch (e, st) {
-            logSwallowedError(e, st);
-          }
+    if (subscription.mode == SubscriptionMode.entireSeason) {
+      final resolved = await _resolveSchedule(subscription);
+      final upcoming = resolved?.upcoming ?? const <AiringSchedule>[];
+
+      for (final schedule in upcoming) {
+        await _scheduleNotification(subscription, schedule);
+      }
+
+      if (upcoming.isNotEmpty) {
+        final nextTarget = upcoming.first;
+        subscription.upcomingTime = nextTarget.airingAt;
+        subscription.upcomingIdentifier = 'ep_${nextTarget.episode}';
+      } else {
+        _log.w(
+          'Failed to schedule notifications for ${subscription.title}: no '
+          'upcoming episodes found.',
+        );
+      }
+    } else if (subscription.mode == SubscriptionMode.nextOnly) {
+      // Next Only mode: fetch the next episode when the caller did not have
+      // airing data (e.g. enabling from a library card with no metadata).
+      var upcomingTime = subscription.upcomingTime;
+      var identifier = subscription.upcomingIdentifier;
+      if (upcomingTime == null ||
+          !upcomingTime.isAfter(DateTime.now()) ||
+          identifier == null) {
+        final resolved = await _resolveSchedule(subscription);
+        if (resolved != null && resolved.upcoming.isNotEmpty) {
+          final next = resolved.upcoming.first;
+          upcomingTime = next.airingAt;
+          identifier = 'ep_${next.episode}';
+          subscription.upcomingTime = upcomingTime;
+          subscription.upcomingIdentifier = identifier;
         }
       }
 
-      final repo = ref.read(airingDataRepositoryProvider(targetTrackerType));
-      final schedules = await repo.getAiringSchedule(targetId);
-
-      // Schedule multiple local notifications
-      for (final schedule in schedules) {
-        final scheduledTime = schedule.airingAt.subtract(
-          Duration(minutes: subscription.offsetMinutes),
-        );
+      if (upcomingTime != null && identifier != null) {
+        final epLabel = identifier.replaceAll('ep_', '');
         final notifId = NotificationService.generateId(
           subscription.type.name,
           subscription.referenceId,
-          'ep_${schedule.episode}',
+          identifier,
         );
-
-        if (scheduledTime.isAfter(DateTime.now())) {
-          await _notificationService.schedule(
-            id: notifId,
-            title: 'New Episode Alert: ${subscription.title}',
-            body: 'Episode ${schedule.episode} is arriving soon!',
-            scheduleTime: scheduledTime,
-            payload: '${subscription.type.name}:${subscription.referenceId}',
-          );
-        }
-      }
-
-      // Also update the upcomingTime so the sync loop knows when to trigger next
-      final upcoming = schedules
-          .where((s) => s.airingAt.isAfter(DateTime.now()))
-          .toList();
-      if (upcoming.isNotEmpty) {
-        final nextTarget = upcoming.reduce(
-          (a, b) => a.airingAt.isBefore(b.airingAt) ? a : b,
-        );
-        subscription.upcomingTime = nextTarget.airingAt;
-        subscription.upcomingIdentifier = 'ep_${nextTarget.episode}';
-      }
-    } else if (subscription.isEnabled) {
-      // Next Only mode
-      final scheduledTime = subscription.upcomingTime?.subtract(
-        Duration(minutes: subscription.offsetMinutes),
-      );
-      final notifId = NotificationService.generateId(
-        subscription.type.name,
-        subscription.referenceId,
-        subscription.upcomingIdentifier ?? 'unknown',
-      );
-
-      if (scheduledTime != null) {
-        final epLabel = subscription.upcomingIdentifier?.replaceAll('ep_', '') ?? 'new';
         final scheduled = await _notificationService.schedule(
           id: notifId,
           title: 'New Episode Alert: ${subscription.title}',
           body: 'Episode $epLabel is arriving soon!',
-          scheduleTime: scheduledTime,
-          payload: '${subscription.type.name}:${subscription.referenceId}',
+          scheduleTime: upcomingTime.subtract(
+            Duration(minutes: subscription.offsetMinutes),
+          ),
+          payload: _deepLinkFor(subscription),
         );
         if (!scheduled) {
           _log.w('Failed to schedule notification for ${subscription.title}');
         }
       }
     } else {
-      // Is disabled
-      final notifId = NotificationService.generateId(
-        subscription.type.name,
-        subscription.referenceId,
-        subscription.upcomingIdentifier ?? 'unknown',
-      );
-      await _notificationService.cancel(notifId);
+      // targetEpisode mode: schedule the stored target time.
+      final scheduledTime = subscription.upcomingTime;
+      if (scheduledTime != null) {
+        final identifier = subscription.upcomingIdentifier ?? 'unknown';
+        final epLabel = identifier.replaceAll('ep_', '');
+        final notifId = NotificationService.generateId(
+          subscription.type.name,
+          subscription.referenceId,
+          identifier,
+        );
+        await _notificationService.schedule(
+          id: notifId,
+          title: 'New Episode Alert: ${subscription.title}',
+          body: 'Episode $epLabel is arriving soon!',
+          scheduleTime: scheduledTime.subtract(
+            Duration(minutes: subscription.offsetMinutes),
+          ),
+          payload: _deepLinkFor(subscription),
+        );
+      }
     }
 
+    await _persist(subscription);
+  }
+
+  Future<void> _persist(NotificationSubscription subscription) async {
     await _isar.writeTxn(() async {
       await _isar.notificationSubscriptions.put(subscription);
     });
-
     await _init();
   }
 
   Future<void> deleteSubscription(Id id) async {
     final subscription = await _isar.notificationSubscriptions.get(id);
     if (subscription != null) {
-      // Cancel "Next Only"
-      final notifId = NotificationService.generateId(
+      // Cancel every reminder for this subscription (next-only, target, or
+      // all episodes of an entire-season subscription).
+      await _notificationService.cancelForSubscription(
         subscription.type.name,
         subscription.referenceId,
-        subscription.upcomingIdentifier ?? 'unknown',
       );
-      await _notificationService.cancel(notifId);
 
       await _isar.writeTxn(() async {
         await _isar.notificationSubscriptions.delete(id);
@@ -332,13 +439,20 @@ class NotificationSubscriptionsNotifier
   Future<int> syncWatchingLibraryEntries() async {
     int syncedCount = 0;
     try {
+      // LibraryEntry stores MediaType.id / TrackedStatus.id, which are
+      // lowercase (`anime`, `watching`, `planning`). A case-sensitive Isar
+      // query with uppercase constants matched nothing.
       final entries = await _isar.libraryEntrys
           .where()
           .filter()
-          .typeEqualTo('ANIME')
+          .typeEqualTo(MediaType.ANIME.id)
           .and()
           .group(
             (q) => q
+                .statusEqualTo('watching')
+                .or()
+                .statusEqualTo('planning')
+                .or()
                 .statusEqualTo('CURRENT')
                 .or()
                 .statusEqualTo('WATCHING')

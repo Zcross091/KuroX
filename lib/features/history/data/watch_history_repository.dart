@@ -35,14 +35,39 @@ class WatchHistoryRepository {
 
   Future<WatchHistoryEntry?> getEntry(
     String animeId,
-    double episodeNumber,
-  ) async {
+    double episodeNumber, {
+    String? providerId,
+    String? animeIdMal,
+    bool isDub = false,
+  }) async {
+    final keys = _candidateKeys(animeId, providerId, animeIdMal, isDub);
+    if (keys.isEmpty) return null;
     return _isar.watchHistoryEntrys
         .filter()
-        .animeIdEqualTo(animeId)
+        .group((q) {
+          var inner = q.animeIdEqualTo(keys.first);
+          for (final key in keys.skip(1)) {
+            inner = inner.or().animeIdEqualTo(key);
+          }
+          return inner;
+        })
         .and()
         .episodeNumberEqualTo(episodeNumber)
         .findFirst();
+  }
+
+  static Set<String> _candidateKeys(
+    String animeId,
+    String? providerId,
+    String? animeIdMal,
+    bool isDub,
+  ) {
+    final ids = <String>{animeId};
+    if (providerId != null && providerId.isNotEmpty) ids.add(providerId);
+    if (animeIdMal != null && animeIdMal.isNotEmpty) ids.add(animeIdMal);
+    return ids
+        .map((id) => WatchHistoryEntry.animeIdForAudio(id, isDub: isDub))
+        .toSet();
   }
 
   Future<void> deleteEntry(int id) async {
@@ -52,10 +77,16 @@ class WatchHistoryRepository {
   }
 
   Future<void> deleteByAnimeId(String animeId) async {
+    final base = WatchHistoryEntry.baseAnimeId(animeId);
     await _isar.writeTxn(() async {
       await _isar.watchHistoryEntrys
           .filter()
-          .animeIdEqualTo(animeId)
+          .group(
+            (q) => q
+                .animeIdEqualTo(base)
+                .or()
+                .animeIdEqualTo(base + WatchHistoryEntry.dubSuffix),
+          )
           .deleteAll();
     });
   }
@@ -91,11 +122,28 @@ class WatchHistoryRepository {
 
   Stream<List<WatchHistoryEntry>> watchHistoryForAnime(
     String animeId, {
+    String? providerId,
     String? animeIdMal,
     int? limit,
   }) {
+    final base = WatchHistoryEntry.baseAnimeId(animeId);
+    final ids = <String>{
+      base,
+      base + WatchHistoryEntry.dubSuffix,
+      if (providerId != null && providerId.isNotEmpty)
+        WatchHistoryEntry.baseAnimeId(providerId),
+      if (providerId != null && providerId.isNotEmpty)
+        WatchHistoryEntry.baseAnimeId(providerId) + WatchHistoryEntry.dubSuffix,
+    }.toList();
+
     var query = _isar.watchHistoryEntrys.filter().group((q) {
-      var inner = q.animeIdEqualTo(animeId);
+      var inner = q.animeIdEqualTo(ids.first);
+      for (final id in ids.skip(1)) {
+        inner = inner.or().animeIdEqualTo(id);
+      }
+      if (providerId != null && providerId.isNotEmpty) {
+        inner = inner.or().providerIdEqualTo(providerId);
+      }
       if (animeIdMal != null && animeIdMal.isNotEmpty) {
         inner = inner.or().animeIdMalEqualTo(animeIdMal);
       }

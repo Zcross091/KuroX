@@ -426,7 +426,11 @@ class _ContinueHistoryItemsScreenState
     final AsyncValue<List<dynamic>> historyAsync;
     if (isAnime) {
       historyAsync = ref
-          .watch(historyEpisodesProvider(widget.mediaId))
+          .watch(historyEpisodesProvider((
+              id: widget.mediaId,
+              providerId: null,
+              idMal: null,
+            )))
           .whenData((data) => data.toList());
     } else {
       historyAsync = ref

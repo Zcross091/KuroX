@@ -34,6 +34,7 @@ class DownloadManagerNotifier extends AsyncNotifier<DownloadManagerNotifier> {
   final Map<int, DownloadEngine> _activeEngines = {};
   final Set<int> _launchingIds = {};
   final Set<int> _cancelledTaskIds = {};
+  final Set<int> _pausedTaskIds = {};
   bool _isProcessingQueue = false;
 
   DownloadRepository get repo => ref.read(downloadRepositoryProvider);
@@ -68,7 +69,8 @@ class DownloadManagerNotifier extends AsyncNotifier<DownloadManagerNotifier> {
         for (final task in pending) {
           if (!_activeEngines.containsKey(task.id) &&
               !_launchingIds.contains(task.id) &&
-              !_cancelledTaskIds.contains(task.id)) {
+              !_cancelledTaskIds.contains(task.id) &&
+              !_pausedTaskIds.contains(task.id)) {
             nextTask = task;
             break;
           }
@@ -109,6 +111,7 @@ class DownloadManagerNotifier extends AsyncNotifier<DownloadManagerNotifier> {
     }
 
     _cancelledTaskIds.remove(task.id);
+    _pausedTaskIds.remove(task.id);
 
     // Check if file already exists at the target path
     final file = File(task.savePath);
@@ -124,6 +127,7 @@ class DownloadManagerNotifier extends AsyncNotifier<DownloadManagerNotifier> {
     final existing = await repo.getTaskByUrl(task.url);
     if (existing != null) {
       _cancelledTaskIds.remove(existing.id);
+      _pausedTaskIds.remove(existing.id);
       if ((existing.status == DownloadStatus.downloading ||
               existing.status == DownloadStatus.pending) &&
           (_activeEngines.containsKey(existing.id) ||
@@ -148,6 +152,7 @@ class DownloadManagerNotifier extends AsyncNotifier<DownloadManagerNotifier> {
   }
 
   Future<void> pauseDownload(int taskId) async {
+    _pausedTaskIds.add(taskId);
     final engine = _activeEngines[taskId];
     _activeEngines.remove(taskId);
     _launchingIds.remove(taskId);
@@ -169,6 +174,7 @@ class DownloadManagerNotifier extends AsyncNotifier<DownloadManagerNotifier> {
 
   Future<void> cancelDownload(int taskId) async {
     _cancelledTaskIds.add(taskId);
+    _pausedTaskIds.remove(taskId);
     final engine = _activeEngines[taskId];
     _activeEngines.remove(taskId);
     _launchingIds.remove(taskId);
@@ -205,6 +211,7 @@ class DownloadManagerNotifier extends AsyncNotifier<DownloadManagerNotifier> {
 
   Future<void> _launch(DownloadTask task) async {
     if (_cancelledTaskIds.contains(task.id) ||
+        _pausedTaskIds.contains(task.id) ||
         _activeEngines.containsKey(task.id)) {
       return;
     }
@@ -222,6 +229,10 @@ class DownloadManagerNotifier extends AsyncNotifier<DownloadManagerNotifier> {
     );
 
     if (_cancelledTaskIds.contains(task.id)) {
+      await notif.cancelDownloadNotification(task.id);
+      return;
+    }
+    if (_pausedTaskIds.contains(task.id)) {
       await notif.cancelDownloadNotification(task.id);
       return;
     }
@@ -277,6 +288,7 @@ class DownloadManagerNotifier extends AsyncNotifier<DownloadManagerNotifier> {
         switch (status) {
           case DownloadStatus.completed:
             await notif.showDownloadComplete(id: task.id, title: notifTitle);
+            _pausedTaskIds.remove(task.id);
             _activeEngines.remove(task.id);
             _launchingIds.remove(task.id);
             await repo.deleteTask(task.id);
@@ -293,6 +305,7 @@ class DownloadManagerNotifier extends AsyncNotifier<DownloadManagerNotifier> {
             break;
           case DownloadStatus.canceled:
             await notif.cancelDownloadNotification(task.id);
+            _pausedTaskIds.remove(task.id);
             _activeEngines.remove(task.id);
             _launchingIds.remove(task.id);
             await repo.deleteTask(task.id);
@@ -315,6 +328,17 @@ class DownloadManagerNotifier extends AsyncNotifier<DownloadManagerNotifier> {
 
     if (_cancelledTaskIds.contains(task.id)) {
       await engine.cancel();
+      return;
+    }
+    if (_pausedTaskIds.contains(task.id)) {
+      // pauseDownload() was called while the engine was being built. Persist
+      // the paused state instead of starting the download behind the user's
+      // back.
+      task.status = DownloadStatus.paused;
+      task.updatedAt = DateTime.now();
+      await repo.putTask(task);
+      await notif.cancelDownloadNotification(task.id);
+      _launchingIds.remove(task.id);
       return;
     }
 

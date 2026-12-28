@@ -453,6 +453,40 @@ class PlayerController extends Notifier<PlayerState> {
     }
   }
 
+  bool _isDubActive([VideoServer? server, VideoStream? stream]) {
+    final q = (stream ?? state.activeStream)?.quality.toLowerCase() ?? '';
+    if (q.contains('dub')) return true;
+    if (q.contains('sub') || q.contains('japanese')) return false;
+    return (server ?? state.activeServer)?.type == ServerType.dub;
+  }
+
+  Future<Duration?> _savedVariantPosition({required bool isDub}) async {
+    final media = _media;
+    final episode = state.activeEpisode;
+    if (media == null || episode == null) return null;
+    try {
+      final existing = await ref
+          .read(watchHistoryRepositoryProvider)
+          .getEntry(
+            media.id,
+            episode.number,
+            providerId: media.providerId,
+            animeIdMal: media.idMal,
+            isDub: isDub,
+          );
+      if (existing != null &&
+          existing.positionInMilliseconds > 5000 &&
+          (existing.durationInMilliseconds == 0 ||
+              existing.positionInMilliseconds <
+                  (existing.durationInMilliseconds * 0.92))) {
+        return Duration(milliseconds: existing.positionInMilliseconds);
+      }
+    } catch (e, st) {
+      logSwallowedError(e, st);
+    }
+    return null;
+  }
+
   Future<void> _loadData(
     UnifiedEpisode episode, {
     VideoServer? server,
@@ -545,24 +579,13 @@ class PlayerController extends Notifier<PlayerState> {
         _checkAndTriggerAutoTranslation(activeSubtitle, subtitles);
       }
 
-      // If startPosition wasn't provided (e.g. episode switch inside player), check saved watch history
+      // If startPosition wasn't provided (e.g. episode switch inside player),
+      // check the saved position for this audio variant (sub/dub).
       Duration? effectiveStartPosition = startPosition;
       if (effectiveStartPosition == null && _media != null) {
-        try {
-          final existing = await ref
-              .read(watchHistoryRepositoryProvider)
-              .getEntry(_media!.id, episode.number);
-          if (existing != null &&
-              existing.positionInMilliseconds > 5000 &&
-              (existing.durationInMilliseconds == 0 ||
-                  existing.positionInMilliseconds <
-                      (existing.durationInMilliseconds * 0.92))) {
-            effectiveStartPosition =
-                Duration(milliseconds: existing.positionInMilliseconds);
-          }
-        } catch (e, st) {
-          logSwallowedError(e, st);
-        }
+        effectiveStartPosition = await _savedVariantPosition(
+          isDub: _isDubActive(activeServer, activeStream),
+        );
       }
 
       // Step 8: Initialize video engine with selected quality and subtitle track
@@ -603,6 +626,7 @@ class PlayerController extends Notifier<PlayerState> {
           activeEpisode: state.activeEpisode,
           activeServer: state.activeServer,
           sourceInfo: _source?.sourceInfo,
+          isDub: _isDubActive(),
         ),
         resumedPosition: effectiveStartPosition,
       );
@@ -627,10 +651,14 @@ class PlayerController extends Notifier<PlayerState> {
     ref.read(playerPrefsProvider.notifier).setDefaultServerType(newServer.type);
 
     final currentPos = ref.read(videoEngineProvider).currentPosition;
+    final wasDub = _isDubActive(active, state.activeStream);
+    final targetDub = _isDubActive(newServer, null);
+    // Switching between sub and dub starts from that variant's own saved
+    // position instead of carrying the other audio track's timestamp over.
     await _loadData(
       state.activeEpisode!,
       server: newServer,
-      startPosition: currentPos,
+      startPosition: wasDub == targetDub ? currentPos : null,
     );
   }
 
@@ -691,6 +719,12 @@ class PlayerController extends Notifier<PlayerState> {
   Future<void> changeStream(VideoStream newStream) async {
     final engine = ref.read(videoEngineProvider);
     final currentPos = engine.currentPosition;
+    final targetDub = _isDubActive(state.activeServer, newStream);
+    final audioChanged =
+        targetDub != _isDubActive(state.activeServer, state.activeStream);
+    final startAt = audioChanged
+        ? await _savedVariantPosition(isDub: targetDub)
+        : currentPos;
 
     state = state.copyWith(
       isLoading: true,
@@ -718,7 +752,7 @@ class PlayerController extends Notifier<PlayerState> {
         subtitle: ref.read(subtitlePrefsProvider).useCustomSubtitle
             ? null
             : newStream.subtitles.firstOrNull,
-        startAt: currentPos,
+        startAt: startAt,
       );
     } catch (e) {
       state = state.copyWith(
@@ -1041,6 +1075,7 @@ class PlayerController extends Notifier<PlayerState> {
       activeEpisode: state.activeEpisode,
       activeServer: state.activeServer,
       sourceInfo: _source?.sourceInfo,
+      isDub: _isDubActive(),
     );
   }
 

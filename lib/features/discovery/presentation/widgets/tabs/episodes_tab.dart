@@ -55,7 +55,11 @@ class EpisodesTabWidget extends ConsumerWidget {
     final watchedProgress = trackingState.value?.progress.toDouble() ?? 0;
 
     final watchHistoryEntries =
-        ref.watch(historyEpisodesProvider(media.id)).value ?? [];
+        ref.watch(historyEpisodesProvider((
+            id: media.id,
+            providerId: media.providerId,
+            idMal: media.idMal,
+          ))).value ?? [];
     final readHistoryEntries =
         ref.watch(historyChaptersProvider(media.id)).value ?? [];
     final currentEpisodeNumber = media.type == MediaType.ANIME

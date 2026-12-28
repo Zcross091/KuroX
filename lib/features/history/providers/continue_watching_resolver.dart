@@ -37,8 +37,10 @@ class ContinueWatchingResolver {
         prefState.sourceInfo;
 
     final rawOverride = prefState.matchedMediaId ?? entry.providerId;
-    final overrideId = (rawOverride != null && rawOverride != entry.animeId)
-        ? rawOverride
+    // Use the stored provider id directly even when it equals animeId: falling
+    // back to a title search risks opening the wrong source's episode list.
+    final overrideId = (rawOverride != null && rawOverride.isNotEmpty)
+        ? WatchHistoryEntry.baseAnimeId(rawOverride)
         : null;
 
     final episodesFuture = overrideId != null
@@ -71,7 +73,7 @@ class ContinueWatchingResolver {
 
     return PlayerModeOnline(
       media: UnifiedMedia(
-        id: entry.animeId,
+        id: WatchHistoryEntry.baseAnimeId(entry.animeId),
         idMal: entry.animeIdMal,
         externalIds: entry.externalIds,
         cover: entry.cover,

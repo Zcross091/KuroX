@@ -22,12 +22,14 @@ class ProgressContext {
   final UnifiedEpisode? activeEpisode;
   final VideoServer? activeServer;
   final SourceInfo? sourceInfo;
+  final bool isDub;
 
   const ProgressContext({
     this.media,
     this.activeEpisode,
     this.activeServer,
     this.sourceInfo,
+    this.isDub = false,
   });
 }
 
@@ -101,6 +103,7 @@ class ProgressTracker {
     required UnifiedEpisode? activeEpisode,
     required VideoServer? activeServer,
     required SourceInfo? sourceInfo,
+    bool isDub = false,
   }) async {
     await _captureThumbnail();
     await _saveCurrentProgress(
@@ -110,6 +113,7 @@ class ProgressTracker {
         activeEpisode: activeEpisode,
         activeServer: activeServer,
         sourceInfo: sourceInfo,
+        isDub: isDub,
       ),
     );
   }
@@ -165,7 +169,10 @@ class ProgressTracker {
     final entry = WatchHistoryEntry()
       ..episodeNumber = activeEpisode?.number ?? 1
       ..totalEpisodes = media.episodes
-      ..animeId = media.id
+      ..animeId = WatchHistoryEntry.animeIdForAudio(
+        media.id,
+        isDub: context.isDub,
+      )
       ..animeIdMal = media.idMal
       ..externalIds = media.externalIds
       ..animeTitle = media.title.availableTitle
@@ -179,10 +186,11 @@ class ProgressTracker {
       ..durationInMilliseconds = duration.inMilliseconds
       ..sourceId = sourceInfo?.id ?? media.sourceId
       ..sourceName = sourceInfo?.name ?? media.sourceName
-      ..providerId = media.providerId != media.id ? media.providerId : null
+      ..providerId = media.providerId
       ..lastUpdated = DateTime.now();
 
-    _ref.read(watchHistoryRepositoryProvider).saveProgress(entry);
+    // Await the write so exiting the player doesn't drop the final position.
+    await _ref.read(watchHistoryRepositoryProvider).saveProgress(entry);
 
     // Also sync to tracking services (MAL, AniList, etc.)
     if (activeEpisode != null) {

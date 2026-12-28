@@ -17,6 +17,7 @@ class NotificationService {
   final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
   final Set<int> _scheduledIds = {};
+  final Map<int, String> _scheduledPayloads = {};
 
   final ScopedLogger _log = AppLogger.scope('NotificationService');
 
@@ -54,6 +55,11 @@ class NotificationService {
       }
 
       const android = AndroidInitializationSettings('@mipmap/ic_launcher');
+      const darwin = DarwinInitializationSettings(
+        requestAlertPermission: false,
+        requestBadgePermission: false,
+        requestSoundPermission: false,
+      );
       const windows = WindowsInitializationSettings(
         appName: 'KuroX',
         appUserModelId: 'com.kurox.app',
@@ -63,6 +69,8 @@ class NotificationService {
 
       const settings = InitializationSettings(
         android: android,
+        iOS: darwin,
+        macOS: darwin,
         windows: windows,
         linux: linux,
       );
@@ -88,7 +96,12 @@ class NotificationService {
 
       if (Platform.isAndroid || Platform.isIOS || Platform.isMacOS) {
         final pending = await _plugin.pendingNotificationRequests();
-        _scheduledIds.addAll(pending.map((e) => e.id));
+        for (final request in pending) {
+          _scheduledIds.add(request.id);
+          if (request.payload != null) {
+            _scheduledPayloads[request.id] = request.payload!;
+          }
+        }
         _log.d('Restored ${_scheduledIds.length} pending notification IDs');
       }
 
@@ -115,6 +128,9 @@ class NotificationService {
   }
 
   String _getDeepLinkFromPayload(String payload) {
+    // New notifications carry a route directly (e.g. a search for the anime
+    // title). Legacy payloads in the `type:refId` form still open the
+    // notification settings screen.
     if (payload.startsWith('/')) return payload;
     return '/settings/notifications';
   }
@@ -179,8 +195,18 @@ class NotificationService {
     return granted;
   }
 
-  static int generateId(String type, String refId, String variant) =>
-      '$type:$refId:$variant'.hashCode;
+  /// Stable 31-bit FNV-1a hash. `String.hashCode` is not guaranteed to be
+  /// stable across VM launches, which made cancel() miss alarms scheduled
+  /// before an app restart and created duplicate notifications.
+  static int generateId(String type, String refId, String variant) {
+    final input = '$type:$refId:$variant';
+    var hash = 0x811c9dc5;
+    for (final unit in input.codeUnits) {
+      hash ^= unit;
+      hash = (hash * 0x01000193) & 0xffffffff;
+    }
+    return hash & 0x7fffffff;
+  }
 
   Future<bool> isScheduled(int id) async => _scheduledIds.contains(id);
 
@@ -229,6 +255,9 @@ class NotificationService {
       );
 
       _scheduledIds.add(id);
+      if (payload != null) {
+        _scheduledPayloads[id] = payload;
+      }
       _log.s('Successfully scheduled notification [$id]');
       return true;
     } catch (e, st) {
@@ -242,9 +271,35 @@ class NotificationService {
     try {
       await _plugin.cancel(id: id);
       _scheduledIds.remove(id);
+      _scheduledPayloads.remove(id);
       _log.s('Successfully canceled notification [$id]');
     } catch (e, st) {
       _log.e('Failed to cancel notification [$id]', e, st);
+    }
+  }
+
+  /// Cancels every pending reminder that belongs to a subscription, regardless
+  /// of mode (next-only vs entire season) or episode number.
+  Future<void> cancelForSubscription(String type, String refId) async {
+    final payload = '$type:$refId';
+    final ids = <int>{
+      for (final entry in _scheduledPayloads.entries)
+        if (entry.value == payload) entry.key,
+    };
+
+    // Also scan platform-pending requests: after an upgrade from the old
+    // per-launch hashCode IDs, payload is the only reliable link.
+    try {
+      final pending = await _plugin.pendingNotificationRequests();
+      for (final request in pending) {
+        if (request.payload == payload) {
+          ids.add(request.id);
+        }
+      }
+    } catch (_) {}
+
+    for (final id in ids) {
+      await cancel(id);
     }
   }
 
@@ -277,11 +332,14 @@ class NotificationService {
       importance: Importance.high,
       priority: Priority.high,
     );
+    const darwin = DarwinNotificationDetails();
     const windows = WindowsNotificationDetails();
     const linux = LinuxNotificationDetails();
 
     return const NotificationDetails(
       android: android,
+      iOS: darwin,
+      macOS: darwin,
       windows: windows,
       linux: linux,
     );

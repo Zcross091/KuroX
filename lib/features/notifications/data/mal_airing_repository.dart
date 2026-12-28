@@ -57,7 +57,9 @@ class MALAiringRepository implements AiringDataRepository {
           final nowUtc = DateTime.now().toUtc();
           final nowJst = nowUtc.add(const Duration(hours: 9));
 
-          final candidateJst = DateTime(
+          // All wall-clock arithmetic is done in UTC so the result does not
+          // depend on the device's timezone, then converted to an instant.
+          final jstWall = DateTime.utc(
             nowJst.year,
             nowJst.month,
             nowJst.day,
@@ -66,33 +68,37 @@ class MALAiringRepository implements AiringDataRepository {
           );
 
           var daysDiff = targetWeekday - nowJst.weekday;
-          if (daysDiff < 0 || (daysDiff == 0 && nowJst.isAfter(candidateJst))) {
+          if (daysDiff < 0 || (daysDiff == 0 && nowJst.isAfter(jstWall))) {
             daysDiff += 7;
           }
 
-          final airingTimeJst = candidateJst.add(Duration(days: daysDiff));
-          final airingAt = airingTimeJst
-              .subtract(const Duration(hours: 9))
-              .toLocal();
+          final firstAiringJst = jstWall.add(Duration(days: daysDiff));
 
-          int? nextEpisode;
           final startDateStr = json['start_date'] as String?;
-          if (startDateStr != null) {
-            final startDate = DateTime.tryParse(startDateStr);
-            if (startDate != null) {
-              final diffDays = airingTimeJst.difference(startDate).inDays;
-              if (diffDays >= 0) {
-                final episodes = json['num_episodes'] as int?;
-                final calculatedEp = (diffDays / 7).floor() + 1;
-                if (episodes == null || calculatedEp <= episodes) {
-                  nextEpisode = calculatedEp;
-                }
+          final startDate = startDateStr != null
+              ? _parseDateOnly(startDateStr)
+              : null;
+          if (startDate != null) {
+            final firstDiffDays = firstAiringJst
+                .difference(startDate)
+                .inDays;
+            if (firstDiffDays >= 0) {
+              final episodes = json['num_episodes'] as int?;
+              final firstEpisode = (firstDiffDays / 7).floor() + 1;
+              final schedules = <AiringSchedule>[];
+              // MAL only exposes the weekly broadcast slot, so project the
+              // next 12 episodes for entire-season subscriptions.
+              for (var k = 0; k < 12; k++) {
+                final episode = firstEpisode + k;
+                if (episodes != null && episode > episodes) break;
+                final airingJst = firstAiringJst.add(Duration(days: 7 * k));
+                final airingAt = airingJst.subtract(const Duration(hours: 9));
+                schedules.add(
+                  AiringSchedule(episode: episode, airingAt: airingAt),
+                );
               }
+              if (schedules.isNotEmpty) return schedules;
             }
-          }
-
-          if (nextEpisode != null) {
-            return [AiringSchedule(episode: nextEpisode, airingAt: airingAt)];
           }
         }
       }
@@ -100,5 +106,17 @@ class MALAiringRepository implements AiringDataRepository {
     } catch (e) {
       return [];
     }
+  }
+
+  /// Parses MAL's `YYYY-MM-DD` start date as UTC midnight without letting the
+  /// device timezone shift the day.
+  static DateTime? _parseDateOnly(String value) {
+    final match = RegExp(r'^(\d{4})-(\d{2})-(\d{2})').firstMatch(value.trim());
+    if (match == null) return null;
+    final year = int.tryParse(match.group(1)!);
+    final month = int.tryParse(match.group(2)!);
+    final day = int.tryParse(match.group(3)!);
+    if (year == null || month == null || day == null) return null;
+    return DateTime.utc(year, month, day);
   }
 }

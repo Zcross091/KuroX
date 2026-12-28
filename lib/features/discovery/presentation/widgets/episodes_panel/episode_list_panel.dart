@@ -202,7 +202,11 @@ class _EpisodeListPanelState extends ConsumerState<EpisodeListPanel> {
     final trackedProgress = trackingState.value?.progress.toDouble() ?? 0;
 
     final watchHistoryEntries =
-        ref.watch(historyEpisodesProvider(widget.media.id)).value ?? [];
+        ref.watch(historyEpisodesProvider((
+            id: widget.media.id,
+            providerId: widget.media.providerId,
+            idMal: widget.media.idMal,
+          ))).value ?? [];
     final readHistoryEntries =
         ref.watch(historyChaptersProvider(widget.media.id)).value ?? [];
 

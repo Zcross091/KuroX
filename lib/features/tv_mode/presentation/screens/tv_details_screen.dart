@@ -158,7 +158,11 @@ class _TvDetailsScreenState extends ConsumerState<TvDetailsScreen> {
 
     final episodesState = ref.watch(episodesListProvider(mediaArgs)).value;
     final watchHistory =
-        ref.watch(historyEpisodesProvider(displayMedia.id)).value ?? [];
+        ref.watch(historyEpisodesProvider((
+            id: displayMedia.id,
+            providerId: displayMedia.providerId,
+            idMal: displayMedia.idMal,
+          ))).value ?? [];
     final readHistory =
         ref.watch(historyChaptersProvider(displayMedia.id)).value ?? [];
 
