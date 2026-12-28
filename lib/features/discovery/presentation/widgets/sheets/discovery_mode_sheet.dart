@@ -13,6 +13,7 @@ import 'package:shonenx/shared/models/unified_media.dart';
 import 'package:shonenx/shared/widgets/app_bottom_sheet.dart';
 import 'package:shonenx/source_engine/models/source_info.dart';
 import 'package:shonenx/source_engine/source_registry.dart';
+import 'package:shonenx/core/utils/motion.dart';
 
 class DiscoveryModeSheet extends ConsumerStatefulWidget {
   const DiscoveryModeSheet({super.key});
@@ -107,11 +108,11 @@ class _DiscoveryModeSheetState extends ConsumerState<DiscoveryModeSheet> {
               ),
 
             AnimatedSize(
-              duration: const Duration(milliseconds: 300),
+              duration: Motion.duration(context, const Duration(milliseconds: 300)),
               curve: Curves.easeOutQuart,
               alignment: Alignment.topCenter,
               child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 250),
+                duration: Motion.duration(context, const Duration(milliseconds: 250)),
                 switchInCurve: Curves.easeOutCubic,
                 switchOutCurve: Curves.easeInCubic,
                 child: prefs.mode == MetadataMode.tracker
@@ -194,7 +195,7 @@ class _TrackerConfig extends ConsumerWidget {
               ),
             ),
             AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
+              duration: Motion.duration(context, const Duration(milliseconds: 200)),
               width: 20,
               height: 20,
               decoration: BoxDecoration(
@@ -402,7 +403,7 @@ class _SourceConfig extends ConsumerWidget {
               ),
             ),
             AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
+              duration: Motion.duration(context, const Duration(milliseconds: 200)),
               width: 20,
               height: 20,
               decoration: BoxDecoration(
@@ -703,7 +704,7 @@ class _CollapsibleSourceGroupState extends State<_CollapsibleSourceGroup> {
           ),
         ),
         AnimatedSize(
-          duration: const Duration(milliseconds: 300),
+          duration: Motion.duration(context, const Duration(milliseconds: 300)),
           curve: Curves.easeOutQuart,
           child: expanded
               ? Padding(

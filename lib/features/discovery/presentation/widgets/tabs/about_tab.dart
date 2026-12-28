@@ -19,6 +19,7 @@ import 'package:shonenx/source_engine/source_engine_provider.dart';
 import 'package:shonenx/shared/models/unified_media.dart';
 import 'package:shonenx/shared/providers/ui_prefs_provider.dart';
 import 'package:shonenx/shared/widgets/staggered_fade_in.dart';
+import 'package:shonenx/core/utils/motion.dart';
 
 class AboutTabWidget extends ConsumerWidget {
   final UnifiedMedia media;
@@ -1159,7 +1160,7 @@ class _SynopsisState extends State<Synopsis>
           const _SynopsisSkeleton()
         else ...[
           AnimatedSize(
-            duration: const Duration(milliseconds: 300),
+            duration: Motion.duration(context, const Duration(milliseconds: 300)),
             curve: Curves.easeInOut,
             alignment: Alignment.topCenter,
             child: ShaderMask(

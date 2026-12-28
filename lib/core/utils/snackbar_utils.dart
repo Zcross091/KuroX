@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shonenx/core/utils/motion.dart';
 
 class SnackbarUtils {
   static OverlayEntry? _currentSnackbar;
@@ -27,12 +28,18 @@ class SnackbarUtils {
           color: Colors.transparent,
           child: TweenAnimationBuilder<double>(
             tween: Tween(begin: 0.0, end: 1.0),
-            duration: const Duration(milliseconds: 250),
-            curve: Curves.easeOutCubic,
-            builder: (context, value, child) => Transform.translate(
-              offset: Offset(0, 20 * (1 - value)),
-              child: Opacity(opacity: value, child: child),
+            duration: Motion.duration(
+              context,
+              const Duration(milliseconds: 250),
             ),
+            curve: Curves.easeOutCubic,
+            builder: (context, value, child) {
+              if (Motion.reduceMotion(context)) return child!;
+              return Transform.translate(
+                offset: Offset(0, 20 * (1 - value)),
+                child: Opacity(opacity: value, child: child),
+              );
+            },
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               decoration: BoxDecoration(

@@ -5,6 +5,7 @@ import 'package:shonenx/features/calendar/providers/calendar_prefs_provider.dart
 import 'package:shonenx/features/tracking/domain/models/tracker_type.dart';
 import 'package:shonenx/shared/models/ui_style_enums.dart';
 import 'package:shonenx/shared/widgets/app_bottom_sheet.dart';
+import 'package:shonenx/core/utils/motion.dart';
 
 extension CalendarSourceTrackerX on CalendarSource {
   TrackerType get trackerType => switch (this) {
@@ -125,7 +126,7 @@ class CalendarSourceSelectorSheet extends ConsumerWidget {
                             ),
                           ),
                           AnimatedContainer(
-                            duration: const Duration(milliseconds: 200),
+                            duration: Motion.duration(context, const Duration(milliseconds: 200)),
                             width: 22,
                             height: 22,
                             decoration: BoxDecoration(

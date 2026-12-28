@@ -8,6 +8,7 @@ import 'package:shonenx/source_engine/models/source_info.dart';
 import 'package:shonenx/source_engine/models/source_setting.dart';
 import 'package:shonenx/source_engine/source_engine_provider.dart';
 import 'package:shonenx/source_engine/utils/media_type_extensions.dart';
+import 'package:shonenx/core/utils/motion.dart';
 
 class SourceSelectorList extends ConsumerWidget {
   final List<SourceInfo> availableSources;
@@ -348,7 +349,7 @@ class SourceSelectorList extends ConsumerWidget {
                   crossFadeState: isExpanded
                       ? CrossFadeState.showSecond
                       : CrossFadeState.showFirst,
-                  duration: const Duration(milliseconds: 200),
+                  duration: Motion.duration(context, const Duration(milliseconds: 200)),
                 ),
               ],
             );

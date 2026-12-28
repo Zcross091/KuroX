@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:shonenx/core/utils/image_headers.dart';
+import 'package:shonenx/core/utils/motion.dart';
 
 class TvSmartImage extends StatelessWidget {
   final String? imageUrl;
@@ -47,6 +48,7 @@ class TvSmartImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final reduceMotion = Motion.reduceMotion(context);
     final safeWidth = width != null && width!.isFinite ? width : null;
     final safeHeight = height != null && height!.isFinite ? height : null;
 
@@ -85,8 +87,12 @@ class TvSmartImage extends StatelessWidget {
           memCacheWidth: memCacheWidth,
           memCacheHeight: memCacheHeight,
           maxWidthDiskCache: maxWidthDiskCache,
-          fadeInDuration: const Duration(milliseconds: 220),
-          placeholderFadeInDuration: const Duration(milliseconds: 120),
+          fadeInDuration: reduceMotion
+              ? Duration.zero
+              : const Duration(milliseconds: 220),
+          placeholderFadeInDuration: reduceMotion
+              ? Duration.zero
+              : const Duration(milliseconds: 120),
           placeholder: (_, __) =>
               placeholder ??
               Container(

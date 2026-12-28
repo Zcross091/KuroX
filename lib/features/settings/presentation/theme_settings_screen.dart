@@ -16,6 +16,7 @@ import 'package:shonenx/features/settings/presentation/widgets/theme_palette_sho
 import 'package:shonenx/shared/models/ui_style_enums.dart';
 import 'package:shonenx/shared/providers/preset_provider.dart';
 import 'package:shonenx/core/utils/swallowed_error.dart';
+import 'package:shonenx/core/utils/motion.dart';
 
 class ThemeSettingsScreen extends ConsumerWidget {
   const ThemeSettingsScreen({super.key});
@@ -860,8 +861,21 @@ void _showCustomizationSheet(
   Navigator.of(context).push(
     PageRouteBuilder(
       opaque: false, // Allows background to peek through during transition
-      transitionDuration: const Duration(milliseconds: 300),
+      transitionDuration: Motion.duration(
+        context,
+        const Duration(milliseconds: 300),
+      ),
       pageBuilder: (context, animation, secondaryAnimation) {
+        if (Motion.reduceMotion(context)) {
+          return _WallpaperCustomizationOverlay(
+            imagePath: imagePath,
+            initialBlur: initialBlur,
+            initialOpacity: initialOpacity,
+            initialSaturation: initialSaturation,
+            initialBrightness: initialBrightness,
+            isNewWallpaper: isNewWallpaper,
+          );
+        }
         return FadeTransition(
           opacity: animation,
           child: _WallpaperCustomizationOverlay(
@@ -1040,7 +1054,7 @@ class _WallpaperCustomizationOverlayState
             alignment: Alignment.bottomCenter,
             child: AnimatedOpacity(
               opacity: _isInteracting ? 0.0 : 1.0,
-              duration: const Duration(milliseconds: 200),
+              duration: Motion.duration(context, const Duration(milliseconds: 200)),
               child: Container(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(

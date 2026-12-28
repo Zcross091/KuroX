@@ -28,6 +28,7 @@ import 'package:shonenx/shared/models/video_stream.dart';
 import 'package:shonenx/shared/widgets/app_bottom_sheet.dart';
 import 'package:shonenx/features/debrid/presentation/debrid_release_sheet.dart';
 import 'package:shonenx/features/debrid/providers/debrid_provider.dart';
+import 'package:shonenx/core/utils/motion.dart';
 
 class BottomControls extends ConsumerStatefulWidget {
   final bool showControls;
@@ -135,13 +136,13 @@ class _BottomControlsState extends ConsumerState<BottomControls> {
         .length;
 
     return AnimatedPositioned(
-      duration: Durations.medium2,
+      duration: Motion.duration(context, Durations.medium2),
       curve: Curves.fastEaseInToSlowEaseOut,
       bottom: widget.showControls ? 0 : -100,
       left: 0,
       right: 0,
       child: AnimatedOpacity(
-        duration: Durations.short4,
+        duration: Motion.duration(context, Durations.short4),
         opacity: widget.showControls ? 1 : 0,
         child: Stack(
           children: [
@@ -924,12 +925,15 @@ class _BottomControlsState extends ConsumerState<BottomControls> {
   }
 
   void _showEpisodePanel(BuildContext context) {
+    final reduceMotion = Motion.reduceMotion(context);
     showGeneralDialog(
       context: context,
       barrierDismissible: true,
       barrierLabel: 'Episodes',
       barrierColor: Colors.black54,
-      transitionDuration: const Duration(milliseconds: 300),
+      transitionDuration: reduceMotion
+          ? Duration.zero
+          : const Duration(milliseconds: 300),
       pageBuilder: (_, __, ___) => Align(
         alignment: Alignment.centerRight,
         child: SizedBox(
@@ -966,13 +970,16 @@ class _BottomControlsState extends ConsumerState<BottomControls> {
           ),
         ),
       ),
-      transitionBuilder: (_, anim, __, child) => SlideTransition(
-        position: Tween<Offset>(
-          begin: const Offset(1, 0),
-          end: Offset.zero,
-        ).animate(CurvedAnimation(parent: anim, curve: Curves.easeOutCubic)),
-        child: child,
-      ),
+      transitionBuilder: (_, anim, __, child) {
+        if (reduceMotion) return child;
+        return SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(1, 0),
+            end: Offset.zero,
+          ).animate(CurvedAnimation(parent: anim, curve: Curves.easeOutCubic)),
+          child: child,
+        );
+      },
     );
   }
 

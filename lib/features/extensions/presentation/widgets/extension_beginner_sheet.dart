@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shonenx/shared/widgets/app_bottom_sheet.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'manage_repos_sheet.dart';
+import 'package:shonenx/core/utils/motion.dart';
 
 class ExtensionBeginnerSheet extends ConsumerStatefulWidget {
   const ExtensionBeginnerSheet({super.key});
@@ -114,7 +115,7 @@ class _ExtensionBeginnerSheetState
                     onTap: () => setState(() => _selectedEngine = engine),
                     borderRadius: BorderRadius.circular(8),
                     child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 200),
+                      duration: Motion.duration(context, const Duration(milliseconds: 200)),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 16,
                         vertical: 10,

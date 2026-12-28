@@ -21,6 +21,7 @@ import 'package:shonenx/shared/models/ui_style_enums.dart';
 import 'package:shonenx/shared/models/unified_episode.dart';
 import 'package:shonenx/shared/models/unified_media.dart';
 import 'package:shonenx/source_engine/models/source_info.dart';
+import 'package:shonenx/core/utils/motion.dart';
 
 class _EpisodeChunk {
   final String label;
@@ -190,11 +191,15 @@ class _TvEpisodeShelfState extends ConsumerState<TvEpisodeShelf> {
                     0.0,
                     _scrollController.position.maxScrollExtent,
                   );
-                  _scrollController.animateTo(
-                    targetOffset,
-                    duration: const Duration(milliseconds: 400),
-                    curve: Curves.easeOutCubic,
-                  );
+                  if (Motion.reduceMotion(context)) {
+                    _scrollController.jumpTo(targetOffset);
+                  } else {
+                    _scrollController.animateTo(
+                      targetOffset,
+                      duration: const Duration(milliseconds: 400),
+                      curve: Curves.easeOutCubic,
+                    );
+                  }
                 }
               });
             }
@@ -856,7 +861,7 @@ class _TvEpisodeCard extends StatelessWidget {
         final active = isFocused || isHovered;
 
         return AnimatedOpacity(
-          duration: const Duration(milliseconds: 180),
+          duration: Motion.duration(context, const Duration(milliseconds: 180)),
           opacity: isCompleted && !active ? 0.55 : 1.0,
           child: SizedBox(
             width: 240,

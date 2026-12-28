@@ -10,6 +10,7 @@ import 'package:shonenx/features/reader/providers/reader_prefs_provider.dart';
 import 'package:shonenx/source_engine/models/chapter_page.dart';
 
 import 'reader_image.dart';
+import 'package:shonenx/core/utils/motion.dart';
 
 /// Continuous vertical (Webtoon) manga reader with deterministic layout,
 /// container-level zoom, and scroll-compensated aspect-ratio resolution.
@@ -195,6 +196,10 @@ class ReaderWebtoonViewState extends State<ReaderWebtoonView>
       pos.minScrollExtent,
       pos.maxScrollExtent,
     );
+    if (Motion.reduceMotion(context)) {
+      _scrollController.jumpTo(target);
+      return;
+    }
     _scrollController.animateTo(
       target,
       duration: const Duration(milliseconds: 180),
@@ -211,6 +216,11 @@ class ReaderWebtoonViewState extends State<ReaderWebtoonView>
       _viewportSize.width * 0.5,
       _viewportSize.height * 0.5,
     );
+    if (Motion.reduceMotion(context)) {
+      _zoomAnimController.stop();
+      _applyZoom(targetScale: _zoomAnimTargetScale, focalPoint: _zoomAnimFocal);
+      return;
+    }
     _zoomAnimController.forward(from: 0);
   }
 
@@ -313,6 +323,11 @@ class ReaderWebtoonViewState extends State<ReaderWebtoonView>
     _zoomAnimStartScale = _zoom.scale;
     _zoomAnimTargetScale = _zoom.isZoomed ? 1.0 : _zoom.doubleTapScale;
     _zoomAnimFocal = focal;
+    if (Motion.reduceMotion(context)) {
+      _zoomAnimController.stop();
+      _applyZoom(targetScale: _zoomAnimTargetScale, focalPoint: focal);
+      return;
+    }
     _zoomAnimController.forward(from: 0);
   }
 

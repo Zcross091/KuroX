@@ -5,6 +5,7 @@ import 'package:shonenx/core/caching/cache_manager.dart';
 import 'package:shonenx/core/caching/domain/cache_entry.dart';
 import 'package:shonenx/features/settings/presentation/widgets/settings_ui_components.dart';
 import 'package:shonenx/shared/widgets/app_scaffold.dart';
+import 'package:shonenx/core/utils/motion.dart';
 
 class CacheSettingsScreen extends ConsumerStatefulWidget {
   const CacheSettingsScreen({super.key});
@@ -131,7 +132,7 @@ class _CacheSettingsScreenState extends ConsumerState<CacheSettingsScreen> {
                     children: [
                       TweenAnimationBuilder<double>(
                         tween: Tween<double>(begin: 0.0, end: visualFraction),
-                        duration: const Duration(milliseconds: 900),
+                        duration: Motion.duration(context, const Duration(milliseconds: 900)),
                         curve: Curves.easeOutCubic,
                         builder: (context, value, child) {
                           return SizedBox(
@@ -269,7 +270,7 @@ class _CacheSettingsScreenState extends ConsumerState<CacheSettingsScreen> {
 
                   return AnimatedOpacity(
                     opacity: 1.0,
-                    duration: const Duration(milliseconds: 300),
+                    duration: Motion.duration(context, const Duration(milliseconds: 300)),
                     child: SettingsActionTile(
                       icon: _getCategoryIcon(categoryName),
                       title: categoryName,

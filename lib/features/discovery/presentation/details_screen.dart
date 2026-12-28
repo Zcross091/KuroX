@@ -37,6 +37,7 @@ import 'package:shonenx/features/tv_mode/presentation/screens/tv_details_screen.
 import 'package:shonenx/shared/widgets/app_bottom_sheet.dart';
 import 'package:shonenx/shared/widgets/app_icon_button.dart';
 import 'package:shonenx/shared/widgets/app_scaffold.dart';
+import 'package:shonenx/core/utils/motion.dart';
 
 class DetailsScreen extends ConsumerStatefulWidget {
   final String tag;
@@ -314,18 +315,22 @@ class _DetailsScreenState extends ConsumerState<DetailsScreen>
                                         borderRadius: BorderRadius.circular(
                                           uiRoundness,
                                         ),
-                                        child: Hero(
-                                          tag: widget.tag,
-                                          child: CachedNetworkImage(
-                                            imageUrl: displayMedia.cover ?? '',
-                                            fit: BoxFit.cover,
-                                            placeholder: (context, url) =>
-                                                Container(
-                                                  color: colorScheme
-                                                      .surfaceContainerHighest,
-                                                ),
-                                            errorWidget: (_, __, ___) =>
-                                                const Icon(Icons.error),
+                                        child: HeroMode(
+                                          enabled: !Motion.reduceMotion(context),
+                                          child: Hero(
+                                            tag: widget.tag,
+                                            child: CachedNetworkImage(
+                                              imageUrl:
+                                                  displayMedia.cover ?? '',
+                                              fit: BoxFit.cover,
+                                              placeholder: (context, url) =>
+                                                  Container(
+                                                    color: colorScheme
+                                                        .surfaceContainerHighest,
+                                                  ),
+                                              errorWidget: (_, __, ___) =>
+                                                  const Icon(Icons.error),
+                                            ),
                                           ),
                                         ),
                                       ),
@@ -551,10 +556,10 @@ class _DetailsScreenState extends ConsumerState<DetailsScreen>
               right: 0,
               child: Center(
                 child: AnimatedSlide(
-                  duration: const Duration(milliseconds: 200),
+                  duration: Motion.duration(context, const Duration(milliseconds: 200)),
                   offset: Offset(0, _pullProgress > 0.05 ? 0.0 : -3.0),
                   child: AnimatedOpacity(
-                    duration: const Duration(milliseconds: 150),
+                    duration: Motion.duration(context, const Duration(milliseconds: 150)),
                     opacity: _pullProgress > 0.05 ? 1.0 : 0.0,
                     child: IgnorePointer(
                       child: Container(

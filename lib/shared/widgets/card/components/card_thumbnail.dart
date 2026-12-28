@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:shonenx/core/utils/image_headers.dart';
+import 'package:shonenx/core/utils/motion.dart';
 import 'package:shonenx/shared/providers/ui_prefs_provider.dart';
 import '../models/card_config.dart';
 
@@ -26,7 +27,7 @@ class CardThumbnail extends StatelessWidget {
     final radius = radiusOverride ?? GlobalUI.uiRoundness;
 
     if (config.progress == null) {
-      return _buildImage(cs, w: width, h: height, r: radius);
+      return _buildImage(context, cs, w: width, h: height, r: radius);
     }
 
     final strokeW = config.isActive ? 3.5 : 2.8;
@@ -35,6 +36,7 @@ class CardThumbnail extends StatelessWidget {
         Padding(
           padding: EdgeInsets.all(strokeW * 0.5),
           child: _buildImage(
+            context,
             cs,
             w: width == double.maxFinite ? width : width - strokeW,
             h: height - strokeW,
@@ -57,6 +59,7 @@ class CardThumbnail extends StatelessWidget {
   }
 
   Widget _buildImage(
+    BuildContext context,
     ColorScheme cs, {
     required double w,
     required double h,
@@ -85,6 +88,7 @@ class CardThumbnail extends StatelessWidget {
           : 600;
 
       final rawUrl = config.imageUrl!.trim();
+      final reduceMotion = Motion.reduceMotion(context);
       Widget img;
 
       if (rawUrl.startsWith('http://') || rawUrl.startsWith('https://')) {
@@ -97,8 +101,12 @@ class CardThumbnail extends StatelessWidget {
           alignment: Alignment.center,
           memCacheWidth: cacheW,
           maxWidthDiskCache: 800,
-          fadeInDuration: const Duration(milliseconds: 220),
-          placeholderFadeInDuration: const Duration(milliseconds: 120),
+          fadeInDuration: reduceMotion
+              ? Duration.zero
+              : const Duration(milliseconds: 220),
+          placeholderFadeInDuration: reduceMotion
+              ? Duration.zero
+              : const Duration(milliseconds: 120),
           placeholder: (_, __) => _buildPlaceholder(cs, finalW, finalH),
           errorWidget: (_, __, ___) => _buildFallback(cs, finalW, finalH),
         );
@@ -121,7 +129,9 @@ class CardThumbnail extends StatelessWidget {
         }
       }
 
-      if (config.heroTag != null && config.heroTag!.isNotEmpty) {
+      if (config.heroTag != null &&
+          config.heroTag!.isNotEmpty &&
+          !Motion.reduceMotion(context)) {
         img = Hero(tag: config.heroTag!, child: img);
       }
       return ClipRRect(

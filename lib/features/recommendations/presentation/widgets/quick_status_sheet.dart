@@ -14,6 +14,7 @@ import 'package:shonenx/features/tracking/providers/tracker_link_provider.dart';
 import 'package:shonenx/features/tracking/providers/tracker_registry.dart';
 import 'package:shonenx/shared/models/unified_media.dart';
 import 'package:shonenx/shared/providers/theme_prefs_provider.dart';
+import 'package:shonenx/core/utils/motion.dart';
 
 class QuickStatusSheet extends ConsumerStatefulWidget {
   final UnifiedMedia media;
@@ -302,7 +303,7 @@ class _StatusOptionChip extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
+        duration: Motion.duration(context, const Duration(milliseconds: 180)),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
           color: isSelected

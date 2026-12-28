@@ -5,6 +5,7 @@ import 'package:shonenx/core/shell/shell_models.dart';
 import 'package:shonenx/core/shell/shell_prefs_provider.dart';
 import 'package:shonenx/core/shell/shell_theme.dart';
 import 'package:shonenx/shared/models/ui_style_enums.dart';
+import 'package:shonenx/core/utils/motion.dart';
 
 /// Navigation destination descriptor for [ShellBar].
 class ShellBarDest {
@@ -118,7 +119,7 @@ class _ShellBarItem extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(radius),
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 300),
+        duration: Motion.duration(context, const Duration(milliseconds: 300)),
         curve: Curves.easeOutCubic,
         height: double.maxFinite,
         padding: EdgeInsets.symmetric(horizontal: active ? 18 : 14),
@@ -134,11 +135,11 @@ class _ShellBarItem extends StatelessWidget {
               children: [
                 AnimatedScale(
                   scale: active ? 1.15 : 1.0,
-                  duration: const Duration(milliseconds: 300),
+                  duration: Motion.duration(context, const Duration(milliseconds: 300)),
                   curve: Curves.easeOutBack,
                   child: AnimatedOpacity(
                     opacity: active ? 1.0 : 0.55,
-                    duration: const Duration(milliseconds: 250),
+                    duration: Motion.duration(context, const Duration(milliseconds: 250)),
                     child: Icon(
                       active ? (dest.activeIcon ?? dest.icon) : dest.icon,
                       size: iconSize,
@@ -150,7 +151,7 @@ class _ShellBarItem extends StatelessWidget {
                 ),
                 ClipRect(
                   child: AnimatedSize(
-                    duration: const Duration(milliseconds: 300),
+                    duration: Motion.duration(context, const Duration(milliseconds: 300)),
                     curve: Curves.easeOutCubic,
                     child: active && showLabel
                         ? Padding(

@@ -7,6 +7,7 @@ import 'package:screen_brightness/screen_brightness.dart';
 import 'package:volume_controller/volume_controller.dart';
 import 'package:shonenx/features/player/providers/player_prefs_provider.dart';
 import 'package:shonenx/core/utils/swallowed_error.dart';
+import 'package:shonenx/core/utils/motion.dart';
 
 class PlayerGestureOverlay extends ConsumerStatefulWidget {
   final VoidCallback onToggleControls;
@@ -293,9 +294,9 @@ class _PlayerGestureOverlayState extends ConsumerState<PlayerGestureOverlay> {
                     alignment: _accumulatedSeekSeconds < 0
                         ? Alignment.centerLeft
                         : Alignment.centerRight,
-                    duration: const Duration(milliseconds: 200),
+                    duration: Motion.duration(context, const Duration(milliseconds: 200)),
                     child: AnimatedOpacity(
-                      duration: const Duration(milliseconds: 150),
+                      duration: Motion.duration(context, const Duration(milliseconds: 150)),
                       opacity: _accumulatedSeekSeconds != 0 ? 1 : 0,
                       child: Container(
                         width: MediaQuery.of(context).size.width * 0.35,
@@ -318,9 +319,10 @@ class _PlayerGestureOverlayState extends ConsumerState<PlayerGestureOverlay> {
                         child: TweenAnimationBuilder<double>(
                           key: ValueKey(_accumulatedSeekSeconds),
                           tween: Tween<double>(begin: 0.82, end: 1.0),
-                          duration: const Duration(milliseconds: 160),
+                          duration: Motion.duration(context, const Duration(milliseconds: 160)),
                           curve: Curves.easeOutCubic,
                           builder: (context, scale, child) {
+                            if (Motion.reduceMotion(context)) return child!;
                             return Transform.scale(scale: scale, child: child);
                           },
                           child: Column(

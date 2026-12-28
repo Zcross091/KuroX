@@ -30,6 +30,7 @@ import 'package:shonenx/features/discord/providers/discord_rpc_provider.dart';
 import 'package:shonenx/shared/widgets/app_bottom_sheet.dart';
 import 'package:shonenx/features/player/syncplay/presentation/floating_reactions_overlay.dart';
 import 'package:shonenx/core/utils/swallowed_error.dart';
+import 'package:shonenx/core/utils/motion.dart';
 
 // Main video player screen.
 class PlayerScreen extends ConsumerStatefulWidget {
@@ -250,12 +251,15 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
       return;
     }
     _isEpisodePanelOpen = true;
+    final reduceMotion = Motion.reduceMotion(context);
     showGeneralDialog(
       context: context,
       barrierDismissible: true,
       barrierLabel: 'Episodes',
       barrierColor: Colors.black54,
-      transitionDuration: const Duration(milliseconds: 300),
+      transitionDuration: reduceMotion
+          ? Duration.zero
+          : const Duration(milliseconds: 300),
       pageBuilder: (_, __, ___) => Align(
         alignment: Alignment.centerRight,
         child: SizedBox(
@@ -292,13 +296,16 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
           ),
         ),
       ),
-      transitionBuilder: (_, anim, __, child) => SlideTransition(
-        position: Tween<Offset>(
-          begin: const Offset(1, 0),
-          end: Offset.zero,
-        ).animate(CurvedAnimation(parent: anim, curve: Curves.easeOutCubic)),
-        child: child,
-      ),
+      transitionBuilder: (_, anim, __, child) {
+        if (reduceMotion) return child;
+        return SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(1, 0),
+            end: Offset.zero,
+          ).animate(CurvedAnimation(parent: anim, curve: Curves.easeOutCubic)),
+          child: child,
+        );
+      },
     ).then((_) {
       if (mounted) setState(() => _isEpisodePanelOpen = false);
     });

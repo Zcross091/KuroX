@@ -45,6 +45,7 @@ import 'package:shonenx/shared/models/unified_media.dart';
 import 'package:shonenx/shared/widgets/app_dialog.dart';
 import 'package:shonenx/shared/widgets/app_scaffold.dart';
 import 'package:shonenx/source_engine/models/source_info.dart';
+import 'package:shonenx/core/utils/motion.dart';
 
 class TvDetailsScreen extends ConsumerStatefulWidget {
   final UnifiedMedia media;
@@ -79,7 +80,7 @@ class _TvDetailsScreenState extends ConsumerState<TvDetailsScreen> {
     if (context != null) {
       Scrollable.ensureVisible(
         context,
-        duration: const Duration(milliseconds: 360),
+        duration: Motion.duration(context, const Duration(milliseconds: 360)),
         curve: Curves.easeOutCubic,
       );
     }
@@ -463,18 +464,24 @@ class _TvDetailsScreenState extends ConsumerState<TvDetailsScreen> {
         if (posterUrl.isNotEmpty) ...[
           ClipRRect(
             borderRadius: BorderRadius.circular(radius),
-            child: Hero(
-              tag: widget.tag,
-              child: SmartImage(
-                imageUrl: posterUrl,
-                width: 170,
-                height: 245,
-                fit: BoxFit.cover,
-                errorWidget: (_, __, ___) => Container(
+            child: HeroMode(
+              enabled: !Motion.reduceMotion(context),
+              child: Hero(
+                tag: widget.tag,
+                child: SmartImage(
+                  imageUrl: posterUrl,
                   width: 170,
                   height: 245,
-                  color: Colors.white10,
-                  child: const Icon(Icons.movie_rounded, color: Colors.white24),
+                  fit: BoxFit.cover,
+                  errorWidget: (_, __, ___) => Container(
+                    width: 170,
+                    height: 245,
+                    color: Colors.white10,
+                    child: const Icon(
+                      Icons.movie_rounded,
+                      color: Colors.white24,
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -689,7 +696,7 @@ class _TvDetailsScreenState extends ConsumerState<TvDetailsScreen> {
                       }
 
                       return AnimatedContainer(
-                        duration: const Duration(milliseconds: 160),
+                        duration: Motion.duration(context, const Duration(milliseconds: 160)),
                         padding: const EdgeInsets.symmetric(
                           horizontal: 22,
                           vertical: 11,
@@ -997,7 +1004,7 @@ class _TvDetailsScreenState extends ConsumerState<TvDetailsScreen> {
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   AnimatedContainer(
-                    duration: const Duration(milliseconds: 160),
+                    duration: Motion.duration(context, const Duration(milliseconds: 160)),
                     width: 68,
                     height: 68,
                     decoration: BoxDecoration(

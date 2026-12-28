@@ -6,6 +6,7 @@ import 'package:shonenx/core/shell/shell_models.dart';
 import 'package:shonenx/core/shell/shell_modules_editor.dart';
 import 'package:shonenx/core/shell/shell_prefs_provider.dart';
 import 'package:shonenx/shared/widgets/app_scaffold.dart';
+import 'package:shonenx/core/utils/motion.dart';
 
 class ShellCustomizerScreen extends ConsumerWidget {
   const ShellCustomizerScreen({super.key});
@@ -46,7 +47,7 @@ class ShellCustomizerScreen extends ConsumerWidget {
                     child: Tooltip(
                       message: style.displayName,
                       child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 250),
+                        duration: Motion.duration(context, const Duration(milliseconds: 250)),
                         curve: Curves.easeOutCubic,
                         width: 110,
                         decoration: BoxDecoration(

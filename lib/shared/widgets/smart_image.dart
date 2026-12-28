@@ -5,6 +5,7 @@ import 'dart:ui';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:shonenx/core/utils/image_headers.dart';
+import 'package:shonenx/core/utils/motion.dart';
 import 'package:shonenx/core/network/session_manager.dart';
 import 'package:shonenx/core/network/network_config.dart';
 
@@ -77,13 +78,19 @@ class SmartImage extends StatelessWidget {
     final tag = heroTag;
     final url = imageUrl?.trim();
     final image = _buildImage(context);
-    if (tag == null || url == null || url.isEmpty) return image;
+    if (tag == null ||
+        url == null ||
+        url.isEmpty ||
+        Motion.reduceMotion(context)) {
+      return image;
+    }
     return Hero(tag: (tag, url), child: image);
   }
 
   Widget _buildImage(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final isHero = heroTag != null;
+    final reduceMotion = Motion.reduceMotion(context);
     final dpr = MediaQuery.maybeOf(context)?.devicePixelRatio ?? 1.0;
     // Both routes and the flight must resolve the same decoded cache entry.
     final cacheWidth = isHero
@@ -183,11 +190,13 @@ class SmartImage extends StatelessWidget {
           memCacheWidth: cacheWidth,
           memCacheHeight: cacheHeight,
           maxWidthDiskCache: maxWidthDiskCache,
-          fadeInDuration: isHero
+          fadeInDuration: isHero || reduceMotion
               ? Duration.zero
               : fadeInDuration ?? const Duration(milliseconds: 220),
-          fadeOutDuration: isHero ? Duration.zero : fadeOutDuration,
-          placeholderFadeInDuration: isHero
+          fadeOutDuration: isHero || reduceMotion
+              ? Duration.zero
+              : fadeOutDuration,
+          placeholderFadeInDuration: isHero || reduceMotion
               ? Duration.zero
               : placeholderFadeInDuration,
           filterQuality: filterQuality,

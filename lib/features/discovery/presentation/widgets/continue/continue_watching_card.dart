@@ -14,6 +14,7 @@ import 'package:shonenx/features/history/providers/watch_history_provider.dart';
 import 'package:shonenx/shared/models/unified_media.dart';
 import 'package:shonenx/source_engine/source_registry.dart';
 import 'continue_card_layout.dart';
+import 'package:shonenx/core/utils/motion.dart';
 
 class ContinueWatchingItem extends ConsumerStatefulWidget {
   final WatchHistoryEntry entry;
@@ -175,8 +176,8 @@ class _ContinueWatchingItemState extends ConsumerState<ContinueWatchingItem>
       height: layout.height,
       child: RepaintBoundary(
         child: AnimatedScale(
-          scale: isActive ? 1.04 : 1.0,
-          duration: const Duration(milliseconds: 140),
+          scale: isActive && Motion.enabled(context) ? 1.04 : 1.0,
+          duration: Motion.duration(context, const Duration(milliseconds: 140)),
           curve: Curves.easeOutCubic,
           child: FittedBox(
             fit: BoxFit.contain,

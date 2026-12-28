@@ -22,18 +22,23 @@ class AiringCountdownBadge extends ConsumerStatefulWidget {
 }
 
 class _AiringCountdownBadgeState extends ConsumerState<AiringCountdownBadge>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   Timer? _ticker;
   late AnimationController _pulseController;
   late Animation<double> _pulseAnimation;
   bool _reduceMotion = false;
   bool _tickerEnabled = true;
+  bool _appActive = true;
   bool _pulsing = false;
   bool _depsInitialized = false;
 
   @override
   void initState() {
     super.initState();
+    _appActive =
+        WidgetsBinding.instance.lifecycleState == null ||
+        WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
+    WidgetsBinding.instance.addObserver(this);
     _pulseController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1400),
@@ -43,12 +48,29 @@ class _AiringCountdownBadgeState extends ConsumerState<AiringCountdownBadge>
       CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
     );
 
-    // Update countdown every 30 seconds
-    _ticker = Timer.periodic(const Duration(seconds: 30), (_) {
-      if (!mounted) return;
-      _syncPulse();
-      setState(() {});
-    });
+  }
+
+  void _updateTicker() {
+    if (_tickerEnabled && _appActive) {
+      _ticker ??= Timer.periodic(const Duration(seconds: 30), (_) {
+        if (!mounted || !_tickerEnabled || !_appActive) return;
+        _syncPulse();
+        setState(() {});
+      });
+    } else {
+      _ticker?.cancel();
+      _ticker = null;
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final active = state == AppLifecycleState.resumed;
+    if (active == _appActive) return;
+    _appActive = active;
+    _updateTicker();
+    _syncPulse();
+    if (mounted && active) setState(() {});
   }
 
   @override
@@ -62,6 +84,7 @@ class _AiringCountdownBadgeState extends ConsumerState<AiringCountdownBadge>
       _depsInitialized = true;
       _reduceMotion = reduceMotion;
       _tickerEnabled = tickerEnabled;
+      _updateTicker();
       _syncPulse();
     }
   }
@@ -82,7 +105,11 @@ class _AiringCountdownBadgeState extends ConsumerState<AiringCountdownBadge>
     final isAired = widget.entry.isAired || (diff != null && diff.isNegative);
     final isImminent = diff != null && !diff.isNegative && diff.inHours < 2;
     final shouldPulse =
-        isImminent && !isAired && !_reduceMotion && _tickerEnabled;
+        isImminent &&
+        !isAired &&
+        !_reduceMotion &&
+        _tickerEnabled &&
+        _appActive;
 
     if (shouldPulse && !_pulsing) {
       _pulsing = true;
@@ -96,7 +123,9 @@ class _AiringCountdownBadgeState extends ConsumerState<AiringCountdownBadge>
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _ticker?.cancel();
+    _ticker = null;
     _pulseController.dispose();
     super.dispose();
   }

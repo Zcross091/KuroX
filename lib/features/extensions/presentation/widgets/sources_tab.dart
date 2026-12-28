@@ -20,6 +20,7 @@ import 'package:shonenx/source_engine/source_engine_provider.dart';
 import 'package:shonenx/source_engine/source_registry.dart';
 import 'extension_beginner_sheet.dart';
 import 'runtime_setup_sheet.dart';
+import 'package:shonenx/core/utils/motion.dart';
 
 class _LangHeaderTile extends StatelessWidget {
   final String lang;
@@ -49,7 +50,7 @@ class _LangHeaderTile extends StatelessWidget {
       ),
       trailing: AnimatedRotation(
         turns: isExpanded ? 0.5 : 0.0,
-        duration: const Duration(milliseconds: 250),
+        duration: Motion.duration(context, const Duration(milliseconds: 250)),
         curve: Curves.easeInOutCubic,
         child: Icon(
           Icons.expand_more,
@@ -243,7 +244,7 @@ class _GroupHeaderTile extends ConsumerWidget {
               ],
               AnimatedRotation(
                 turns: isExpanded ? 0.5 : 0.0,
-                duration: const Duration(milliseconds: 250),
+                duration: Motion.duration(context, const Duration(milliseconds: 250)),
                 curve: Curves.easeInOutCubic,
                 child: Icon(
                   Icons.expand_more,
@@ -255,7 +256,7 @@ class _GroupHeaderTile extends ConsumerWidget {
           onTap: onTap,
         ),
         AnimatedSize(
-          duration: const Duration(milliseconds: 250),
+          duration: Motion.duration(context, const Duration(milliseconds: 250)),
           curve: Curves.fastOutSlowIn,
           alignment: Alignment.topCenter,
           child: isExpanded
@@ -961,7 +962,7 @@ class _SourcesTabState extends ConsumerState<SourcesTab> {
           });
         }),
         AnimatedSize(
-          duration: const Duration(milliseconds: 250),
+          duration: Motion.duration(context, const Duration(milliseconds: 250)),
           curve: Curves.fastOutSlowIn,
           alignment: Alignment.topCenter,
           child: _isUpdatesExpanded
@@ -1022,7 +1023,7 @@ class _SourcesTabState extends ConsumerState<SourcesTab> {
           });
         }),
         AnimatedSize(
-          duration: const Duration(milliseconds: 250),
+          duration: Motion.duration(context, const Duration(milliseconds: 250)),
           curve: Curves.fastOutSlowIn,
           alignment: Alignment.topCenter,
           child: isLangExpanded

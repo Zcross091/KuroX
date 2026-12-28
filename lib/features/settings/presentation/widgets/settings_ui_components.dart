@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:shonenx/core/utils/focus_hover_detector.dart';
 import 'package:shonenx/shared/widgets/frosted_card.dart';
 import 'package:shonenx/shared/widgets/staggered_fade_in.dart';
+import 'package:shonenx/core/utils/motion.dart';
 
 class SettingsSection extends StatelessWidget {
   final String title;
@@ -33,7 +34,7 @@ class SettingsSection extends StatelessWidget {
           StaggeredFadeIn(
             index: i,
             delay: const Duration(milliseconds: 35),
-            duration: const Duration(milliseconds: 320),
+            duration: Motion.duration(context, const Duration(milliseconds: 320)),
             child: children[i],
           ),
         );
@@ -135,7 +136,7 @@ class SettingsNavTile extends StatelessWidget {
       builder: (_, isFocused, isHovered) {
         final active = isFocused || isHovered;
         return AnimatedContainer(
-          duration: const Duration(milliseconds: 140),
+          duration: Motion.duration(context, const Duration(milliseconds: 140)),
           curve: Curves.easeOutCubic,
           margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
           decoration: BoxDecoration(

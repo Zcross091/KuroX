@@ -30,6 +30,7 @@ class _StaggeredFadeInState extends State<StaggeredFadeIn>
   late Animation<Offset> _slide;
   Timer? _timer;
   bool _reduceMotion = false;
+  bool _tickerEnabled = true;
   bool _started = false;
 
   int get _effectiveIndex => widget.index.clamp(0, _maxStaggerIndex);
@@ -54,13 +55,18 @@ class _StaggeredFadeInState extends State<StaggeredFadeIn>
   void didChangeDependencies() {
     super.didChangeDependencies();
     final reduceMotion = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
-    if (!_started || reduceMotion != _reduceMotion) {
+    final tickerEnabled = TickerMode.of(context);
+    if (!_started ||
+        reduceMotion != _reduceMotion ||
+        tickerEnabled != _tickerEnabled) {
+      final wasStarted = _started;
       _reduceMotion = reduceMotion;
+      _tickerEnabled = tickerEnabled;
       _started = true;
-      if (_reduceMotion) {
+      if (_reduceMotion || !_tickerEnabled) {
         _timer?.cancel();
         _controller.value = 1.0;
-      } else {
+      } else if (!wasStarted || _controller.value < 1.0) {
         _scheduleStart();
       }
     }
@@ -76,7 +82,7 @@ class _StaggeredFadeInState extends State<StaggeredFadeIn>
         oldWidget.index != widget.index ||
         oldWidget.delay != widget.delay ||
         oldWidget.duration != widget.duration;
-    if (timingChanged && _started && !_reduceMotion) {
+    if (timingChanged && _started && !_reduceMotion && _tickerEnabled) {
       _controller.reset();
       _scheduleStart();
     }
@@ -84,7 +90,7 @@ class _StaggeredFadeInState extends State<StaggeredFadeIn>
 
   void _scheduleStart() {
     _timer?.cancel();
-    if (_reduceMotion) {
+    if (_reduceMotion || !_tickerEnabled) {
       _controller.value = 1.0;
       return;
     }

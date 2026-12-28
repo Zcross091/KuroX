@@ -7,6 +7,7 @@ import 'package:shonenx/core/shell/shell_models.dart';
 import 'package:shonenx/core/shell/shell_prefs_provider.dart';
 import 'package:shonenx/core/shell/shell_theme.dart';
 import 'package:shonenx/shared/models/ui_style_enums.dart';
+import 'package:shonenx/core/utils/motion.dart';
 
 /// Destination descriptor for [ShellIsland].
 class IslandDest {
@@ -82,7 +83,7 @@ class ShellIsland extends ConsumerWidget {
           }
         },
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 280),
+          duration: Motion.duration(context, const Duration(milliseconds: 280)),
           curve: Curves.easeOutCubic,
           margin: isVertical
               ? const EdgeInsets.symmetric(vertical: 4, horizontal: 6)
@@ -107,7 +108,7 @@ class ShellIsland extends ConsumerWidget {
               if (!isVertical)
                 ClipRect(
                   child: AnimatedSize(
-                    duration: const Duration(milliseconds: 280),
+                    duration: Motion.duration(context, const Duration(milliseconds: 280)),
                     curve: Curves.easeOutCubic,
                     child: active && prefs.showLabels
                         ? Padding(

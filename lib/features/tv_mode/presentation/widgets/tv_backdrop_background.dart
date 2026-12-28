@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shonenx/features/tv_mode/presentation/screens/tv_home_screen.dart';
 import 'package:shonenx/features/tv_mode/presentation/widgets/tv_smart_image.dart';
+import 'package:shonenx/core/utils/motion.dart';
 
 class TvBackdropBackground extends ConsumerWidget {
   final double blurSigma;
@@ -22,7 +23,7 @@ class TvBackdropBackground extends ConsumerWidget {
         fit: StackFit.expand,
         children: [
           AnimatedSwitcher(
-            duration: const Duration(milliseconds: 500),
+            duration: Motion.duration(context, const Duration(milliseconds: 500)),
             switchInCurve: Curves.easeOutCubic,
             switchOutCurve: Curves.easeInCubic,
             layoutBuilder: (currentChild, previousChildren) {

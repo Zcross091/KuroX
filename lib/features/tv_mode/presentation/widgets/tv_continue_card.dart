@@ -6,6 +6,7 @@ import 'package:shonenx/features/tv_mode/presentation/widgets/tv_focusable.dart'
 import 'package:shonenx/features/tv_mode/presentation/widgets/tv_smart_image.dart';
 import 'package:shonenx/shared/models/ui_style_enums.dart';
 import 'package:shonenx/shared/models/unified_media.dart';
+import 'package:shonenx/core/utils/motion.dart';
 
 class TvContinueCard extends StatelessWidget {
   final String title;
@@ -180,7 +181,7 @@ class TvContinueCard extends StatelessWidget {
         final cardHeight = height ?? (active ? 220.0 : 210.0);
 
         return AnimatedContainer(
-          duration: const Duration(milliseconds: 300),
+          duration: Motion.duration(context, const Duration(milliseconds: 300)),
           curve: Curves.easeOutCubic,
           width: cardWidth,
           height: cardHeight,
@@ -320,7 +321,7 @@ class TvContinueCard extends StatelessWidget {
               ),
               Center(
                 child: AnimatedOpacity(
-                  duration: const Duration(milliseconds: 220),
+                  duration: Motion.duration(context, const Duration(milliseconds: 220)),
                   opacity: active ? 1.0 : 0.0,
                   child: Container(
                     width: 50,
@@ -412,7 +413,7 @@ class TvContinueCard extends StatelessWidget {
               ),
               Positioned.fill(
                 child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 250),
+                  duration: Motion.duration(context, const Duration(milliseconds: 250)),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(radius),
                     border: Border.all(

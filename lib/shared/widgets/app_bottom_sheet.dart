@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shonenx/core/utils/motion.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shonenx/shared/providers/ui_prefs_provider.dart';
 
@@ -40,6 +41,7 @@ class AppBottomSheet extends StatelessWidget {
       16,
     ),
   }) {
+    final reduceMotion = Motion.reduceMotion(context);
     return showModalBottomSheet<T>(
       context: context,
       isScrollControlled: isScrollControlled,
@@ -50,12 +52,17 @@ class AppBottomSheet extends StatelessWidget {
       constraints: BoxConstraints(
         maxHeight: MediaQuery.of(context).size.height * 0.88,
       ),
-      sheetAnimationStyle: AnimationStyle(
-        duration: const Duration(milliseconds: 380),
-        reverseDuration: const Duration(milliseconds: 280),
-        curve: Curves.easeOutQuart,
-        reverseCurve: Curves.easeInCubic,
-      ),
+      sheetAnimationStyle: reduceMotion
+          ? const AnimationStyle(
+              duration: Duration.zero,
+              reverseDuration: Duration.zero,
+            )
+          : const AnimationStyle(
+              duration: Duration(milliseconds: 380),
+              reverseDuration: Duration(milliseconds: 280),
+              curve: Curves.easeOutQuart,
+              reverseCurve: Curves.easeInCubic,
+            ),
       builder: (_) {
         return AppBottomSheet(
           title: title,
@@ -204,9 +211,10 @@ class AppBottomSheet extends StatelessWidget {
     return SafeArea(
       child: TweenAnimationBuilder<double>(
         tween: Tween<double>(begin: 0.32, end: 0.0),
-        duration: const Duration(milliseconds: 380),
+        duration: Motion.duration(context, const Duration(milliseconds: 380)),
         curve: Curves.easeInOut,
         builder: (ctx, tilt, child) {
+          if (Motion.reduceMotion(ctx)) return child!;
           return Transform(
             alignment: Alignment.bottomCenter,
             transform: Matrix4.identity()

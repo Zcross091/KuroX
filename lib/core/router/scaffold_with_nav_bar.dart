@@ -32,6 +32,7 @@ import 'package:shonenx/core/shell/shell_modules.dart';
 import 'package:shonenx/core/shell/shell_prefs_provider.dart';
 import 'package:shonenx/core/shell/shell_floating_insets.dart';
 import 'package:shonenx/core/shell/shell_theme.dart' show ShellTheme;
+import 'package:shonenx/core/utils/motion.dart';
 
 final _navBreakpoints = ResponsiveBreakpoints.defaults.copyWith(
   heightNormal: 750,
@@ -467,7 +468,7 @@ class _BottomNavBar extends ConsumerWidget {
             onSizeChanged: (size) =>
                 onBarHeightChanged?.call(size.height),
             child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 200),
+              duration: Motion.duration(context, const Duration(milliseconds: 200)),
               child: navState.customBar!,
             ),
           ),
@@ -565,10 +566,10 @@ class _BottomNavBar extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 AnimatedSize(
-                  duration: const Duration(milliseconds: 250),
+                  duration: Motion.duration(context, const Duration(milliseconds: 250)),
                   curve: Curves.easeOutCubic,
                   child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 200),
+                    duration: Motion.duration(context, const Duration(milliseconds: 200)),
                     child: activeAttachmentWidget != null
                         ? KeyedSubtree(
                             key: ValueKey(activeAttachmentWidget.hashCode),
@@ -731,7 +732,7 @@ class _BottomNavBar extends ConsumerWidget {
           borderRadius: BorderRadius.circular(itemRadius),
           focusColor: cs.primary.withValues(alpha: 0.2),
           child: AnimatedContainer(
-            duration: const Duration(milliseconds: 300),
+            duration: Motion.duration(context, const Duration(milliseconds: 300)),
             curve: Curves.easeOutCubic,
             height: double.maxFinite,
             padding: EdgeInsets.symmetric(horizontal: active ? 18 : 14),
@@ -744,11 +745,11 @@ class _BottomNavBar extends ConsumerWidget {
                   children: [
                     AnimatedScale(
                       scale: active ? 1.15 : 1.0,
-                      duration: const Duration(milliseconds: 300),
+                      duration: Motion.duration(context, const Duration(milliseconds: 300)),
                       curve: Curves.easeOutBack,
                       child: AnimatedOpacity(
                         opacity: active ? 1.0 : 0.55,
-                        duration: const Duration(milliseconds: 250),
+                        duration: Motion.duration(context, const Duration(milliseconds: 250)),
                         child: Icon(
                           active
                               ? shellModuleActiveIcon(slot.type)
@@ -760,7 +761,7 @@ class _BottomNavBar extends ConsumerWidget {
                     ),
                     ClipRect(
                       child: AnimatedSize(
-                        duration: const Duration(milliseconds: 300),
+                        duration: Motion.duration(context, const Duration(milliseconds: 300)),
                         curve: Curves.easeOutCubic,
                         child: active && showLabels
                             ? Padding(
@@ -929,7 +930,7 @@ class _DownloadButton extends ConsumerWidget {
     };
 
     final content = AnimatedContainer(
-      duration: const Duration(milliseconds: 300),
+      duration: Motion.duration(context, const Duration(milliseconds: 300)),
       curve: Curves.easeOutCubic,
       width: size,
       height: size,
@@ -941,7 +942,7 @@ class _DownloadButton extends ConsumerWidget {
           backgroundColor: cs.primary,
           textColor: cs.onPrimary,
           label: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 200),
+            duration: Motion.duration(context, const Duration(milliseconds: 200)),
             child: Text('$count', key: ValueKey(count)),
           ),
           child: Column(
@@ -952,7 +953,7 @@ class _DownloadButton extends ConsumerWidget {
                 children: [
                   AnimatedOpacity(
                     opacity: hasActive ? 1.0 : 0.0,
-                    duration: const Duration(milliseconds: 300),
+                    duration: Motion.duration(context, const Duration(milliseconds: 300)),
                     child: SizedBox(
                       width: iconSize + 8,
                       height: iconSize + 8,
@@ -967,7 +968,7 @@ class _DownloadButton extends ConsumerWidget {
                   ),
                   AnimatedScale(
                     scale: hasActive ? 1.1 : (active ? 1.15 : 1.0),
-                    duration: const Duration(milliseconds: 350),
+                    duration: Motion.duration(context, const Duration(milliseconds: 350)),
                     curve: Curves.easeOutBack,
                     child: Icon(
                       Icons.download_outlined,
@@ -1144,7 +1145,7 @@ class _SideNavBar extends ConsumerWidget {
                           borderRadius: BorderRadius.circular(activeItemRadius),
                           focusColor: cs.primary.withValues(alpha: 0.2),
                           child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 350),
+                            duration: Motion.duration(context, const Duration(milliseconds: 350)),
                             curve: Curves.easeOutCubic,
                             width: double.infinity,
                             decoration: itemDecoration,
@@ -1379,17 +1380,17 @@ class _PillContent extends StatelessWidget {
       children: [
         AnimatedScale(
           scale: active ? 1.15 : 1.0,
-          duration: const Duration(milliseconds: 300),
+          duration: Motion.duration(context, const Duration(milliseconds: 300)),
           curve: Curves.easeOutBack,
           child: AnimatedOpacity(
             opacity: active || isDownload ? 1.0 : 0.5,
-            duration: const Duration(milliseconds: 250),
+            duration: Motion.duration(context, const Duration(milliseconds: 250)),
             child: Icon(icon, color: resolvedColor, size: iconSize),
           ),
         ),
         ClipRect(
           child: AnimatedSize(
-            duration: const Duration(milliseconds: 300),
+            duration: Motion.duration(context, const Duration(milliseconds: 300)),
             curve: Curves.easeOutCubic,
             child: showLabel
                 ? Padding(
@@ -1489,11 +1490,11 @@ class _TallDownloadPillContent extends ConsumerWidget {
           backgroundColor: cs.primary,
           textColor: cs.onPrimary,
           label: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 200),
+            duration: Motion.duration(context, const Duration(milliseconds: 200)),
             child: Text('$count', key: ValueKey(count)),
           ),
           child: AnimatedContainer(
-            duration: const Duration(milliseconds: 350),
+            duration: Motion.duration(context, const Duration(milliseconds: 350)),
             curve: Curves.easeOutCubic,
             width: double.infinity,
             decoration: itemDecoration,
@@ -1541,7 +1542,7 @@ class _SideNavAttachment extends ConsumerWidget {
         child: Padding(
           padding: const EdgeInsets.only(bottom: 24),
           child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 250),
+            duration: Motion.duration(context, const Duration(milliseconds: 250)),
             child: activeWidget ?? const SizedBox.shrink(),
           ),
         ),

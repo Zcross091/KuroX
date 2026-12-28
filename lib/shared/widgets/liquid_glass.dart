@@ -1,6 +1,7 @@
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:shonenx/core/utils/motion.dart';
 
 /// A theme-aware frosted glass surface container.
 ///
@@ -43,13 +44,19 @@ class LiquidGlass extends StatefulWidget {
 }
 
 class _LiquidGlassState extends State<LiquidGlass> {
-  double _pressScale = 1.0;
+  final ValueNotifier<double> _pressScale = ValueNotifier(1.0);
+
+  @override
+  void dispose() {
+    _pressScale.dispose();
+    super.dispose();
+  }
 
   void _setPressed(bool pressed) {
     if (!widget.interactive || widget.onTap == null) return;
     final next = pressed ? 0.985 : 1.0;
-    if (_pressScale == next) return;
-    setState(() => _pressScale = next);
+    if (_pressScale.value == next) return;
+    _pressScale.value = next;
   }
 
   @override
@@ -132,17 +139,24 @@ class _LiquidGlassState extends State<LiquidGlass> {
       return content;
     }
 
+    final reduceMotion = Motion.reduceMotion(context);
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTapDown: (_) => _setPressed(true),
+      onTapDown: (_) {
+        if (!reduceMotion) _setPressed(true);
+      },
       onTapUp: (_) => _setPressed(false),
       onTapCancel: () => _setPressed(false),
       onTap: widget.onTap,
-      child: AnimatedScale(
-        scale: _pressScale,
-        duration: const Duration(milliseconds: 140),
-        curve: Curves.easeOutCubic,
+      child: ValueListenableBuilder<double>(
+        valueListenable: _pressScale,
         child: content,
+        builder: (context, scale, child) => AnimatedScale(
+          scale: reduceMotion ? 1.0 : scale,
+          duration: Motion.duration(context, const Duration(milliseconds: 140)),
+          curve: Curves.easeOutCubic,
+          child: child,
+        ),
       ),
     );
   }

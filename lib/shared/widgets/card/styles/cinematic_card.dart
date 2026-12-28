@@ -4,6 +4,7 @@ import '../components/card_badges.dart';
 import '../components/card_metadata.dart';
 import '../components/card_thumbnail.dart';
 import '../models/card_config.dart';
+import 'package:shonenx/core/utils/motion.dart';
 
 class CinematicCard extends StatelessWidget {
   final CardConfig config;
@@ -17,7 +18,7 @@ class CinematicCard extends StatelessWidget {
     final thumbWidth = config.width * 0.44;
 
     return AnimatedContainer(
-      duration: Durations.short4,
+      duration: Motion.duration(context, Durations.short4),
       width: config.width,
       height: config.height,
       decoration: BoxDecoration(

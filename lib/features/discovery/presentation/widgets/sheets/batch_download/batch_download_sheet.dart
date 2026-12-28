@@ -26,6 +26,7 @@ import 'steps/failed_recovery_step.dart';
 import 'steps/queueing_step.dart';
 import 'steps/select_episodes_step.dart';
 import 'package:shonenx/core/utils/swallowed_error.dart';
+import 'package:shonenx/core/utils/motion.dart';
 
 enum BatchStep {
   selectEpisodes,
@@ -465,7 +466,7 @@ class BatchDownloadSheetState extends ConsumerState<BatchDownloadSheet> {
         }
       },
       child: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 300),
+        duration: Motion.duration(context, const Duration(milliseconds: 300)),
         child: _buildCurrentStep(),
       ),
     );

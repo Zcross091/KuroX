@@ -4,6 +4,7 @@ import '../components/card_badges.dart';
 import '../components/card_metadata.dart';
 import '../components/card_thumbnail.dart';
 import '../models/card_config.dart';
+import 'package:shonenx/core/utils/motion.dart';
 
 class ClassicCard extends StatelessWidget {
   final CardConfig config;
@@ -13,18 +14,19 @@ class ClassicCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final motionDuration = Motion.duration(context, Durations.short4);
     if (config.isWideMode) {
-      return _buildWide(theme);
+      return _buildWide(theme, motionDuration);
     }
-    return _buildPortrait(theme);
+    return _buildPortrait(theme, motionDuration);
   }
 
-  Widget _buildPortrait(ThemeData theme) {
+  Widget _buildPortrait(ThemeData theme, Duration motionDuration) {
     final cs = theme.colorScheme;
     final imgH = config.height * (config.progress != null ? 0.65 : 0.74);
 
     return AnimatedContainer(
-      duration: Durations.short4,
+      duration: motionDuration,
       width: config.width,
       height: config.height,
       decoration: BoxDecoration(
@@ -92,12 +94,12 @@ class ClassicCard extends StatelessWidget {
     );
   }
 
-  Widget _buildWide(ThemeData theme) {
+  Widget _buildWide(ThemeData theme, Duration motionDuration) {
     final cs = theme.colorScheme;
     final thumbW = config.width * 0.48;
 
     return AnimatedContainer(
-      duration: Durations.short4,
+      duration: motionDuration,
       width: config.width,
       height: config.height,
       decoration: BoxDecoration(

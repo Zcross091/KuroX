@@ -8,6 +8,7 @@ import 'package:shonenx/shared/models/ui_style_enums.dart';
 import 'package:shonenx/shared/models/unified_episode.dart';
 import 'package:shonenx/shared/models/unified_media.dart';
 import 'package:shonenx/source_engine/models/source_info.dart';
+import 'package:shonenx/core/utils/motion.dart';
 
 class TvEpisodeListPanel extends StatelessWidget {
   final List<UnifiedEpisode> episodes;
@@ -76,7 +77,7 @@ class TvEpisodeListPanel extends StatelessWidget {
             final active = isFocused || isHovered;
 
             return AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
+              duration: Motion.duration(context, const Duration(milliseconds: 200)),
               curve: Curves.easeOutCubic,
               decoration: BoxDecoration(
                 color: active
@@ -204,7 +205,7 @@ class TvEpisodeListPanel extends StatelessWidget {
                           ),
                         AnimatedOpacity(
                           opacity: active ? 1.0 : 0.0,
-                          duration: const Duration(milliseconds: 180),
+                          duration: Motion.duration(context, const Duration(milliseconds: 180)),
                           child: Center(
                             child: Container(
                               padding: const EdgeInsets.all(10),

@@ -9,6 +9,7 @@ import 'package:shonenx/features/discovery/presentation/widgets/cards/media_card
 import 'package:shonenx/shared/models/unified_media.dart';
 import 'package:shonenx/source_engine/models/paginated_result.dart';
 import 'package:skeletonizer/skeletonizer.dart';
+import 'package:shonenx/core/utils/motion.dart';
 
 class PaginatedMediaGrid extends ConsumerWidget {
   final AsyncValue<PaginatedResult<UnifiedMedia>?> state;
@@ -131,7 +132,7 @@ class PaginatedMediaGrid extends ConsumerWidget {
               },
             ),
             AnimatedPositioned(
-              duration: const Duration(milliseconds: 200),
+              duration: Motion.duration(context, const Duration(milliseconds: 200)),
               curve: Curves.easeOut,
               left: 0,
               right: 0,

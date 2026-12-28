@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shonenx/core/utils/motion.dart';
 import 'package:shonenx/shared/models/ui_style_enums.dart';
 
 class AppDialog extends StatelessWidget {
@@ -42,12 +43,15 @@ class AppDialog extends StatelessWidget {
     bool wrapScrollable = true,
     Color? barrierColor,
   }) {
+    final reduceMotion = Motion.reduceMotion(context);
     return showGeneralDialog<T>(
       context: context,
       barrierDismissible: barrierDismissible,
       barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
       barrierColor: barrierColor ?? Colors.black.withValues(alpha: 0.65),
-      transitionDuration: const Duration(milliseconds: 320),
+      transitionDuration: reduceMotion
+          ? Duration.zero
+          : const Duration(milliseconds: 320),
       pageBuilder: (context, animation, secondaryAnimation) {
         return AppDialog(
           title: title,
@@ -61,6 +65,7 @@ class AppDialog extends StatelessWidget {
         );
       },
       transitionBuilder: (context, anim, secondaryAnim, child) {
+        if (reduceMotion) return child;
         final curved = CurvedAnimation(
           parent: anim,
           curve: Curves.easeOutBack,

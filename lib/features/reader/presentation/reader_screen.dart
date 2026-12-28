@@ -25,6 +25,7 @@ import 'widgets/reader_page_view.dart';
 import 'widgets/reader_theme_info.dart';
 import 'widgets/reader_webtoon_view.dart';
 import 'package:shonenx/core/utils/swallowed_error.dart';
+import 'package:shonenx/core/utils/motion.dart';
 
 class ReaderScreen extends ConsumerStatefulWidget {
   final ReaderModeOnline mode;
@@ -409,7 +410,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
 
           // ── Top Overlay (App Bar) ──
           AnimatedPositioned(
-            duration: const Duration(milliseconds: 250),
+            duration: Motion.duration(context, const Duration(milliseconds: 250)),
             curve: Curves.easeOutCubic,
             top: state.showOverlay ? 0 : -100,
             left: 0,
@@ -417,7 +418,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
             child: IgnorePointer(
               ignoring: !state.showOverlay,
               child: AnimatedOpacity(
-                duration: const Duration(milliseconds: 250),
+                duration: Motion.duration(context, const Duration(milliseconds: 250)),
                 opacity: state.showOverlay ? 1.0 : 0.0,
                 child: ReaderAppBar(
                   mediaTitle: widget.mode.media.title.availableTitle,
@@ -432,7 +433,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
           // ── Bottom Overlay (Controls) ──
           if (state.totalPages > 0)
             AnimatedPositioned(
-              duration: const Duration(milliseconds: 250),
+              duration: Motion.duration(context, const Duration(milliseconds: 250)),
               curve: Curves.easeOutCubic,
               bottom: state.showOverlay ? 0 : -160,
               left: 0,
@@ -440,7 +441,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
               child: IgnorePointer(
                 ignoring: !state.showOverlay,
                 child: AnimatedOpacity(
-                  duration: const Duration(milliseconds: 250),
+                  duration: Motion.duration(context, const Duration(milliseconds: 250)),
                   opacity: state.showOverlay ? 1.0 : 0.0,
                   child: ReaderBottomOverlay(
                     currentPage: state.currentPage,
@@ -465,14 +466,14 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
             builder: (context, _) {
               final isZoomed = _zoomController.isZoomed;
               return AnimatedPositioned(
-                duration: const Duration(milliseconds: 220),
+                duration: Motion.duration(context, const Duration(milliseconds: 220)),
                 curve: Curves.easeOutCubic,
                 top: state.showOverlay ? 92 : 16,
                 right: 16,
                 child: IgnorePointer(
                   ignoring: !isZoomed,
                   child: AnimatedOpacity(
-                    duration: const Duration(milliseconds: 180),
+                    duration: Motion.duration(context, const Duration(milliseconds: 180)),
                     opacity: isZoomed ? 1.0 : 0.0,
                     child: Material(
                       color: Colors.transparent,

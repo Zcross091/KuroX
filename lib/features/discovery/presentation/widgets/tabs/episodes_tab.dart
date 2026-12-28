@@ -25,6 +25,7 @@ import 'package:shonenx/source_engine/models/source_info.dart';
 import 'package:shonenx/source_engine/utils/media_type_extensions.dart';
 import 'package:shonenx/features/history/providers/watch_history_provider.dart';
 import 'package:shonenx/features/comments/presentation/widgets/comments_tab.dart';
+import 'package:shonenx/core/utils/motion.dart';
 
 class EpisodesTabWidget extends ConsumerWidget {
   final UnifiedMedia media;
@@ -492,7 +493,7 @@ class _HeaderButtonState extends State<_HeaderButton> {
       },
       child: AnimatedScale(
         scale: _isFocused ? 1.05 : 1.0,
-        duration: const Duration(milliseconds: 150),
+        duration: Motion.duration(context, const Duration(milliseconds: 150)),
         child: Material(
           color: _isFocused
               ? cs.primary

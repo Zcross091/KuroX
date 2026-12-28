@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shonenx/core/localization/l10n_extension.dart';
 import 'package:shonenx/shared/models/unified_media.dart';
+import 'package:shonenx/core/utils/motion.dart';
 
 class MediaSwitcherOverlay extends StatelessWidget {
   final TabController controller;
@@ -87,7 +88,13 @@ class MediaSwitcherOverlay extends StatelessWidget {
                             label: label,
                             icon: icon,
                             isSelected: controller.index == index,
-                            onTap: () => controller.animateTo(index),
+                            onTap: () {
+                              if (Motion.reduceMotion(context)) {
+                                controller.index = index;
+                              } else {
+                                controller.animateTo(index);
+                              }
+                            },
                           );
                         }),
                       ],
@@ -165,7 +172,7 @@ class _MediaTabPill extends StatelessWidget {
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
+          duration: Motion.duration(context, const Duration(milliseconds: 200)),
           curve: Curves.easeOut,
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
           decoration: BoxDecoration(

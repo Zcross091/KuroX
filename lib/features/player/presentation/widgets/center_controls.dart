@@ -5,6 +5,7 @@ import 'package:shonenx/features/discovery/providers/episodes_provider.dart';
 import 'package:shonenx/features/player/engine/video_engine.dart';
 import 'package:shonenx/features/player/providers/video_engine_provider.dart';
 import 'package:shonenx/features/player/providers/player_controller.dart';
+import 'package:shonenx/core/utils/motion.dart';
 
 class CenterControls extends ConsumerStatefulWidget {
   final bool showControls;
@@ -73,7 +74,7 @@ class _CenterControlsState extends ConsumerState<CenterControls> {
           child: AnimatedOpacity(
             curve: Curves.easeInOut,
             opacity: (widget.showControls && !isBuffering) ? 1 : 0,
-            duration: Durations.medium2,
+            duration: Motion.duration(context, Durations.medium2),
             child: Center(
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -98,10 +99,11 @@ class _CenterControlsState extends ConsumerState<CenterControls> {
                           ? widget.engine.pause
                           : widget.engine.play,
                       icon: AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 200),
+                        duration: Motion.duration(context, const Duration(milliseconds: 200)),
                         switchInCurve: Curves.easeInCubic,
                         switchOutCurve: Curves.easeOutCubic,
                         transitionBuilder: (child, animation) {
+                          if (Motion.reduceMotion(context)) return child;
                           final isIncoming = child.key == ValueKey(isPlaying);
 
                           final rotation = Tween<double>(

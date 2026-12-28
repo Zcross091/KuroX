@@ -10,6 +10,7 @@ import 'package:shonenx/features/settings/presentation/widgets/settings_ui_compo
 import 'package:shonenx/shared/providers/theme_prefs_provider.dart';
 import 'package:shonenx/shared/providers/ui_prefs_provider.dart';
 import 'package:shonenx/shared/widgets/app_bottom_sheet.dart';
+import 'package:shonenx/core/utils/motion.dart';
 
 final _previewHistoryEntry = WatchHistoryEntry()
   ..animeId = '1'
@@ -118,6 +119,7 @@ void showAppearanceSheet(
             mainAxisSize: MainAxisSize.min,
             children: [
               _buildGlobalUiPreview(
+                context,
                 theme,
                 currentPrefs.uiRoundness,
                 currentPrefs.fontScaleFactor,
@@ -172,6 +174,7 @@ void showAppearanceSheet(
 }
 
 Widget _buildGlobalUiPreview(
+  BuildContext context,
   ThemeData theme,
   double roundness,
   double fontScale,
@@ -184,7 +187,7 @@ Widget _buildGlobalUiPreview(
     margin: const EdgeInsets.symmetric(vertical: 8),
     child: AnimatedScale(
       scale: uiScale,
-      duration: const Duration(milliseconds: 150),
+      duration: Motion.duration(context, const Duration(milliseconds: 150)),
       curve: Curves.easeOutCubic,
       child: Builder(
         builder: (context) {
@@ -194,7 +197,7 @@ Widget _buildGlobalUiPreview(
               textScaler: TextScaler.linear(currentTextScale / uiScale),
             ),
             child: AnimatedContainer(
-              duration: const Duration(milliseconds: 150),
+              duration: Motion.duration(context, const Duration(milliseconds: 150)),
               curve: Curves.easeOutCubic,
               width: 220,
               height: 84,
@@ -305,7 +308,7 @@ void _showMediaStylePickerSheet({
                 onTap: () => onToggleWide(notifier, current.name),
                 borderRadius: BorderRadius.circular(20),
                 child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 150),
+                  duration: Motion.duration(context, const Duration(milliseconds: 150)),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 10,
                     vertical: 5,
@@ -859,7 +862,7 @@ class _StyleGridCard extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(10),
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 160),
+          duration: Motion.duration(context, const Duration(milliseconds: 160)),
           curve: Curves.easeOutCubic,
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           decoration: BoxDecoration(
@@ -931,7 +934,7 @@ class _EpisodeViewModePreview extends StatelessWidget {
     final roundness = GlobalUI.uiRoundness.clamp(8.0, 20.0);
 
     return AnimatedSize(
-      duration: Durations.short4,
+      duration: Motion.duration(context, Durations.short4),
       curve: Curves.easeOutCubic,
       child: Container(
         alignment: Alignment.center,

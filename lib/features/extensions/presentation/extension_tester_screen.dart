@@ -12,6 +12,7 @@ import 'package:shonenx/shared/widgets/confirmation_bottom_sheet.dart';
 import 'package:shonenx/source_engine/models/source_info.dart';
 import 'package:shonenx/source_engine/source_engine_provider.dart';
 import 'package:shonenx/source_engine/source_registry.dart';
+import 'package:shonenx/core/utils/motion.dart';
 
 enum TestStatus { pending, running, passed, failed }
 
@@ -1031,7 +1032,7 @@ class _ExtensionTesterScreenState extends ConsumerState<ExtensionTesterScreen> {
                               begin: 0.0,
                               end: progressValue,
                             ),
-                            duration: const Duration(milliseconds: 900),
+                            duration: Motion.duration(context, const Duration(milliseconds: 900)),
                             curve: Curves.easeOutCubic,
                             builder: (context, value, child) {
                               return SizedBox(

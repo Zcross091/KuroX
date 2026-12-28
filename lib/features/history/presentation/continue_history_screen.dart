@@ -15,6 +15,7 @@ import 'package:shonenx/shared/widgets/app_bottom_sheet.dart';
 import 'package:shonenx/core/utils/responsive.dart';
 import 'package:shonenx/features/discovery/presentation/widgets/continue/continue_watching_card.dart';
 import 'package:shonenx/features/discovery/presentation/widgets/continue/continue_reading_card.dart';
+import 'package:shonenx/core/utils/motion.dart';
 
 class ContinueHistoryScreen extends ConsumerStatefulWidget {
   final MediaType type;
@@ -313,12 +314,12 @@ class _ContinueHistoryScreenState extends ConsumerState<ContinueHistoryScreen> {
                                 scale: _isSelectionMode && !isSelected
                                     ? 0.95
                                     : 1.0,
-                                duration: const Duration(milliseconds: 200),
+                                duration: Motion.duration(context, const Duration(milliseconds: 200)),
                                 child: AnimatedOpacity(
                                   opacity: _isSelectionMode && !isSelected
                                       ? 0.6
                                       : 1.0,
-                                  duration: const Duration(milliseconds: 200),
+                                  duration: Motion.duration(context, const Duration(milliseconds: 200)),
                                   child: MediaCard(
                                     tag: 'ch-$id',
                                     title: title,

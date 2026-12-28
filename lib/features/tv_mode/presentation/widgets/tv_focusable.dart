@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shonenx/core/utils/swallowed_error.dart';
+import 'package:shonenx/core/utils/motion.dart';
 
 class TvFocusable extends StatefulWidget {
   final Widget? child;
@@ -96,7 +97,10 @@ class _TvFocusableState extends State<TvFocusable> {
           Scrollable.ensureVisible(
             context,
             alignment: widget.scrollAlignment,
-            duration: const Duration(milliseconds: 240),
+            duration: Motion.duration(
+              context,
+              const Duration(milliseconds: 240),
+            ),
             curve: Curves.easeOutCubic,
           );
         }
@@ -120,8 +124,11 @@ class _TvFocusableState extends State<TvFocusable> {
 
     final scaledChild = (widget.scaleFactor != 1.0)
         ? AnimatedScale(
-            scale: active ? widget.scaleFactor : 1.0,
-            duration: const Duration(milliseconds: 160),
+            scale: active && Motion.enabled(context) ? widget.scaleFactor : 1.0,
+            duration: Motion.duration(
+              context,
+              const Duration(milliseconds: 160),
+            ),
             curve: Curves.easeOutCubic,
             child: childWidget,
           )

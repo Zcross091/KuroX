@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shonenx/core/localization/l10n_extension.dart';
 import 'package:shonenx/shared/providers/ui_prefs_provider.dart';
+import 'package:shonenx/core/utils/motion.dart';
 
 class UnifiedSearchBar extends StatefulWidget {
   final TextEditingController controller;
@@ -112,7 +113,7 @@ class _UnifiedSearchBarState extends State<UnifiedSearchBar> {
             child: BackdropFilter(
               filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
               child: AnimatedContainer(
-                duration: const Duration(milliseconds: 300),
+                duration: Motion.duration(context, const Duration(milliseconds: 300)),
                 curve: Curves.easeOutCubic,
                 height: widget.height,
                 width: targetWidth,

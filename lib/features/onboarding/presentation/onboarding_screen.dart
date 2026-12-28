@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart'; // FIXED: Added to access kIsWeb
 import 'package:shonenx/features/tracking/domain/models/tracker_type.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter/material.dart';
+import 'package:shonenx/core/utils/motion.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shonenx/core/router/app_navigator.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -52,15 +53,25 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           (_pageController.page?.round() ?? _currentIndex) + 1;
 
       if (targetPage < _totalPages) {
-        _pageController.animateToPage(
-          targetPage,
-          duration: const Duration(milliseconds: 500),
-          curve: Curves.fastOutSlowIn,
-        );
+        if (Motion.reduceMotion(context)) {
+          _pageController.jumpToPage(targetPage);
+        } else {
+          _pageController.animateToPage(
+            targetPage,
+            duration: const Duration(milliseconds: 500),
+            curve: Curves.fastOutSlowIn,
+          );
+        }
       } else {
         _finishOnboarding();
       }
     }
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
   }
 
   void _finishOnboarding() {
@@ -80,7 +91,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         children: [
           Positioned.fill(
             child: AnimatedContainer(
-              duration: const Duration(milliseconds: 500),
+              duration: Motion.duration(
+                context,
+                const Duration(milliseconds: 500),
+              ),
               color: cs.surface,
             ),
           ),
@@ -120,7 +134,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     onPageChanged: (index) {
                       setState(() => _currentIndex = index);
                     },
-                    physics: const BouncingScrollPhysics(),
+                    physics: Motion.reduceMotion(context)
+                        ? const ClampingScrollPhysics()
+                        : const BouncingScrollPhysics(),
                     children: [
                       _buildWelcomePage(theme, cs),
                       _buildThemePage(theme, cs),
@@ -153,7 +169,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               Row(
                 children: List.generate(_totalPages, (index) {
                   return AnimatedContainer(
-                    duration: const Duration(milliseconds: 300),
+                    duration: Motion.duration(
+                      context,
+                      const Duration(milliseconds: 300),
+                    ),
                     margin: const EdgeInsets.only(right: 8),
                     height: 8,
                     width: _currentIndex == index ? 32 : 8,
@@ -179,7 +198,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   ),
                 ),
                 child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 300),
+                  duration: Motion.duration(
+                    context,
+                    const Duration(milliseconds: 300),
+                  ),
                   child: Text(
                     _currentIndex == _totalPages - 1 ? 'Get Started' : 'Next',
                     key: ValueKey(_currentIndex == _totalPages - 1),

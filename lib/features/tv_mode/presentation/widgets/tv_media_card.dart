@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shonenx/features/tv_mode/presentation/widgets/tv_focusable.dart';
 import 'package:shonenx/features/tv_mode/presentation/widgets/tv_smart_image.dart';
 import 'package:shonenx/shared/providers/ui_prefs_provider.dart';
+import 'package:shonenx/core/utils/motion.dart';
 
 class TvMediaCard extends StatelessWidget {
   final String title;
@@ -71,7 +72,7 @@ class TvMediaCard extends StatelessWidget {
             : cover;
 
         return AnimatedContainer(
-          duration: const Duration(milliseconds: 300),
+          duration: Motion.duration(context, const Duration(milliseconds: 300)),
           curve: Curves.easeOutCubic,
           width: active ? 420 : 150,
           height: active ? 220 : 210,
@@ -91,7 +92,7 @@ class TvMediaCard extends StatelessWidget {
             children: [
               Positioned.fill(
                 child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 300),
+                  duration: Motion.duration(context, const Duration(milliseconds: 300)),
                   switchInCurve: Curves.easeOut,
                   switchOutCurve: Curves.easeIn,
                   layoutBuilder: (currentChild, previousChildren) {
@@ -117,7 +118,7 @@ class TvMediaCard extends StatelessWidget {
                 bottom: 0,
                 child: AnimatedOpacity(
                   opacity: active ? 0.0 : 1.0,
-                  duration: const Duration(milliseconds: 200),
+                  duration: Motion.duration(context, const Duration(milliseconds: 200)),
                   child: Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 8,
@@ -153,7 +154,7 @@ class TvMediaCard extends StatelessWidget {
                 width: 420,
                 child: AnimatedOpacity(
                   opacity: active ? 1.0 : 0.0,
-                  duration: const Duration(milliseconds: 260),
+                  duration: Motion.duration(context, const Duration(milliseconds: 260)),
                   child: Container(
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
@@ -267,7 +268,7 @@ class TvMediaCard extends StatelessWidget {
 
               // Focus Outline Border
               AnimatedContainer(
-                duration: const Duration(milliseconds: 300),
+                duration: Motion.duration(context, const Duration(milliseconds: 300)),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(radius),
                   border: Border.all(

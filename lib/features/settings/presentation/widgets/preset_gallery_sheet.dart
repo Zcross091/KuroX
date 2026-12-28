@@ -7,6 +7,7 @@ import 'package:shonenx/shared/providers/preset_provider.dart';
 import 'package:shonenx/shared/providers/theme_prefs_provider.dart';
 import 'package:shonenx/shared/providers/ui_prefs_provider.dart';
 import 'package:shonenx/shared/widgets/app_bottom_sheet.dart';
+import 'package:shonenx/core/utils/motion.dart';
 
 class PresetGallerySheet extends ConsumerStatefulWidget {
   const PresetGallerySheet({super.key});
@@ -44,7 +45,7 @@ class _PresetGallerySheetState extends ConsumerState<PresetGallerySheet> {
               onTap: () => setState(() => _selectedSegment = 0),
               borderRadius: BorderRadius.circular(50),
               child: AnimatedContainer(
-                duration: const Duration(milliseconds: 180),
+                duration: Motion.duration(context, const Duration(milliseconds: 180)),
                 padding: const EdgeInsets.symmetric(
                   horizontal: 14,
                   vertical: 7,
@@ -88,7 +89,7 @@ class _PresetGallerySheetState extends ConsumerState<PresetGallerySheet> {
               onTap: () => setState(() => _selectedSegment = 1),
               borderRadius: BorderRadius.circular(50),
               child: AnimatedContainer(
-                duration: const Duration(milliseconds: 180),
+                duration: Motion.duration(context, const Duration(milliseconds: 180)),
                 padding: const EdgeInsets.symmetric(
                   horizontal: 14,
                   vertical: 7,

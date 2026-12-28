@@ -18,6 +18,7 @@ import 'package:shonenx/shared/widgets/app_dialog.dart';
 import 'package:shonenx/shared/widgets/tracker_avatar.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:shonenx/core/utils/swallowed_error.dart';
+import 'package:shonenx/core/utils/motion.dart';
 
 class TrackerProfileSheet extends ConsumerStatefulWidget {
   final TrackerType trackerType;
@@ -314,11 +315,11 @@ class _TrackerProfileSheetState extends ConsumerState<TrackerProfileSheet> {
         ),
       ],
       child: AnimatedSize(
-        duration: const Duration(milliseconds: 300),
+        duration: Motion.duration(context, const Duration(milliseconds: 300)),
         curve: Curves.easeInOutCubic,
         alignment: Alignment.topCenter,
         child: AnimatedSwitcher(
-          duration: const Duration(milliseconds: 250),
+          duration: Motion.duration(context, const Duration(milliseconds: 250)),
           switchInCurve: Curves.easeOutCubic,
           switchOutCurve: Curves.easeInCubic,
           layoutBuilder: (currentChild, previousChildren) {

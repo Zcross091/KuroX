@@ -9,6 +9,7 @@ import 'package:shonenx/shared/models/unified_media.dart';
 import 'package:shonenx/shared/widgets/app_dialog.dart';
 import 'package:shonenx/source_engine/models/source_info.dart';
 import 'package:shonenx/source_engine/utils/media_type_extensions.dart';
+import 'package:shonenx/core/utils/motion.dart';
 
 class TvSourceDialog {
   static Future<void> show(
@@ -179,7 +180,7 @@ class _SourceCard extends StatelessWidget {
         final active = isFocused || isHovered;
 
         return AnimatedContainer(
-          duration: const Duration(milliseconds: 160),
+          duration: Motion.duration(context, const Duration(milliseconds: 160)),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
             color: active

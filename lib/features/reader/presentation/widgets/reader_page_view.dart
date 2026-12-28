@@ -7,6 +7,7 @@ import 'package:shonenx/features/reader/providers/reader_prefs_provider.dart';
 import 'package:shonenx/source_engine/models/chapter_page.dart';
 
 import 'reader_image.dart';
+import 'package:shonenx/core/utils/motion.dart';
 
 /// Horizontal paged (LTR / RTL) reader with container-level pinch-to-zoom,
 /// double-tap zoom and pan that stays out of the PageView gesture arena until
@@ -88,6 +89,11 @@ class _ReaderPageViewState extends State<ReaderPageView>
       scale: _animTargetScale,
       viewportSize: _viewportSize,
     );
+    if (Motion.reduceMotion(context)) {
+      _zoomAnimController.stop();
+      _zoom.setZoom(scale: _animTargetScale, pan: _animTargetPan);
+      return;
+    }
     _zoomAnimController.forward(from: 0);
   }
 
@@ -179,6 +185,10 @@ class _ReaderPageViewState extends State<ReaderPageView>
     final current = widget.controller.page?.round() ?? 0;
     final target = current + direction;
     if (target < 0 || target >= widget.pages.length) return;
+    if (Motion.reduceMotion(context)) {
+      widget.controller.jumpToPage(target);
+      return;
+    }
     widget.controller.animateToPage(
       target,
       duration: const Duration(milliseconds: 200),

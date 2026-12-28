@@ -12,6 +12,7 @@ import 'package:shonenx/shared/widgets/app_bottom_sheet.dart';
 import 'package:shonenx/shared/widgets/app_dialog.dart';
 import 'package:shonenx/shared/models/video_stream.dart';
 import 'package:shonenx/features/player/syncplay/presentation/syncplay_sheet.dart';
+import 'package:shonenx/core/utils/motion.dart';
 
 class TopControls extends ConsumerWidget {
   final bool showControls;
@@ -192,13 +193,13 @@ class TopControls extends ConsumerWidget {
     );
 
     return AnimatedPositioned(
-      duration: Durations.medium2,
+      duration: Motion.duration(context, Durations.medium2),
       curve: Curves.fastEaseInToSlowEaseOut,
       top: showControls ? 0 : -100,
       left: 0,
       right: 0,
       child: AnimatedOpacity(
-        duration: Durations.short4,
+        duration: Motion.duration(context, Durations.short4),
         opacity: showControls ? 1 : 0,
         child: Stack(
           children: [

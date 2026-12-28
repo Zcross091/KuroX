@@ -9,6 +9,7 @@ import 'package:shonenx/features/player/providers/subtitle_prefs_provider.dart';
 import 'package:shonenx/features/settings/presentation/widgets/settings_ui_components.dart';
 import 'package:shonenx/shared/providers/ui_prefs_provider.dart';
 import 'package:shonenx/shared/widgets/app_bottom_sheet.dart';
+import 'package:shonenx/core/utils/motion.dart';
 
 class SubtitleSettingsSheet extends ConsumerStatefulWidget {
   const SubtitleSettingsSheet({super.key});
@@ -40,9 +41,10 @@ class _SubtitleSettingsSheetState extends ConsumerState<SubtitleSettingsSheet> {
 
     if (isWide) {
       final double paneWidth = (screenWidth * 0.26).clamp(260.0, 360.0);
-      final routeAnimation =
-          ModalRoute.of(context)?.animation ??
-          const AlwaysStoppedAnimation(1.0);
+      final routeAnimation = Motion.reduceMotion(context)
+          ? const AlwaysStoppedAnimation(1.0)
+          : (ModalRoute.of(context)?.animation ??
+                const AlwaysStoppedAnimation(1.0));
       final curve = CurvedAnimation(
         parent: routeAnimation,
         curve: Curves.easeOutCubic,
@@ -80,7 +82,7 @@ class _SubtitleSettingsSheetState extends ConsumerState<SubtitleSettingsSheet> {
             // MIDDLE
             Expanded(
               child: Center(
-                child: _buildPreviewText(prefs, responsiveFontSize),
+                child: _buildPreviewText(context, prefs, responsiveFontSize),
               ),
             ),
 
@@ -154,7 +156,7 @@ class _SubtitleSettingsSheetState extends ConsumerState<SubtitleSettingsSheet> {
                 ),
               ),
               alignment: Alignment.center,
-              child: _buildPreviewText(prefs, responsiveFontSize),
+              child: _buildPreviewText(context, prefs, responsiveFontSize),
             ),
             Divider(color: cs.outlineVariant.withValues(alpha: 0.3), height: 1),
           ],
@@ -248,14 +250,18 @@ class _SubtitleSettingsSheetState extends ConsumerState<SubtitleSettingsSheet> {
     );
   }
 
-  Widget _buildPreviewText(SubtitlePrefs prefs, double responsiveFontSize) {
+  Widget _buildPreviewText(
+    BuildContext context,
+    SubtitlePrefs prefs,
+    double responsiveFontSize,
+  ) {
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: ['何も…… なかった。', ' Nothing... happened.']
           .map(
             (line) => AnimatedContainer(
-              duration: const Duration(milliseconds: 180),
+              duration: Motion.duration(context, const Duration(milliseconds: 180)),
               curve: Curves.easeOut,
               margin: const EdgeInsets.symmetric(vertical: 2),
               padding: EdgeInsets.symmetric(
@@ -692,7 +698,7 @@ class _SubtitleSettingsSheetState extends ConsumerState<SubtitleSettingsSheet> {
                           Navigator.pop(context);
                         },
                         child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 150),
+                          duration: Motion.duration(context, const Duration(milliseconds: 150)),
                           width: 48,
                           height: 48,
                           decoration: BoxDecoration(

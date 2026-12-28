@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:shonenx/shared/providers/theme_prefs_provider.dart';
 import 'package:shonenx/core/theme/exclusive_schemes.dart';
 import 'package:shonenx/core/theme/theme_color_resolver.dart';
+import 'package:shonenx/core/utils/motion.dart';
 
 typedef ThemeModifier =
     ThemeData Function(ThemeData theme, ThemePrefsState prefs);
@@ -307,6 +308,7 @@ class AppPageTransition extends PageTransitionsBuilder {
     Animation<double> secondaryAnimation,
     Widget child,
   ) {
+    if (Motion.reduceMotion(context)) return child;
     final enterCurve = CurvedAnimation(
       parent: animation,
       curve: Curves.easeInOutCubic,
