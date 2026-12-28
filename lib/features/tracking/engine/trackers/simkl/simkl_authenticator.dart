@@ -41,9 +41,16 @@ class SimklAuthenticator extends Authenticator {
 
   @override
   Future<String> performLogin() async {
+    final clientId = _clientId.trim();
+    if (clientId.isEmpty) {
+      throw Exception(
+        'Simkl requires a Client ID. Add custom Simkl credentials or use '
+        'Token Login in Settings → Tracking & Sync.',
+      );
+    }
     final url = Uri.https('simkl.com', '/oauth/authorize', {
       'response_type': 'code',
-      'client_id': _clientId,
+      'client_id': clientId,
       'redirect_uri': redirectUri,
     });
 
@@ -66,7 +73,7 @@ class SimklAuthenticator extends Authenticator {
       'https://api.simkl.com/oauth/token',
       body: {
         "grant_type": "authorization_code",
-        "client_id": _clientId,
+        "client_id": clientId,
         "client_secret": _clientSecret,
         "redirect_uri": redirectUri,
         "code": code,

@@ -43,6 +43,14 @@ class DownloadRepository {
         .findAll();
   }
 
+  Future<List<DownloadTask>> getCompletedTasks() async {
+    return await _isar.downloadTasks
+        .filter()
+        .statusEqualTo(DownloadStatus.completed)
+        .sortByUpdatedAtDesc()
+        .findAll();
+  }
+
   Stream<List<DownloadTask>> watchAllTasks() {
     return _isar.downloadTasks.where().sortByCreatedAtDesc().watch(
       fireImmediately: true,

@@ -423,6 +423,14 @@ class _DownloadedFilesTabState extends ConsumerState<_DownloadedFilesTab> {
     _itemsFuture = _getItems();
   }
 
+  static const _videoExtensions = ['.mp4', '.ts', '.mkv', '.webm', '.m4v'];
+
+  bool _isVideoFile(FileSystemEntity entity) {
+    if (entity is! File) return false;
+    final lower = entity.path.toLowerCase();
+    return _videoExtensions.any(lower.endsWith);
+  }
+
   Future<List<OfflineItem>> _getItems() async {
     final prefs = await ref.read(downloadPrefsProvider.future);
     final dir = Directory(prefs.downloadPath);
@@ -432,19 +440,21 @@ class _DownloadedFilesTabState extends ConsumerState<_DownloadedFilesTab> {
     final entities = await dir.list().toList();
 
     for (final entity in entities) {
-      if (entity is File && entity.path.toLowerCase().endsWith('.mp4')) {
-        final name = p.basenameWithoutExtension(entity.path);
-        items.add(OfflineFile(name, entity, await entity.length()));
+      if (_isVideoFile(entity)) {
+        final file = entity as File;
+        final name = p.basenameWithoutExtension(file.path);
+        items.add(OfflineFile(name, file, await file.length()));
       } else if (entity is Directory) {
         final subEntities = await entity.list(recursive: true).toList();
         final files = <OfflineFile>[];
         int totalSize = 0;
 
         for (final sub in subEntities) {
-          if (sub is File && sub.path.toLowerCase().endsWith('.mp4')) {
-            final name = p.basenameWithoutExtension(sub.path);
-            final size = await sub.length();
-            files.add(OfflineFile(name, sub, size));
+          if (_isVideoFile(sub)) {
+            final file = sub as File;
+            final name = p.basenameWithoutExtension(file.path);
+            final size = await file.length();
+            files.add(OfflineFile(name, file, size));
             totalSize += size;
           }
         }

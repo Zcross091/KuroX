@@ -13,6 +13,7 @@ final inbuiltAnimeSourcesProvider = Provider<List<AnimeSource>>((ref) {
   final sources = <AnimeSource>[PublicApiSource(), HstreamSource()];
   for (final source in sources) {
     if (source is! SourceConfigurable) continue;
+    final configurable = source as SourceConfigurable;
     final prefix = 'source_setting_${source.sourceInfo.id}_';
     final settings = <String, dynamic>{};
     for (final key in prefs.getKeys()) {
@@ -21,7 +22,7 @@ final inbuiltAnimeSourcesProvider = Provider<List<AnimeSource>>((ref) {
       }
     }
     if (settings.isNotEmpty) {
-      source.applySettings(settings);
+      configurable.applySettings(settings);
     }
   }
   return sources;

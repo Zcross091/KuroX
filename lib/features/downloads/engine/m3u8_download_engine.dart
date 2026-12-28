@@ -81,6 +81,13 @@ class M3U8DownloadEngine implements DownloadEngine {
           } else if (type == 'status') {
             final statusStr = msg['status'] as String;
             if (statusStr == 'completed') {
+              // The worker may rename a raw MPEG-TS output to `.ts`; keep the
+              // task metadata in sync with the real file on disk.
+              final finalPath = msg['finalPath'] as String?;
+              if (finalPath != null && finalPath.isNotEmpty) {
+                task.savePath = finalPath;
+                task.fileName = p.basename(finalPath);
+              }
               onStatus(DownloadStatus.completed);
               _cleanup();
             } else if (statusStr == 'failed') {
@@ -287,6 +294,8 @@ Future<void> _m3u8Worker(_M3U8TaskConfig task) async {
     }
 
     bool wroteOutput = false;
+    bool remuxedToMp4 = false;
+    var outputPath = task.savePath;
 
     if (audioStitchedPath != null) {
       // The variant keeps its audio in a separate playlist. Interleaving the
@@ -295,8 +304,9 @@ Future<void> _m3u8Worker(_M3U8TaskConfig task) async {
       var muxed = await _muxWithFfmpeg(
         videoStitchedPath,
         audioStitchedPath,
-        task.savePath,
+        outputPath,
       );
+      remuxedToMp4 = muxed;
       if (!muxed) {
         // Pure-Dart fallback so separate-audio HLS works on Android/iOS too:
         // both renditions are MPEG-TS, which is a packet stream that players
@@ -304,7 +314,7 @@ Future<void> _m3u8Worker(_M3U8TaskConfig task) async {
         muxed = await _interleaveTs(
           videoStitchedPath,
           audioStitchedPath,
-          task.savePath,
+          outputPath,
         );
       }
       if (!muxed) {
@@ -325,12 +335,13 @@ Future<void> _m3u8Worker(_M3U8TaskConfig task) async {
             videoStitchedPath,
             '-c',
             'copy',
-            task.savePath,
+            outputPath,
           ]);
           if (res.exitCode == 0 &&
-              File(task.savePath).existsSync() &&
-              File(task.savePath).lengthSync() > 0) {
+              File(outputPath).existsSync() &&
+              File(outputPath).lengthSync() > 0) {
             wroteOutput = true;
+            remuxedToMp4 = true;
           }
         }
       } catch (_) {
@@ -339,7 +350,27 @@ Future<void> _m3u8Worker(_M3U8TaskConfig task) async {
     }
 
     if (!wroteOutput) {
-      await File(videoStitchedPath).copy(task.savePath);
+      await File(videoStitchedPath).copy(outputPath);
+    }
+
+    // Plain HLS TS segments copied (or TS-interleaved) into a `.mp4` name are
+    // still MPEG-TS. Rename to `.ts` so players and the offline tab see the
+    // true container; only ffmpeg's remux produces a real MP4.
+    if (!remuxedToMp4 && outputPath.toLowerCase().endsWith('.mp4')) {
+      final outFile = File(outputPath);
+      if (await outFile.exists() && await outFile.length() >= 188) {
+        try {
+          final first = await outFile.openRead(0, 1).first;
+          if (first.isNotEmpty && first.first == 0x47) {
+            final tsPath =
+                '${outputPath.substring(0, outputPath.length - 4)}.ts';
+            await outFile.rename(tsPath);
+            outputPath = tsPath;
+          }
+        } catch (_) {
+          // Keep the requested path when the probe/rename fails.
+        }
+      }
     }
 
     await tempDir.delete(recursive: true);
@@ -351,7 +382,11 @@ Future<void> _m3u8Worker(_M3U8TaskConfig task) async {
       'downloadedSegments': totalSegments,
       'totalSegments': totalSegments,
     });
-    task.sendPort.send({'type': 'status', 'status': 'completed'});
+    task.sendPort.send({
+      'type': 'status',
+      'status': 'completed',
+      'finalPath': outputPath,
+    });
   } catch (e) {
     if (!isCancelled) {
       // Keep already-completed segments in tempDir so a retry or the user's

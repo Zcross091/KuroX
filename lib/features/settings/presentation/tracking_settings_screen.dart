@@ -17,7 +17,6 @@ import 'package:shonenx/shared/widgets/app_bottom_sheet.dart';
 import 'package:shonenx/shared/widgets/app_dialog.dart';
 import 'package:shonenx/shared/widgets/app_scaffold.dart';
 import 'package:shonenx/shared/widgets/tracker_avatar.dart';
-import 'package:shonenx/core/utils/env.dart';
 
 class TrackingSettingsScreen extends ConsumerStatefulWidget {
   const TrackingSettingsScreen({super.key});
@@ -83,7 +82,9 @@ class _TrackingSettingsScreenState
       case TrackerType.myanimelist:
         return true; // Built-in public credentials bundled
       case TrackerType.simkl:
-        return Env.SIMKL_CLIENT_ID.isNotEmpty;
+        // Simkl always remains usable: builds may bundle a client id, or the
+        // user can add custom credentials / paste a token from the dialog.
+        return true;
       default:
         return true;
     }

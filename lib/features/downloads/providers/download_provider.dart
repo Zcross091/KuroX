@@ -123,7 +123,8 @@ class DownloadManagerNotifier extends AsyncNotifier<DownloadManagerNotifier> {
       }
     }
 
-    // Deduplicate by URL
+    // Deduplicate by URL, including already completed downloads that stay in
+    // the database so their metadata is preserved.
     final existing = await repo.getTaskByUrl(task.url);
     if (existing != null) {
       _cancelledTaskIds.remove(existing.id);
@@ -135,7 +136,32 @@ class DownloadManagerNotifier extends AsyncNotifier<DownloadManagerNotifier> {
         return; // already running or queueing
       }
 
-      // Re-queue a paused / failed task
+      if (existing.status == DownloadStatus.completed) {
+        final existingFile = File(existing.savePath);
+        final exists = await existingFile.exists();
+        if (exists && prefs.duplicateAction == DuplicateAction.skip) {
+          return; // duplicate of a completed download
+        }
+        if (exists) {
+          try {
+            await existingFile.delete();
+          } catch (e, st) {
+            logSwallowedError(e, st);
+          }
+        }
+        // Reusing the row lets overwrite/repair update the target metadata.
+        existing.savePath = task.savePath;
+        existing.fileName = task.fileName;
+        existing.mediaId = task.mediaId;
+        existing.episodeNumber = task.episodeNumber;
+        existing.headers = task.headers;
+        existing.isM3u8 = task.isM3u8;
+        existing.progress = 0.0;
+        existing.totalBytes = 0;
+        existing.downloadedBytes = 0;
+      }
+
+      // Re-queue a paused / failed / completed-without-file task.
       existing.status = DownloadStatus.pending;
       existing.updatedAt = DateTime.now();
       await repo.putTask(existing);
@@ -193,6 +219,12 @@ class DownloadManagerNotifier extends AsyncNotifier<DownloadManagerNotifier> {
       try {
         final f = File(task.savePath);
         if (await f.exists()) await f.delete();
+        // Remove sidecar subtitle files written next to the video.
+        final basePath = p.withoutExtension(task.savePath);
+        for (final ext in const ['.vtt', '.srt', '.ass']) {
+          final sidecar = File('$basePath$ext');
+          if (await sidecar.exists()) await sidecar.delete();
+        }
         final temp = File('${task.savePath}.part');
         if (await temp.exists()) await temp.delete();
         final tempDir = Directory(
@@ -287,11 +319,23 @@ class DownloadManagerNotifier extends AsyncNotifier<DownloadManagerNotifier> {
 
         switch (status) {
           case DownloadStatus.completed:
+            task.status = DownloadStatus.completed;
+            task.progress = 1.0;
+            if (task.totalBytes <= 0) {
+              final outFile = File(task.savePath);
+              if (await outFile.exists()) {
+                task.totalBytes = await outFile.length();
+              }
+            }
+            task.downloadedBytes = task.totalBytes > 0
+                ? task.totalBytes
+                : task.downloadedBytes;
+            task.updatedAt = DateTime.now();
+            await repo.putTask(task);
             await notif.showDownloadComplete(id: task.id, title: notifTitle);
             _pausedTaskIds.remove(task.id);
             _activeEngines.remove(task.id);
             _launchingIds.remove(task.id);
-            await repo.deleteTask(task.id);
             _processQueue();
             break;
           case DownloadStatus.failed:

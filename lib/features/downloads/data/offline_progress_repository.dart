@@ -52,9 +52,33 @@ class OfflineProgressRepository {
 
   OfflineProgressRepository(this._prefs);
 
+  static String _normalizePath(String filePath) =>
+      filePath.replaceAll(r'\', '/').toLowerCase();
+
+  /// Stable 64-bit FNV-1a hash (two 32-bit halves) of [value] as hex.
+  /// `String.hashCode` is not guaranteed to stay stable across app launches,
+  /// which previously made saved offline positions unreachable after restart.
+  static String _stableHash(String value) {
+    var hi = 0xcbf29ce4;
+    var lo = 0x84222325;
+    for (final unit in value.codeUnits) {
+      lo ^= unit & 0xff;
+      lo = (lo * 0x01000193) & 0xffffffff;
+      hi ^= (unit >> 8) & 0xff;
+      hi = (hi * 0x01000193) & 0xffffffff;
+    }
+    return '${hi.toRadixString(16).padLeft(8, '0')}'
+        '${lo.toRadixString(16).padLeft(8, '0')}';
+  }
+
   String _keyFor(String filePath) {
     // Normalize path separators and use lowercase for consistent matching
-    final normalized = filePath.replaceAll(r'\', '/').toLowerCase();
+    final normalized = _normalizePath(filePath);
+    return '$_prefix${_stableHash(normalized)}';
+  }
+
+  String _legacyKeyFor(String filePath) {
+    final normalized = _normalizePath(filePath);
     return '$_prefix${normalized.hashCode}';
   }
 
@@ -74,11 +98,27 @@ class OfflineProgressRepository {
 
     final key = _keyFor(filePath);
     await _prefs.setString(key, jsonEncode(progress.toJson()));
+    final legacy = _legacyKeyFor(filePath);
+    if (legacy != key && _prefs.containsKey(legacy)) {
+      await _prefs.remove(legacy);
+    }
   }
+
+  bool _legacyExists(String filePath) =>
+      _prefs.containsKey(_legacyKeyFor(filePath));
 
   OfflinePlaybackProgress? getProgress(String filePath) {
     final key = _keyFor(filePath);
-    final raw = _prefs.getString(key);
+    var raw = _prefs.getString(key);
+    if ((raw == null || raw.isEmpty) && _legacyExists(filePath)) {
+      // Migrate positions saved under the older hashCode key.
+      final legacyRaw = _prefs.getString(_legacyKeyFor(filePath));
+      if (legacyRaw != null && legacyRaw.isNotEmpty) {
+        raw = legacyRaw;
+        _prefs.setString(key, legacyRaw);
+        _prefs.remove(_legacyKeyFor(filePath));
+      }
+    }
     if (raw == null || raw.isEmpty) return null;
 
     try {
@@ -90,8 +130,8 @@ class OfflineProgressRepository {
   }
 
   Future<void> clearProgress(String filePath) async {
-    final key = _keyFor(filePath);
-    await _prefs.remove(key);
+    await _prefs.remove(_keyFor(filePath));
+    await _prefs.remove(_legacyKeyFor(filePath));
   }
 }
 
