@@ -184,6 +184,28 @@ Download the latest `.apk` from **[GitHub Releases](https://github.com/Zcross091
 
 Prefer to compile KuroX yourself instead of waiting for a release? You can build a native app on your own Windows, Linux, macOS, or Android machine.
 
+### ⚡ One-command build
+
+Paste this into your terminal (requires Git and Flutter 3.35.7; on Windows use Git Bash):
+
+```bash
+git clone https://github.com/Zcross091/KuroX.git && cd KuroX && flutter pub get && case "$(uname -s)" in Linux*) flutter build linux --release ;; Darwin*) flutter build macos --release ;; MINGW*|MSYS*|CYGWIN*) flutter build windows --release ;; *) echo "Unsupported OS — see the manual build targets below." ;; esac
+```
+
+Windows PowerShell:
+
+```powershell
+git clone https://github.com/Zcross091/KuroX.git; if ($?) { cd KuroX; flutter pub get; flutter build windows --release }
+```
+
+Android APKs:
+
+```bash
+git clone https://github.com/Zcross091/KuroX.git && cd KuroX && flutter pub get && flutter build apk --release --split-per-abi
+```
+
+The desktop output is written to `build/linux/x64/release/bundle`, `build/macos/Build/Products/Release/KuroX.app`, or `build/windows/x64/runner/Release`. Android APKs are written to `build/app/outputs/flutter-apk/`. Make sure the platform toolchain for your target is installed first.
+
 <details>
 <summary><b>🤖 Copy-paste prompt for your AI coding assistant</b></summary>
 
