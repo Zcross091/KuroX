@@ -39,7 +39,8 @@ class TraktTracker extends BaseTracker with TraktMetadata implements RemoteTrack
 
   Future<String?> getToken() async {
     final tokens = await ref.read(authTokensProvider.future);
-    return tokens[TrackerType.trakt];
+    if (tokens[TrackerType.trakt] == null) return null;
+    return ref.read(authTokensProvider.notifier).ensureFreshToken(this);
   }
 
   @override

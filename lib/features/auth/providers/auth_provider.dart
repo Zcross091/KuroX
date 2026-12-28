@@ -46,6 +46,8 @@ final authTokensProvider =
 
 class AuthTokensNotifier extends AsyncNotifier<Map<TrackerType, String>> {
   static const _prefix = 'auth_token_';
+  static const _refreshPrefix = 'auth_refresh_';
+  static const _expiresPrefix = 'auth_expires_';
   FlutterSecureStorage get _storage => ref.read(secureStorageProvider);
 
   @override
@@ -78,13 +80,26 @@ class AuthTokensNotifier extends AsyncNotifier<Map<TrackerType, String>> {
   String _sanitizeToken(String rawToken) => sanitizeAuthToken(rawToken);
 
   Future<void> login(RemoteTracker tracker) async {
-    final rawToken = await tracker.authenticator.performLogin();
+    final authenticator = tracker.authenticator;
+    final rawToken = await authenticator.performLogin();
     final token = _sanitizeToken(rawToken);
     if (token.isEmpty) {
       throw Exception('Failed to get token from ${tracker.type.displayName}');
     }
 
     final previousToken = await _persistToken(tracker, token);
+    final previousSession = await _readSession(tracker.type);
+    if (authenticator.lastRefreshToken != null ||
+        authenticator.lastTokenExpiresAt != null) {
+      await _writeSession(
+        tracker.type,
+        refreshToken: authenticator.lastRefreshToken,
+        expiresAt: authenticator.lastTokenExpiresAt,
+      );
+    } else {
+      // Provider does not issue refresh tokens; drop any stale session.
+      await _clearSession(tracker.type);
+    }
     try {
       final profile = await tracker.fetchProfile();
 
@@ -95,6 +110,7 @@ class AuthTokensNotifier extends AsyncNotifier<Map<TrackerType, String>> {
       tracker.toggleTracker(ref, true);
     } catch (e) {
       await _rollbackToken(tracker, previousToken);
+      await _restoreSession(tracker.type, previousSession);
       rethrow;
     }
   }
@@ -106,6 +122,8 @@ class AuthTokensNotifier extends AsyncNotifier<Map<TrackerType, String>> {
     }
 
     final previousToken = await _persistToken(tracker, cleanToken);
+    final previousSession = await _readSession(tracker.type);
+    await _clearSession(tracker.type);
     try {
       final profile = await tracker.fetchProfile();
       ref
@@ -114,7 +132,108 @@ class AuthTokensNotifier extends AsyncNotifier<Map<TrackerType, String>> {
       tracker.toggleTracker(ref, true);
     } catch (e) {
       await _rollbackToken(tracker, previousToken);
+      await _restoreSession(tracker.type, previousSession);
       rethrow;
+    }
+  }
+
+  Future<({String? refreshToken, DateTime? expiresAt})> _readSession(
+    TrackerType type,
+  ) async {
+    final refreshToken = await _storage.read(
+      key: '$_refreshPrefix${type.id}',
+    );
+    final rawExpiry = await _storage.read(key: '$_expiresPrefix${type.id}');
+    return (
+      refreshToken: refreshToken,
+      expiresAt: rawExpiry == null ? null : DateTime.tryParse(rawExpiry),
+    );
+  }
+
+  Future<void> _writeSession(
+    TrackerType type, {
+    String? refreshToken,
+    DateTime? expiresAt,
+  }) async {
+    if (refreshToken != null && refreshToken.isNotEmpty) {
+      await _storage.write(
+        key: '$_refreshPrefix${type.id}',
+        value: refreshToken,
+      );
+    } else {
+      await _storage.delete(key: '$_refreshPrefix${type.id}');
+    }
+    if (expiresAt != null) {
+      await _storage.write(
+        key: '$_expiresPrefix${type.id}',
+        value: expiresAt.toUtc().toIso8601String(),
+      );
+    } else {
+      await _storage.delete(key: '$_expiresPrefix${type.id}');
+    }
+  }
+
+  Future<void> _clearSession(TrackerType type) async {
+    await _storage.delete(key: '$_refreshPrefix${type.id}');
+    await _storage.delete(key: '$_expiresPrefix${type.id}');
+  }
+
+  Future<void> _restoreSession(
+    TrackerType type,
+    ({String? refreshToken, DateTime? expiresAt}) session,
+  ) {
+    return _writeSession(
+      type,
+      refreshToken: session.refreshToken,
+      expiresAt: session.expiresAt,
+    );
+  }
+
+  /// Returns a usable access token for [tracker], refreshing it first when
+  /// the stored token is expired (or about to expire) and a refresh token is
+  /// available. Returns `null` when the tracker is not authenticated or the
+  /// token could not be refreshed.
+  Future<String?> ensureFreshToken(RemoteTracker tracker) async {
+    final type = tracker.type;
+    final tokens = await future;
+    final current = tokens[type];
+    if (current == null || current.isEmpty) return null;
+
+    final session = await _readSession(type);
+    final expiresAt = session.expiresAt;
+    final refreshThreshold = DateTime.now().toUtc().add(
+      const Duration(minutes: 5),
+    );
+    if (expiresAt == null || expiresAt.isAfter(refreshThreshold)) {
+      return current;
+    }
+
+    final refreshToken = session.refreshToken;
+    if (refreshToken == null || refreshToken.isEmpty) {
+      return null;
+    }
+
+    String? refreshed;
+    try {
+      final authenticator = tracker.authenticator;
+      refreshed = await authenticator.refreshAccessToken(refreshToken);
+      if (refreshed == null || refreshed.isEmpty) {
+        return null;
+      }
+      refreshed = _sanitizeToken(refreshed);
+      if (refreshed.isEmpty) return null;
+
+      await _storage.write(key: '$_prefix${type.id}', value: refreshed);
+      state = AsyncData({..._current(), type: refreshed});
+      await _writeSession(
+        type,
+        refreshToken: authenticator.lastRefreshToken ?? refreshToken,
+        expiresAt: authenticator.lastTokenExpiresAt,
+      );
+      return refreshed;
+    } catch (e, st) {
+      logSwallowedError(e, st);
+      return null;
     }
   }
 
@@ -148,6 +267,7 @@ class AuthTokensNotifier extends AsyncNotifier<Map<TrackerType, String>> {
 
   Future<void> logout(RemoteTracker tracker) async {
     await _storage.delete(key: '$_prefix${tracker.type.id}');
+    await _clearSession(tracker.type);
 
     ref.read(trackerProfileProvider.notifier).removeProfile(tracker.type);
 

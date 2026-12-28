@@ -163,6 +163,7 @@ class SelectionResolver {
             headers: source.headers,
             quality: q.quality,
             subtitles: source.subtitles,
+            requiresProxy: source.requiresProxy,
           ),
         );
       }

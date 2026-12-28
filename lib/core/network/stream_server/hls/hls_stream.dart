@@ -58,6 +58,25 @@ class HlsStream extends ProxyStream {
     return keyBytes;
   }
 
+  ContentType _contentTypeFor(String segmentUrl) {
+    final path = Uri.tryParse(segmentUrl)?.path.toLowerCase() ?? '';
+    if (path.endsWith('.mp4') ||
+        path.endsWith('.m4s') ||
+        path.endsWith('.m4v') ||
+        path.endsWith('.m4a') ||
+        path.endsWith('.cmfv') ||
+        path.endsWith('.cmfa')) {
+      return ContentType.parse('video/mp4');
+    }
+    if (path.endsWith('.aac')) {
+      return ContentType.parse('audio/aac');
+    }
+    if (path.endsWith('.vtt')) {
+      return ContentType.parse('text/vtt');
+    }
+    return ContentType.parse('video/MP2T');
+  }
+
   Future<void> _processSegment(HttpRequest request, HTTP httpClient) async {
     final response = request.response;
     try {
@@ -85,7 +104,7 @@ class HlsStream extends ProxyStream {
       }
 
       response.statusCode = HttpStatus.ok;
-      response.headers.contentType = ContentType.parse('video/MP2T');
+      response.headers.contentType = _contentTypeFor(segmentUrl);
 
       if (keyUrlStr != null && ivStr != null) {
         // Needs decryption

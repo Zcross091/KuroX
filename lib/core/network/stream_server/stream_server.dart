@@ -25,6 +25,11 @@ class StreamServer {
 
   void _resetInactivityTimer() {
     _inactivityTimer?.cancel();
+    _inactivityTimer = null;
+    // Keep the proxy alive while at least one stream is registered. Pausing
+    // playback (or a long buffering stall) can otherwise let the idle timer
+    // stop the server and break resume with a dead localhost URL.
+    if (_streams.isNotEmpty) return;
     _inactivityTimer = Timer(const Duration(minutes: 5), () {
       _log.i('Stream Server inactive for 5 minutes, shutting down');
       stop();
@@ -47,6 +52,7 @@ class StreamServer {
 
   Future<void> stop() async {
     _inactivityTimer?.cancel();
+    _inactivityTimer = null;
     await _server?.close(force: true);
     _server = null;
     _port = 0;
@@ -69,6 +75,7 @@ class StreamServer {
 
   void unregister(String id) {
     _streams.remove(id);
+    _resetInactivityTimer();
   }
 
   Future<void> _handleRequest(HttpRequest request) async {

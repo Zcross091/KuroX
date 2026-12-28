@@ -24,6 +24,29 @@ class MalAuthenticator implements Authenticator {
   static const String _codeVerifierKey = 'mal_code_verifier';
   static const String _authStateKey = 'mal_auth_state';
 
+  String? _refreshToken;
+  DateTime? _expiresAt;
+
+  @override
+  String? get lastRefreshToken => _refreshToken;
+
+  @override
+  DateTime? get lastTokenExpiresAt => _expiresAt;
+
+  void _captureSession(Map<String, dynamic> json) {
+    final refresh = json['refresh_token']?.toString();
+    if (refresh != null && refresh.isNotEmpty) {
+      _refreshToken = refresh;
+    }
+    final expiresIn = json['expires_in'];
+    final seconds = expiresIn is num
+        ? expiresIn.toInt()
+        : int.tryParse(expiresIn?.toString() ?? '');
+    if (seconds != null && seconds > 0) {
+      _expiresAt = DateTime.now().toUtc().add(Duration(seconds: seconds));
+    }
+  }
+
   String get _clientId =>
       customCredentials?.clientId ??
       (_isDesktop ? Env.MAL_CLIENT_ID_LIST.last : Env.MAL_CLIENT_ID_LIST.first);
@@ -97,30 +120,44 @@ class MalAuthenticator implements Authenticator {
       final authUri = Uri.https('myanimelist.net', '/v1/oauth2/authorize', authParams);
 
       String result;
-      try {
+      if (_isDesktop) {
+        // Windows/Linux cannot capture custom-scheme redirects from the system
+        // browser (`flutter_web_auth_2` only supports http://localhost:{port}
+        // there), so use the in-app webview.
         result = await FlutterWebAuth2.authenticate(
           url: authUri.toString(),
           callbackUrlScheme: callbackScheme,
           options: const FlutterWebAuth2Options(
             preferEphemeral: false,
-            useWebview: false,
+            useWebview: true,
           ),
         );
-      } catch (e) {
-        // If Custom Tabs fails to launch (e.g. no compatible browser found), fallback to in-app WebView
-        if (e.toString().contains('no browser') ||
-            e.toString().contains('ActivityNotFoundException') ||
-            e.toString().contains('Failed to open URL')) {
+      } else {
+        try {
           result = await FlutterWebAuth2.authenticate(
             url: authUri.toString(),
             callbackUrlScheme: callbackScheme,
             options: const FlutterWebAuth2Options(
               preferEphemeral: false,
-              useWebview: true,
+              useWebview: false,
             ),
           );
-        } else {
-          rethrow;
+        } catch (e) {
+          // If Custom Tabs fails to launch (e.g. no compatible browser found), fallback to in-app WebView
+          if (e.toString().contains('no browser') ||
+              e.toString().contains('ActivityNotFoundException') ||
+              e.toString().contains('Failed to open URL')) {
+            result = await FlutterWebAuth2.authenticate(
+              url: authUri.toString(),
+              callbackUrlScheme: callbackScheme,
+              options: const FlutterWebAuth2Options(
+                preferEphemeral: false,
+                useWebview: true,
+              ),
+            );
+          } else {
+            rethrow;
+          }
         }
       }
 
@@ -203,10 +240,51 @@ class MalAuthenticator implements Authenticator {
             tokenResponse.body;
         throw Exception('MyAnimeList Auth Error ($error): $message');
       }
+      if (responseJson is Map) {
+        _captureSession(Map<String, dynamic>.from(responseJson));
+      }
       return accessToken;
     } catch (e, _) {
       await _cleanupSecureStorage();
       rethrow;
+    }
+  }
+
+  @override
+  Future<String?> refreshAccessToken(String refreshToken) async {
+    try {
+      final bodyParams = <String, dynamic>{
+        'client_id': _clientId,
+        'grant_type': 'refresh_token',
+        'refresh_token': refreshToken,
+      };
+      if (_clientSecret.isNotEmpty) {
+        bodyParams['client_secret'] = _clientSecret;
+      }
+      final bodyString = bodyParams.entries
+          .map(
+            (e) =>
+                '${Uri.encodeComponent(e.key)}=${Uri.encodeComponent(e.value.toString())}',
+          )
+          .join('&');
+
+      final tokenResponse = await _http.post(
+        'https://myanimelist.net/v1/oauth2/token',
+        body: bodyString,
+        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+      );
+      if (tokenResponse.statusCode < 200 || tokenResponse.statusCode >= 300) {
+        return null;
+      }
+      final decoded = jsonDecode(tokenResponse.body);
+      if (decoded is! Map) return null;
+      final responseJson = Map<String, dynamic>.from(decoded);
+      final accessToken = responseJson['access_token']?.toString();
+      if (accessToken == null || accessToken.isEmpty) return null;
+      _captureSession(responseJson);
+      return accessToken;
+    } catch (_) {
+      return null;
     }
   }
 }

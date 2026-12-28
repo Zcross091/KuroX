@@ -28,7 +28,8 @@ class MalTracker extends BaseTracker with MalMetadata implements RemoteTracker {
 
   Future<String?> _getToken() async {
     final tokens = await ref.read(authTokensProvider.future);
-    return tokens[TrackerType.myanimelist];
+    if (tokens[TrackerType.myanimelist] == null) return null;
+    return ref.read(authTokensProvider.notifier).ensureFreshToken(this);
   }
 
   @override

@@ -75,7 +75,40 @@ class HTTP {
     return input.replaceAll(RegExp(r'\s+'), ' ').trim();
   }
 
-  String _buildKey(String url, Map<String, String>? query, Object? body) {
+  /// Deterministic 64-bit FNV-1a hash of [value] as hex, used to scope cache
+  /// entries to an auth identity without persisting raw tokens in cache keys.
+  static String _stableHash(String value) {
+    // FNV-1a 64-bit using two 32-bit halves for platforms without 64-bit ints.
+    var hi = 0xcbf29ce4;
+    var lo = 0x84222325;
+    for (final unit in value.codeUnits) {
+      lo ^= unit & 0xff;
+      lo = (lo * 0x01000193) & 0xffffffff;
+      hi ^= (unit >> 8) & 0xff;
+      hi = (hi * 0x01000193) & 0xffffffff;
+    }
+    return '${hi.toRadixString(16).padLeft(8, '0')}'
+        '${lo.toRadixString(16).padLeft(8, '0')}';
+  }
+
+  String? _headerValue(Map<String, String>? headers, String name) {
+    if (headers == null) return null;
+    final target = name.toLowerCase();
+    for (final entry in headers.entries) {
+      if (entry.key.toLowerCase() == target) return entry.value;
+    }
+    return null;
+  }
+
+  /// Builds the cache key. Auth-bearing requests (Authorization / Cookie
+  /// headers) are scoped by a hash of those headers so different accounts
+  /// never read each other's cached responses.
+  String _buildKey(
+    String url,
+    Map<String, String>? query,
+    Object? body,
+    Map<String, String>? headers,
+  ) {
     final buffer = StringBuffer(url);
 
     if (query != null && query.isNotEmpty) {
@@ -101,6 +134,20 @@ class HTTP {
       } else {
         buffer.write(_normalizeBody(jsonEncode(body)));
       }
+    }
+
+    final auth = _headerValue(headers, 'authorization');
+    final cookie = _headerValue(headers, 'cookie');
+    if (auth != null && auth.isNotEmpty) {
+      buffer
+        ..write(query == null || query.isEmpty ? '?' : '&')
+        ..write('auth=')
+        ..write(_stableHash(auth));
+    } else if (cookie != null && cookie.isNotEmpty) {
+      buffer
+        ..write(query == null || query.isEmpty ? '?' : '&')
+        ..write('auth=')
+        ..write(_stableHash(cookie));
     }
 
     return buffer.toString();
@@ -135,8 +182,9 @@ class HTTP {
     Map<String, String>? queryParameters,
     Object? body,
     Duration? cacheDuration,
+    bool forceRefresh = false,
   }) async {
-    final key = _buildKey(url, queryParameters, body);
+    final key = _buildKey(url, queryParameters, body, headers);
 
     final bool isCacheable =
         method == 'GET' ||
@@ -144,7 +192,8 @@ class HTTP {
             cacheDuration != null &&
             cacheDuration > Duration.zero);
 
-    if (_cache != null &&
+    if (!forceRefresh &&
+        _cache != null &&
         _cache.cacheConfig.enableCaching &&
         !_cache.cacheConfig.bypassCache &&
         isCacheable) {
@@ -207,12 +256,30 @@ class HTTP {
           query: queryParameters,
           body: rBody,
         );
-        // Break out of retry loop on success or client error (4xx)
-        if (res.statusCode < 500) {
+        // Retry on server errors, rate limits (429) and request timeouts.
+        final isRetryable =
+            res.statusCode >= 500 ||
+            res.statusCode == 429 ||
+            res.statusCode == 408;
+        if (!isRetryable) {
           break;
         }
         if (attempt < maxRetries) {
-          await Future.delayed(Duration(milliseconds: 500 * (1 << (attempt - 1))));
+          var delay = Duration(milliseconds: 500 * (1 << (attempt - 1)));
+          if (res.statusCode == 429) {
+            String? retryAfter;
+            for (final entry in res.headerMap.entries) {
+              if (entry.key.toLowerCase() == 'retry-after') {
+                retryAfter = entry.value;
+                break;
+              }
+            }
+            final seconds = int.tryParse(retryAfter?.trim() ?? '');
+            delay = seconds != null && seconds > 0
+                ? Duration(seconds: seconds.clamp(1, 5))
+                : const Duration(seconds: 1);
+          }
+          await Future.delayed(delay);
         }
       } catch (e) {
         if (attempt >= maxRetries) {
@@ -284,7 +351,8 @@ class HTTP {
       url,
       headers: headers,
       queryParameters: queryParameters,
-      cacheDuration: forceRefresh ? Duration.zero : cacheDuration,
+      cacheDuration: cacheDuration,
+      forceRefresh: forceRefresh,
     );
   }
 
