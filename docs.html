@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KuroX Docs — Extensions, Sources &amp; Setup Guide</title>
+
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="How KuroX sources anime and manga: built-in Public API (HiAnime, HStream) and MangaDex, plus community extension engines (Aniyomi, CloudStream, Kotatsu, Mangayomi, Sora) — install guide and developer docs.">
+  <meta name="robots" content="index, follow">
+  <meta name="author" content="Zcross091">
+  <link rel="canonical" href="https://zcross091.github.io/KuroX/docs.html">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="KuroX">
+  <meta property="og:url" content="https://zcross091.github.io/KuroX/docs.html">
+  <meta property="og:title" content="KuroX Docs — Extensions, Sources &amp; Setup Guide">
+  <meta property="og:description" content="Built-in sources, community extension engines (Aniyomi, CloudStream, Kotatsu, Mangayomi, Sora), install steps and developer documentation for KuroX.">
+  <meta property="og:image" content="https://zcross091.github.io/KuroX/assets/images/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="en_US">
+
+  <!-- Twitter -->
+  <meta property="twitter:card" content="summary_large_image">
+  <meta property="twitter:url" content="https://zcross091.github.io/KuroX/docs.html">
+  <meta property="twitter:title" content="KuroX Docs — Extensions, Sources &amp; Setup Guide">
+  <meta property="twitter:description" content="Built-in sources, community extension engines, install steps and developer documentation for KuroX.">
+  <meta property="twitter:image" content="https://zcross091.github.io/KuroX/assets/images/og-card.png">
+
+  <!-- Google Fonts: Outfit & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+
+  <link rel="icon" type="image/png" href="https://zcross091.github.io/KuroX/assets/images/app_icon.png">
+  <link rel="stylesheet" href="style.css">
+  <!-- Privacy-friendly Web Analytics -->
+  <script data-goatcounter="https://kurox.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+
+  <!-- JSON-LD Structured Data: BreadcrumbList + FAQPage -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://zcross091.github.io/KuroX/" },
+      { "@type": "ListItem", "position": 2, "name": "Docs", "item": "https://zcross091.github.io/KuroX/docs.html" }
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "What are KuroX community extensions?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Community extensions are third-party repositories in the Aniyomi, CloudStream, Kotatsu, Mangayomi and Sora formats that KuroX loads at runtime to add extra anime, manga and light-novel sources." }
+      },
+      {
+        "@type": "Question",
+        "name": "Which extension engines does KuroX support?",
+        "acceptedAnswer": { "@type": "Answer", "text": "KuroX supports repositories for the Aniyomi, CloudStream, Kotatsu, Mangayomi and Sora engines, all managed from Settings to Extensions." }
+      },
+      {
+        "@type": "Question",
+        "name": "Are community extensions safe?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Extensions are third-party code that KuroX does not own or host. Only install repositories from authors you trust, and prefer the curated repositories that ship with the app." }
+      },
+      {
+        "@type": "Question",
+        "name": "How do I publish an extension repository for KuroX?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Publish your repository in the engine's standard manifest format, then open a pull request adding an entry to bundledRepositories in kurox_repository.json so it is considered for the curated defaults." }
+      }
+    ]
+  }
+  </script>
+</head>
+
+<body>
+  <!-- Navigation -->
+  <nav class="navbar" role="navigation" aria-label="Main navigation">
+    <div class="navbar-inner">
+      <a href="index.html" class="brand-logo" aria-label="KuroX Home">
+        <img src="assets/images/app_icon.png" alt="" class="brand-icon" aria-hidden="true">
+        <span>Kuro<span class="text-gradient">X</span></span>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="#features" class="nav-link">Features</a></li>
+        <li><a href="#platforms" class="nav-link">Platforms</a></li>
+        <li><a href="#extensions" class="nav-link">Extensions</a></li>
+        <li><a href="#faq" class="nav-link">FAQ</a></li>
+        <li><a href="docs.html" class="nav-link">Docs</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <a href="https://github.com/Zcross091/KuroX" target="_blank" rel="noopener noreferrer" class="btn btn-github" aria-label="View on GitHub">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.305-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
+          <span>GitHub</span>
+          <span class="github-star-count" aria-live="polite">...</span>
+        </a>
+        <a href="https://discord.gg/c2ZD8yEs4D" target="_blank" rel="noopener noreferrer" class="btn btn-discord" aria-label="Join Discord">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.929 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.894.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+          <span>Discord</span>
+        </a>
+        <a href="download.html" class="btn btn-primary" aria-label="Download KuroX">Download</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <header class="hero" role="banner">
+    <div class="container hero-content">
+      <div class="hero-badge" aria-label="Documentation"><span>Documentation</span></div>
+      <h1 class="hero-title">KuroX Docs<br><span class="text-gradient">Sources, Extensions &amp; Setup</span></h1>
+      <p class="hero-description">Everything about where KuroX gets its anime and manga — built-in sources, community extension engines, install steps, and how to build your own providers.</p>
+      <div class="hero-cta">
+        <a href="download.html" class="btn btn-primary btn-lg">Get KuroX Free</a>
+        <a href="#install" class="btn btn-secondary btn-lg">Install Extensions</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Built-in sources -->
+  <section class="section" id="sources" aria-labelledby="sources-title">
+    <div class="container">
+      <header class="section-header">
+        <span class="section-tag">Built-in</span>
+        <h2 class="section-title" id="sources-title">Sources That Work With Zero Setup</h2>
+        <p class="section-desc">KuroX ships with working anime and manga sources out of the box — no repository to add, no account required.</p>
+      </header>
+      <div class="grid-3" role="list">
+        <article class="card" role="listitem">
+          <h3 class="card-title">Public API</h3>
+          <p class="card-text">The default streaming source: <strong>HiAnime</strong> for anime and <strong>RareToon</strong> for western cartoons. Fast native playback with no webview lag.</p>
+        </article>
+        <article class="card" role="listitem">
+          <h3 class="card-title">HStream</h3>
+          <p class="card-text">A second built-in anime source for extra redundancy and episode coverage when a title is missing elsewhere.</p>
+        </article>
+        <article class="card" role="listitem">
+          <h3 class="card-title">MangaDex</h3>
+          <p class="card-text">First-class manga, manhua and manhwa reading — vertical scroll, double-page spreads and offline chapter downloads.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Extension engines -->
+  <section class="section" id="engines" aria-labelledby="engines-title" style="background: var(--bg-secondary);">
+    <div class="container">
+      <header class="section-header">
+        <span class="section-tag">Community Extensions</span>
+        <h2 class="section-title" id="engines-title">Five Supported Extension Engines</h2>
+        <p class="section-desc">Not enough sources? KuroX loads third-party repositories in the formats used by five popular engines — all managed inside the app.</p>
+      </header>
+      <div class="grid-3" role="list">
+        <article class="card" role="listitem">
+          <h3 class="card-title">Aniyomi</h3>
+          <p class="card-text">Huge anime and manga repository ecosystem. Standard <code>index.min.json</code> manifest format.</p>
+        </article>
+        <article class="card" role="listitem">
+          <h3 class="card-title">CloudStream</h3>
+          <p class="card-text">Movies, TV shows and anime extensions with multi-source aggregation.</p>
+        </article>
+        <article class="card" role="listitem">
+          <h3 class="card-title">Kotatsu</h3>
+          <p class="card-text">Dedicated manga parser format — clean, fast and specialized for reading.</p>
+        </article>
+        <article class="card" role="listitem">
+          <h3 class="card-title">Mangayomi</h3>
+          <p class="card-text">Dart-eval runtime covering anime, manga and light novels in one engine.</p>
+        </article>
+        <article class="card" role="listitem">
+          <h3 class="card-title">Sora</h3>
+          <p class="card-text">Modern source format for anime, manga and novels, actively maintained.</p>
+        </article>
+        <article class="card" role="listitem">
+          <h3 class="card-title">Curated Manifest</h3>
+          <p class="card-text">KuroX ships <code>kurox_repository.json</code> — vetted repositories auto-added on first launch and refreshable at any time.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Install steps -->
+  <section class="section" id="install" aria-labelledby="install-title">
+    <div class="container">
+      <header class="section-header">
+        <span class="section-tag">Setup Guide</span>
+        <h2 class="section-title" id="install-title">How to Install Community Extensions</h2>
+        <p class="section-desc">Adding an extension repository takes under a minute.</p>
+      </header>
+      <div class="card" style="max-width: 760px; margin: 0 auto;">
+        <ol style="display: flex; flex-direction: column; gap: 0.9rem; padding-left: 1.25rem; color: var(--fg-secondary); line-height: 1.65;">
+          <li>Open KuroX and go to <strong>Settings → Extensions</strong>.</li>
+          <li>Tap <strong>Manage Repositories</strong> and add the repository URL for the engine you use (Aniyomi, CloudStream, Kotatsu, Mangayomi or Sora).</li>
+          <li>Install any provider from the list that appears.</li>
+          <li>Pin the provider as your default source for anime or manga — done.</li>
+        </ol>
+        <p class="card-text" style="margin-top: 1.25rem;">KuroX also seeds a curated set of community repositories on first launch. You can refresh the curated list from <strong>Extensions</strong> whenever you want.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Developers -->
+  <section class="section" id="developers" aria-labelledby="dev-title" style="background: var(--bg-secondary);">
+    <div class="container">
+      <header class="section-header">
+        <span class="section-tag">For Developers</span>
+        <h2 class="section-title" id="dev-title">Building a Compatible Extension</h2>
+        <p class="section-desc">Extensions are authored in each engine's own format and published as a repository manifest. The complete specification lives in the repository:</p>
+      </header>
+      <div class="grid-3" role="list">
+        <article class="card" role="listitem">
+          <h3 class="card-title">Extension &amp; Source Format</h3>
+          <p class="card-text">Repository manifest schema, the <code>Source</code> / <code>Video</code> data contract, and the <code>SourceMethods</code> interface every provider implements.</p>
+          <p style="margin-top: 1rem;"><a href="https://github.com/Zcross091/KuroX/blob/main/docs/extensions.md" target="_blank" rel="noopener noreferrer">Read the extension spec →</a></p>
+        </article>
+        <article class="card" role="listitem">
+          <h3 class="card-title">Architecture</h3>
+          <p class="card-text">How the feature-first, Riverpod-driven Flutter app is structured across Android, Windows, Linux, macOS and iOS.</p>
+          <p style="margin-top: 1rem;"><a href="https://github.com/Zcross091/KuroX/blob/main/docs/architecture.md" target="_blank" rel="noopener noreferrer">Read the architecture doc →</a></p>
+        </article>
+        <article class="card" role="listitem">
+          <h3 class="card-title">Modules Reference</h3>
+          <p class="card-text">A map of every package and module — app core, source engine, players, trackers and local packages.</p>
+          <p style="margin-top: 1rem;"><a href="https://github.com/Zcross091/KuroX/blob/main/docs/modules.md" target="_blank" rel="noopener noreferrer">Read the modules reference →</a></p>
+        </article>
+      </div>
+      <p style="text-align:center; margin-top: 2rem;">Want your repository in KuroX's curated defaults? Open a pull request adding an entry to <code>bundledRepositories</code> in <code>kurox_repository.json</code>.</p>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section" id="faq" aria-labelledby="faq-title">
+    <div class="container">
+      <header class="section-header">
+        <span class="section-tag">Questions?</span>
+        <h2 class="section-title" id="faq-title">Extensions FAQ</h2>
+      </header>
+      <div class="faq-list" role="region" aria-label="Extension frequently asked questions">
+        <details class="faq-item" role="group">
+          <summary class="faq-question" role="button" aria-expanded="false">
+            <span>What are KuroX community extensions?</span>
+            <span class="faq-chevron" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+          </summary>
+          <div class="faq-answer" role="content">
+            <p>Community extensions are third-party repositories in the Aniyomi, CloudStream, Kotatsu, Mangayomi and Sora formats that KuroX loads at runtime to add extra anime, manga and light-novel sources.</p>
+          </div>
+        </details>
+        <details class="faq-item" role="group">
+          <summary class="faq-question" role="button" aria-expanded="false">
+            <span>Which extension engines does KuroX support?</span>
+            <span class="faq-chevron" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+          </summary>
+          <div class="faq-answer" role="content">
+            <p>KuroX supports repositories for the <strong>Aniyomi</strong>, <strong>CloudStream</strong>, <strong>Kotatsu</strong>, <strong>Mangayomi</strong> and <strong>Sora</strong> engines — all managed from <strong>Settings → Extensions</strong>.</p>
+          </div>
+        </details>
+        <details class="faq-item" role="group">
+          <summary class="faq-question" role="button" aria-expanded="false">
+            <span>Are community extensions safe?</span>
+            <span class="faq-chevron" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+          </summary>
+          <div class="faq-answer" role="content">
+            <p>Extensions are third-party code that KuroX does not own or host. Only install repositories from authors you trust, and prefer the curated repositories that ship with the app. See the <a href="https://github.com/Zcross091/KuroX/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">security policy</a> for how to report issues.</p>
+          </div>
+        </details>
+        <details class="faq-item" role="group">
+          <summary class="faq-question" role="button" aria-expanded="false">
+            <span>How do I publish an extension repository for KuroX?</span>
+            <span class="faq-chevron" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+          </summary>
+          <div class="faq-answer" role="content">
+            <p>Publish your repository in the engine's standard manifest format, then open a pull request adding an entry to <code>bundledRepositories</code> in <code>kurox_repository.json</code> so it is considered for the curated defaults.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer" role="contentinfo">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="index.html" class="brand-logo">
+            <img src="assets/images/app_icon.png" alt="" class="brand-icon" aria-hidden="true">
+            <span>Kuro<span class="text-gradient">X</span></span>
+          </a>
+          <p>Free, open-source anime streaming and manga reading client. Fast, private, ad-free, and cross-platform.</p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Download</h4>
+          <ul>
+            <li><a href="download.html">Android APK &amp; TV</a></li>
+            <li><a href="download.html">Windows Setup / Portable</a></li>
+            <li><a href="download.html">Linux Tarball / Zip</a></li>
+            <li><a href="download.html">macOS Universal</a></li>
+            <li><a href="download.html">iOS Sideload IPA</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Community</h4>
+          <ul>
+            <li><a href="https://github.com/Zcross091/KuroX" target="_blank" rel="noopener noreferrer">GitHub Repository</a></li>
+            <li><a href="https://discord.gg/c2ZD8yEs4D" target="_blank" rel="noopener noreferrer">Discord Server</a></li>
+            <li><a href="https://github.com/Zcross091/KuroX/issues" target="_blank" rel="noopener noreferrer">Issue Tracker</a></li>
+            <li><a href="https://github.com/Zcross091/KuroX/releases" target="_blank" rel="noopener noreferrer">Release Archive</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Open Source</h4>
+          <ul>
+            <li><a href="https://github.com/Zcross091/KuroX/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">GPL-3.0 License</a></li>
+            <li><a href="https://github.com/Zcross091/KuroX/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">Contributing Guide</a></li>
+            <li><a href="docs.html">Docs &amp; Extension Guide</a></li>
+            <li><a href="sitemap.xml">Sitemap</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div>© 2026 KuroX Project. Released under the GNU General Public License v3.0.</div>
+        <div class="footer-links">
+          <a href="https://github.com/Zcross091/KuroX" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="https://discord.gg/c2ZD8yEs4D" target="_blank" rel="noopener noreferrer">Discord</a>
+          <a href="index.html">Home</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="main.js"></script>
+</body>
+</html>
