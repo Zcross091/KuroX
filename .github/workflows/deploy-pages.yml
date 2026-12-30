@@ -7,6 +7,7 @@ on:
     paths:
       - 'index.html'
       - 'download.html'
+      - 'docs.html'
       - 'style.css'
       - 'main.js'
       - 'robots.txt'
@@ -43,6 +44,7 @@ jobs:
           mkdir -p _site/assets/images
           cp index.html _site/
           cp download.html _site/
+          cp docs.html _site/
           cp style.css _site/
           cp main.js _site/
           cp robots.txt _site/
