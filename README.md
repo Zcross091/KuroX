@@ -2,6 +2,8 @@
 
    <img src="assets/images/banner.png" alt="KuroX — Open-source Anime & Manga Client" width="100%"/>
 
+# KuroX — Free & Open-Source Anime & Manga Client for Android, Windows, Linux & macOS
+
 [![Total Downloads](https://img.shields.io/github/downloads/Zcross091/KuroX/total?style=for-the-badge&color=22c55e&logo=github&label=Downloads)](https://github.com/Zcross091/KuroX/releases)
 [![Latest Release](https://img.shields.io/github/v/release/Zcross091/KuroX?style=for-the-badge&color=6366f1&logo=github&label=Release)](https://github.com/Zcross091/KuroX/releases/latest)
 [![Release CI](https://img.shields.io/github/actions/workflow/status/Zcross091/KuroX/release.yaml?branch=main&style=for-the-badge&logo=githubactions&label=Build)](https://github.com/Zcross091/KuroX/actions/workflows/release.yaml)
@@ -17,9 +19,9 @@
 [![GitHub stars](https://img.shields.io/github/stars/Zcross091/KuroX?style=social)](https://github.com/Zcross091/KuroX/stargazers)
 [![GitHub forks](https://img.shields.io/github/forks/Zcross091/KuroX?style=social)](https://github.com/Zcross091/KuroX/network/members)
 
-**KuroX** is an open-source anime and manga client built with Flutter. It ships with built-in streaming sources, supports user-installed extensions, and syncs watch progress with AniList, MyAnimeList, and Simkl.
+**KuroX** is a free, open-source anime and manga client built with Flutter for **Android, Windows, Linux, macOS, and iOS**. Watch anime through built-in streaming sources, read manga, manhua, and manhwa from MangaDex, install community extensions (Aniyomi, CloudStream, Kotatsu, Mangayomi, Sora), download episodes and chapters for offline use, and sync progress with **AniList, MyAnimeList, and Simkl** — no ads, no tracking.
 
-[✨ Features](#-key-features) • [📸 Screenshots](#-screenshots) • [📊 Live Stats](#-live-community--download-stats) • [⚙️ Extensions](#-extensions--sources) • [📥 Downloads](#-downloads--installation) • [💻 Build on PC](#-build-on-your-pc) • [🛠️ Building](#-building-from-source) • [🤝 Contributing](#-contributing) • [⚖️ License](#-license) • [📄 Disclaimer](#-disclaimer)
+[✨ Features](#-key-features) • [📸 Screenshots](#-screenshots) • [📊 Live Stats](#-live-community--download-stats) • [⚙️ Extensions](#-extensions--sources) • [📥 Downloads](#-downloads--installation) • [💻 Build on PC](#-build-on-your-pc) • [🛠️ Building](#-building-from-source) • [❓ FAQ](#-faq) • [🤝 Contributing](#-contributing) • [⚖️ License](#-license) • [📄 Disclaimer](#-disclaimer)
 
 </div>
 
@@ -48,6 +50,19 @@
   </tr>
   <tr>
     <td align="center"><img src="assets/screenshots/pcmanga.png" width="600" alt="KuroX desktop manga discovery"/><br/><sub><b>Manga Discovery</b></sub></td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <td align="center"><img src="assets/screenshots/home.png" width="270" alt="KuroX Android home screen with anime discovery rows"/><br/><sub><b>Android Home</b></sub></td>
+    <td align="center"><img src="assets/screenshots/discover.png" width="270" alt="KuroX Android anime discovery and search"/><br/><sub><b>Discover</b></sub></td>
+    <td align="center"><img src="assets/screenshots/library.png" width="270" alt="KuroX Android library with saved and watched anime"/><br/><sub><b>Library</b></sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="assets/screenshots/tracking.png" width="270" alt="KuroX Android tracking screen synced with AniList and MyAnimeList"/><br/><sub><b>Tracking</b></sub></td>
+    <td align="center"><img src="assets/screenshots/downloads.png" width="270" alt="KuroX Android offline downloads screen"/><br/><sub><b>Downloads</b></sub></td>
+    <td></td>
   </tr>
 </table>
 
@@ -166,10 +181,12 @@ Download the latest `.apk` from **[GitHub Releases](https://github.com/Zcross091
 - **`KuroX-...-android-arm64-v8a.apk`**: Optimized for modern 64-bit Android smartphones.
 
 ### 🪟 Windows
+Native Windows 10 / 11 builds — an installer with Start Menu shortcuts, plus a zero-install portable archive:
 - **`KuroX-...-windows-setup.exe`**: Inno Setup installer.
 - **`KuroX-...-windows-portable.zip`**: Zero-install standalone archive.
 
 ### 🐧 Linux
+Standalone Linux builds for x86_64 — extract and run on Ubuntu, Debian, Fedora, Arch, or openSUSE:
 - **`KuroX-...-linux-x86_64.tar.gz`**: Standalone Linux bundle.
 
 ### 🍏 macOS
@@ -248,6 +265,38 @@ updater, the release manifest parser, the stream-title cleaner, the season
 resolver, and the shared formatting helpers. The GitHub Actions `Tests` workflow
 runs them on every pull request, and `Release Build → quality-gate` runs them
 before any release is published.
+
+For a tour of the codebase, see **[docs/architecture.md](docs/architecture.md)** and
+**[docs/modules.md](docs/modules.md)**; for the extension/source contract, see
+**[docs/extensions.md](docs/extensions.md)**.
+
+---
+
+## ❓ FAQ
+
+### What is KuroX?
+KuroX is a free, open-source anime and manga client built with Flutter. It provides built-in streaming via the Public API (HiAnime, HStream) and MangaDex, offline downloads, and two-way progress sync with AniList, MyAnimeList, and Simkl.
+
+### Is KuroX really free with no ads?
+Yes. KuroX is licensed under GPL-3.0 — no subscriptions, paywalls, banner ads, popup ads, or tracking. The full source is public on GitHub.
+
+### Which platforms does KuroX support?
+Android phones and tablets, Android TV, Windows 10/11 (installer and portable), Linux (x86_64 bundle), macOS (universal Apple Silicon + Intel), and iOS/iPadOS via sideloading (AltStore, Sideloadly, TrollStore, Scarlet).
+
+### Does KuroX support manga, manhua, and manhwa?
+Yes. KuroX includes a built-in manga reader backed by MangaDex, offline chapter downloads, and reading-progress sync with AniList, MyAnimeList, and Simkl.
+
+### Does KuroX support community extensions?
+Yes. Install repositories for the **Aniyomi**, **CloudStream**, **Kotatsu**, **Mangayomi**, and **Sora** engines from **Settings → Extensions**. See **[docs/extensions.md](docs/extensions.md)** for the extension and source format.
+
+### Is KuroX safe to download?
+Yes. KuroX is fully open source under GPL-3.0, every stable release is built from public code by the release workflow, and downloads come directly from official GitHub Releases — no third-party mirrors or bundled installers.
+
+### Why does Windows SmartScreen warn about the installer?
+KuroX is free open-source software without a paid code-signing certificate, so Windows shows the standard "unrecognized app" notice. Click **More info → Run anyway**. The installer is the same verified build published on GitHub for every user.
+
+### How do I install KuroX on Android TV?
+Download the universal APK from the releases page and sideload it with a file-transfer app (such as Send Files to TV) or a USB drive.
 
 ---
 

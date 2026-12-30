@@ -1,4 +1,4 @@
-# KuroX Extension & Source Format
+# KuroX Extensions — Custom Anime & Manga Sources (Aniyomi, CloudStream, Kotatsu, Mangayomi, Sora)
 
 This document describes how KuroX discovers, installs, and runs content
 providers so that you can build and publish a compatible extension without
@@ -233,3 +233,12 @@ Before publishing a repository:
 
 To have a repository considered for KuroX's curated defaults, open a pull
 request that adds an entry to `bundledRepositories` in `kurox_repository.json`.
+
+---
+
+## Related Documentation
+
+- **[KuroX Architecture](architecture.md)** — feature-first Flutter app design.
+- **[KuroX Extensions](extensions.md)** — custom anime and manga sources (Aniyomi, CloudStream, Kotatsu, Mangayomi, Sora).
+- **[KuroX Modules](modules.md)** — map of every package and module in the app.
+- **[README](../README.md)** — features, downloads, and build instructions.

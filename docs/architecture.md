@@ -1,4 +1,4 @@
-# KuroX Architecture
+# KuroX Architecture — Feature-First Flutter App Design
 
 KuroX is a cross-platform Flutter application (Android, iOS, Windows, macOS, Linux) built with a feature-first, Riverpod-driven architecture.
 
@@ -53,3 +53,12 @@ KuroX is a cross-platform Flutter application (Android, iOS, Windows, macOS, Lin
 - **Trackers**: `RemoteTracker` implementations (AniList, MyAnimeList, Simkl, Kitsu, Trakt) and local offline tracking share a unified `TrackingService` interface.
 - **Auth**: `AuthTokensNotifier` manages OAuth2 / manual token flows and persists tokens in secure storage.
 - **Backup & Sync**: Supports local backups, WebDAV/Google Drive cloud sync, and P2P/SyncPlay room synchronization.
+
+---
+
+## Related Documentation
+
+- **[KuroX Architecture](architecture.md)** — feature-first Flutter app design.
+- **[KuroX Extensions](extensions.md)** — custom anime and manga sources (Aniyomi, CloudStream, Kotatsu, Mangayomi, Sora).
+- **[KuroX Modules](modules.md)** — map of every package and module in the app.
+- **[README](../README.md)** — features, downloads, and build instructions.

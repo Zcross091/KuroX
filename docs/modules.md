@@ -1,4 +1,6 @@
-# KuroX Modules
+# KuroX Modules Reference — App Core, Source Engine, Players & Trackers
+
+This page maps the packages and modules that make up the KuroX Flutter application — from the app core and source engine to players, trackers, and local packages.
 
 ## Application Core
 - **`lib/core/`**: Networking (`HTTP`, stream proxy server), routing (`go_router`), security policies, backup/precache services, and shared utilities (`StreamCleaner`, `SubtitleExtractor`).
@@ -36,3 +38,12 @@
 ## Local Packages (`packages/`)
 - **`anymex_extension_bridge`**: Runtime bridge for loading and executing community-built anime/manga extensions.
 - **`commentum_client`**: Client library for fetching and posting media/episode comments.
+
+---
+
+## Related Documentation
+
+- **[KuroX Architecture](architecture.md)** — feature-first Flutter app design.
+- **[KuroX Extensions](extensions.md)** — custom anime and manga sources (Aniyomi, CloudStream, Kotatsu, Mangayomi, Sora).
+- **[KuroX Modules](modules.md)** — map of every package and module in the app.
+- **[README](../README.md)** — features, downloads, and build instructions.
