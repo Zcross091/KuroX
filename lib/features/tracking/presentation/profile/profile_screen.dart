@@ -14,6 +14,17 @@ import 'package:shonenx/shared/widgets/app_scaffold.dart';
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
+  static Future<void> open(
+    BuildContext context, {
+    TrackerType? trackerType,
+  }) {
+    return Navigator.of(context, rootNavigator: true).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const ProfileScreen(),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final profiles = ref.watch(trackerProfileProvider);

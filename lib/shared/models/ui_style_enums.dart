@@ -197,3 +197,24 @@ enum NavBarStyle {
   final String displayName;
   const NavBarStyle(this.displayName);
 }
+
+enum HomeHeaderStyle {
+  classic('Classic'),
+  minimal('Minimal'),
+  material('Material'),
+  prominent('Prominent'),
+  docked('Docked');
+
+  final String displayName;
+  const HomeHeaderStyle(this.displayName);
+}
+
+enum SettingsStyle {
+  expressive('Expressive'),
+  classic('Normal');
+
+  final String displayName;
+  const SettingsStyle(this.displayName);
+
+  bool get isExpressive => this == expressive;
+}

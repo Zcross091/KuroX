@@ -20,6 +20,7 @@ import 'package:shonenx/shared/providers/theme_prefs_provider.dart';
 import 'package:shonenx/shared/providers/ui_prefs_provider.dart';
 import 'package:shonenx/shared/widgets/app_page_insets.dart';
 import 'package:shonenx/shared/widgets/app_scaffold.dart';
+import 'package:shonenx/shared/widgets/github_star_banner.dart';
 import 'package:shonenx/shared/widgets/tracker_avatar.dart';
 import 'package:shonenx/source_engine/source_registry.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -121,6 +122,9 @@ class HomeScreen extends ConsumerWidget {
             parent: BouncingScrollPhysics(),
           ),
           slivers: [
+            // Star prompt banner (shown once, dismissed after any action)
+            const GithubStarBanner.sliver(),
+
             // Top Header Bar
             SliverToBoxAdapter(
               child: Padding(

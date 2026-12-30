@@ -1,0 +1,79 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shonenx/core/remote_config/providers/remote_config_provider.dart';
+import 'package:shonenx/core/remote_config/ui/remote_config_ui.dart';
+import 'package:shonenx/core/router/app_router.dart';
+import 'package:shonenx/core/updates/services/update_service.dart';
+import 'package:shonenx/core/updates/ui/update_ui.dart';
+import 'package:shonenx/core/utils/app_logger.dart';
+import 'package:shonenx/core/utils/swallowed_error.dart';
+import 'package:shonenx/features/extensions/presentation/widgets/runtime_setup_sheet.dart';
+import 'package:shonenx/features/extensions/providers/runtime_update_provider.dart';
+
+Future<void> runNavStartupTasks(
+  WidgetRef ref, {
+  required bool Function() isMounted,
+}) async {
+  if (!isMounted()) return;
+  try {
+    final config = await ref.read(remoteConfigStateProvider.future);
+    if (config != null && !config.applicationEnabled) return;
+  } catch (_) {}
+  if (!isMounted()) return;
+
+  final navContext = rootNavigatorKey.currentContext;
+  if (navContext == null || !navContext.mounted) return;
+
+  // 1. Check GitHub Release Updates
+  try {
+    final updatePrefs = ref.read(updatePrefsProvider);
+    if (updatePrefs.autoCheckOnStartup) {
+      final updateService = ref.read(updateServiceProvider);
+      final release = await updateService.checkForUpdate();
+      if (release != null && isMounted() && navContext.mounted) {
+        await UpdateUI.showReleaseUpdateSheet(
+          navContext,
+          release: release,
+          onDismiss: () {
+            if (!isMounted()) return;
+            ref
+                .read(updatePrefsProvider.notifier)
+                .setLastDismissedReleaseId(release.id);
+          },
+          onDownload: () {
+            if (!isMounted()) return;
+            ref
+                .read(updatePrefsProvider.notifier)
+                .setLastSeenReleaseId(release.id);
+          },
+        );
+      }
+    }
+  } catch (e, st) {
+    logSwallowedError(e, st);
+  }
+
+  if (!isMounted() || !navContext.mounted) return;
+
+  // 1.5 Check Runtime Update
+  try {
+    final updateVersion = await ref.read(runtimeUpdateProvider.future);
+    if (updateVersion != null && isMounted() && navContext.mounted) {
+      await showRuntimeSetupSheet(navContext, ref);
+    }
+  } catch (e, st) {
+    AppLogger.w('NavStartup', 'Runtime update check failed', e, st);
+  }
+
+  if (!isMounted() || !navContext.mounted) return;
+
+  // 2. Check Announcements
+  final service = ref.read(remoteConfigServiceProvider);
+  final announcement = service.getActiveAppAnnouncement();
+  if (announcement != null) {
+    await RemoteConfigUI.showAnnouncementSheet(
+      navContext,
+      announcement: announcement,
+    );
+    await service.markAnnouncementAsSeen(announcement.id);
+  }
+}

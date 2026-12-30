@@ -26,6 +26,7 @@ import 'package:shonenx/features/downloads/domain/models/download_task.dart';
 import 'package:shonenx/features/history/domain/models/watch_history_entry.dart';
 import 'package:shonenx/features/history/domain/models/read_history_entry.dart';
 import 'package:shonenx/features/library/domain/models/library_entry.dart';
+import 'package:shonenx/features/notifications/domain/models/app_notification_item.dart';
 import 'package:shonenx/features/notifications/domain/models/notification_subscription.dart';
 import 'package:shonenx/features/tracking/domain/isar_tracker_link.dart';
 import 'package:shonenx/features/extensions/services/community_repo_sync_service.dart';
@@ -137,6 +138,7 @@ class AppInit {
           ReadHistoryEntrySchema,
           DownloadTaskSchema,
           NotificationSubscriptionSchema,
+          AppNotificationItemSchema,
 
           // MSourceSchema,
           // SourcePreferenceSchema,

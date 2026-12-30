@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -14,10 +15,31 @@ class NotificationService {
   static final instance = NotificationService._();
   NotificationService._();
 
+  static bool get supportsScheduledReminders =>
+      Platform.isAndroid || Platform.isIOS || Platform.isMacOS;
+
   final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
   final Set<int> _scheduledIds = {};
   final Map<int, String> _scheduledPayloads = {};
+  final _tapController = StreamController<String?>.broadcast();
+  Stream<String?> get tapPayloads => _tapController.stream;
+  String? _pendingTap;
+
+  String? takePendingTap() {
+    final payload = _pendingTap;
+    _pendingTap = null;
+    return payload;
+  }
+
+  void _onTap(String? payload) {
+    if (payload == null || payload.isEmpty) return;
+    if (_tapController.hasListener) {
+      _tapController.add(payload);
+    } else {
+      _pendingTap = payload;
+    }
+  }
 
   final ScopedLogger _log = AppLogger.scope('NotificationService');
 
@@ -78,19 +100,20 @@ class NotificationService {
       await _plugin.initialize(
         settings: settings,
         onDidReceiveNotificationResponse: (response) {
-          _log.d('Notification tapped by user: payload=${response.payload}');
-          final payload = response.payload;
-          if (payload != null && payload.isNotEmpty) {
-            _handleNotificationTap(payload);
-          }
+          _log.d('Notification tapped: ${response.payload}');
+          _onTap(response.payload);
         },
       );
 
-      final launchDetails = await _plugin.getNotificationAppLaunchDetails();
-      if (launchDetails?.didNotificationLaunchApp ?? false) {
-        final payload = launchDetails?.notificationResponse?.payload;
-        if (payload != null && payload.isNotEmpty) {
-          _handleNotificationTap(payload);
+      if (!Platform.isLinux) {
+        try {
+          final launchDetails = await _plugin
+              .getNotificationAppLaunchDetails();
+          if (launchDetails?.didNotificationLaunchApp ?? false) {
+            _pendingTap = launchDetails?.notificationResponse?.payload;
+          }
+        } catch (e) {
+          _log.w('Could not read notification launch details', e);
         }
       }
 
@@ -109,30 +132,6 @@ class NotificationService {
     } catch (e, st) {
       _log.e('Failed to initialize NotificationService', e, st);
     }
-  }
-
-  void _handleNotificationTap(String payload) {
-    final target = _getDeepLinkFromPayload(payload);
-    _log.i('Handling notification payload "$payload" -> route "$target"');
-    final context = rootNavigatorKey.currentContext;
-    if (context != null) {
-      try {
-        GoRouter.of(context).push(target);
-      } catch (e) {
-        _log.w('Could not navigate directly, fallback to pendingDeepLink: $e');
-        AppInit.pendingDeepLink = target;
-      }
-    } else {
-      AppInit.pendingDeepLink = target;
-    }
-  }
-
-  String _getDeepLinkFromPayload(String payload) {
-    // New notifications carry a route directly (e.g. a search for the anime
-    // title). Legacy payloads in the `type:refId` form still open the
-    // notification settings screen.
-    if (payload.startsWith('/')) return payload;
-    return '/settings/notifications';
   }
 
   Future<bool> requestPermissions() async {
@@ -216,11 +215,12 @@ class NotificationService {
     required String body,
     required DateTime scheduleTime,
     String? payload,
+    bool replaceScheduled = false,
   }) async {
     _log.d('Attempting to schedule notification [$id] for $scheduleTime');
 
     try {
-      if (await isScheduled(id)) {
+      if (!replaceScheduled && await isScheduled(id)) {
         _log.warning('Notification [$id] is already scheduled. Skipping.');
         return false;
       }
