@@ -362,7 +362,7 @@ Contributions are welcome! If you contribute code, bug fixes, or documentation, 
 
 KuroX is free software released under the **GNU General Public License v3.0**. See [LICENSE](LICENSE) for the full text.
 
-KuroX is a fork of the GPLv3-licensed [ShonenX](https://github.com/roshancodespace/ShonenX) project. As a derivative work it remains under the GPLv3; contributions are accepted under the same license.
+KuroX is a fork of the GPLv3-licensed [ShonenX](https://github.com/roshancodespace/ShonenX) project (forked September 2026). As a derivative work it remains under the GPLv3; contributions are accepted under the same license.
 
 ---
 
