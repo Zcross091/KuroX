@@ -161,7 +161,7 @@ jobs:
 
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: 3.35.7
+          flutter-version: 3.38.10
           channel: stable
           cache: true
 
@@ -269,7 +269,7 @@ jobs:
 
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: 3.35.7
+          flutter-version: 3.38.10
           cache: true
 
       - name: Setup Keystore & Signing Configuration
@@ -423,7 +423,7 @@ jobs:
 
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: 3.35.7
+          flutter-version: 3.38.10
           cache: true
 
       - name: Create env file
@@ -560,7 +560,7 @@ jobs:
 
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: 3.35.7
+          flutter-version: 3.38.10
           cache: true
 
       - name: Enable Windows config
@@ -689,7 +689,7 @@ jobs:
 
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: 3.35.7
+          flutter-version: 3.38.10
           cache: true
 
       - name: Override pubspec.yaml version
