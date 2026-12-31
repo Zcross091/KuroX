@@ -589,7 +589,7 @@ class ShellPreset {
       label: 'Default',
       subtitle: 'Floating bottom nav + switcher above, top islands',
       layoutMode: ShellLayoutMode.floating,
-      style: ShellStyle.materialPill,
+      style: ShellStyle.liquidGlass,
       secondaryBranches: {0, 1, 2, 3},
       primaryBar: _mobilePrimary,
       secondaryBar: _mobileSecondary,

@@ -2,14 +2,15 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shonenx/core/localization/l10n_extension.dart';
 import 'package:shonenx/shared/providers/storage_provider.dart';
 import 'package:shonenx/shared/widgets/app_page_insets.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-const String _kGithubStarDismissedKey =
-    'github_star_recovery_banner_dismissed_v1';
+const String _kGithubStarDismissedVersionKey =
+    'github_star_banner_dismissed_version';
 const String kKuroXRepoUrl = 'https://github.com/Zcross091/KuroX';
 const String kKuroXDiscordUrl = 'https://discord.gg/c2ZD8yEs4D';
 
@@ -20,19 +21,47 @@ final githubStarBannerDismissedProvider =
 
 class GithubStarBannerDismissedNotifier extends Notifier<bool> {
   SharedPreferences get _prefs => ref.read(sharedPreferencesProvider);
+  String? _appVersion;
 
   @override
   bool build() {
-    return _prefs.getBool(_kGithubStarDismissedKey) ?? false;
+    var disposed = false;
+    ref.onDispose(() => disposed = true);
+
+    final dismissedVersion = _prefs.getString(_kGithubStarDismissedVersionKey);
+    // Start hidden until the current version check resolves to avoid flicker.
+    Future.microtask(() async {
+      try {
+        final info = await PackageInfo.fromPlatform();
+        if (disposed) return;
+        final current = '${info.version}+${info.buildNumber}';
+        _appVersion = current;
+        state = dismissedVersion == current;
+      } catch (_) {
+        if (disposed) return;
+        state = dismissedVersion != null && dismissedVersion.isNotEmpty;
+      }
+    });
+    return true;
   }
 
   void dismiss() {
-    _prefs.setBool(_kGithubStarDismissedKey, true);
+    final version = _appVersion;
+    if (version != null && version.isNotEmpty) {
+      _prefs.setString(_kGithubStarDismissedVersionKey, version);
+    } else {
+      PackageInfo.fromPlatform().then((info) {
+        _prefs.setString(
+          _kGithubStarDismissedVersionKey,
+          '${info.version}+${info.buildNumber}',
+        );
+      });
+    }
     state = true;
   }
 
   void reset() {
-    _prefs.setBool(_kGithubStarDismissedKey, false);
+    _prefs.remove(_kGithubStarDismissedVersionKey);
     state = false;
   }
 }

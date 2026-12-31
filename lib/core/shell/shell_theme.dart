@@ -218,8 +218,8 @@ class ShellTheme {
             : cs.primary.withValues(alpha: 0.14),
         activeFg: isDark ? cs.onPrimaryContainer : cs.primary,
         inactiveFg: cs.onSurface.withValues(alpha: isDark ? 0.78 : 0.72),
-        outerRadius: 24,
-        innerRadius: 16,
+        outerRadius: 100,
+        innerRadius: 100,
         shadow: !isFloating
             ? null
             : [
@@ -239,13 +239,13 @@ class ShellTheme {
         floatingEdgeMargin: edgeMargin,
         navLabelMode: navLabelMode,
         useLiquidGlass: true,
-        border: isDark
-            ? null
-            : Border.all(
-                color: cs.outlineVariant.withValues(alpha: 0.28),
-                width: 0.8,
-                strokeAlign: BorderSide.strokeAlignInside,
-              ),
+        border: Border.all(
+          color: (isDark ? Colors.white : cs.outlineVariant).withValues(
+            alpha: isDark ? 0.14 : 0.28,
+          ),
+          width: 0.85,
+          strokeAlign: BorderSide.strokeAlignInside,
+        ),
       ),
       ShellStyle.outlined => ShellTheme(
         barColor: cs.surfaceContainerLow.withValues(

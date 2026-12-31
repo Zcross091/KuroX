@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shonenx/core/localization/l10n_extension.dart';
 import 'package:shonenx/core/router/app_navigator.dart';
+import 'package:shonenx/core/shell/shell_floating_insets.dart';
 import 'package:shonenx/features/discovery/domain/models/home_section.dart';
 import 'package:shonenx/features/discovery/presentation/widgets/cards/media_card.dart';
 import 'package:shonenx/features/discovery/presentation/widgets/continue/continue_media_row.dart';
@@ -92,6 +93,7 @@ class HomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final activeSections = ref.watch(homeFeedSectionsProvider);
+    final topInset = ShellFloatingInsets.of(context).top;
 
     return AppScaffold(
       body: RefreshIndicator(
@@ -122,6 +124,9 @@ class HomeScreen extends ConsumerWidget {
             parent: BouncingScrollPhysics(),
           ),
           slivers: [
+            if (topInset > 0)
+              SliverToBoxAdapter(child: SizedBox(height: topInset)),
+
             // Star prompt banner (shown once, dismissed after any action)
             const GithubStarBanner.sliver(),
 
