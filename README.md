@@ -233,7 +233,7 @@ For prerequisites and step-by-step manual instructions, see **[Building From Sou
 
 **Prerequisites**
 
-- **Flutter 3.35.7** with **Dart 3.9.2** — the version pinned in [`.fvmrc`](.fvmrc). With [FVM](https://fvm.app/), run `fvm install` and prefix the commands below with `fvm`.
+- **Flutter 3.50.4** — the version pinned in [`.fvmrc`](.fvmrc). With [FVM](https://fvm.app/), run `fvm install` and prefix the commands below with `fvm`.
 - **Java 21** for Android builds.
 - **Android SDK** with **API level 36** (`compileSdk`/`targetSdk` = 36, `minSdk` = 24).
 - The platform toolchain for any desktop target you build (for example, Visual Studio with the C++ desktop workload for Windows).
