@@ -130,16 +130,17 @@ class HomeScreen extends ConsumerWidget {
             // Star prompt banner (shown once, dismissed after any action)
             const GithubStarBanner.sliver(),
 
-            // Top Header Bar
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 10,
+            // Top Header Bar (hidden when the floating shell top bar already shows profile & actions)
+            if (topInset <= 0)
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 10,
+                  ),
+                  child: _buildHeader(context, ref, theme),
                 ),
-                child: _buildHeader(context, ref, theme),
               ),
-            ),
 
             if (activeSections.isEmpty)
               SliverToBoxAdapter(
