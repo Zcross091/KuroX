@@ -12,6 +12,7 @@ import 'package:shonenx/source_engine/models/source_info.dart';
 import 'package:shonenx/features/discovery/presentation/widgets/source_avatar_icon.dart';
 import 'package:shonenx/features/downloads/providers/download_provider.dart';
 import 'package:shonenx/features/notifications/providers/notification_center_provider.dart';
+import 'package:shonenx/features/tracking/domain/models/tracker_type.dart';
 import 'package:shonenx/features/tracking/presentation/profile/profile_screen.dart';
 import 'package:shonenx/features/tracking/providers/tracker_profile_provider.dart';
 import 'package:shonenx/features/tracking/providers/tracker_registry.dart';
@@ -1221,7 +1222,6 @@ class ShonenxShellModules {
     final selectedIdx = destinations.indexWhere(
       (d) => d.branchIndex == activeIndex,
     );
-    final safeSelectedIdx = selectedIdx >= 0 ? selectedIdx : 0;
     final indicatorColor = shellTheme.activeBg == Colors.transparent
         ? Colors.transparent
         : shellTheme.activeBg;
@@ -1241,11 +1241,90 @@ class ShonenxShellModules {
     }
 
     if (effectiveEdge.isHorizontal) {
+      final height = (config.thickness + 16).clamp(52.0, 84.0);
+      // NavigationBar requires >= 2 destinations and a valid selectedIndex.
+      if (destinations.length < 2 || selectedIdx < 0) {
+        return shellTheme.wrapBlur(
+          radius: BorderRadius.zero,
+          child: Container(
+            height: height,
+            color: shellTheme.barColor,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                for (final d in destinations)
+                  Builder(
+                    builder: (context) {
+                      final selected = d.branchIndex == activeIndex;
+                      final showLabel = switch (shellTheme.navLabelMode) {
+                        ShellNavLabelMode.always => true,
+                        ShellNavLabelMode.selected => selected,
+                        ShellNavLabelMode.hidden => false,
+                      };
+                      return Semantics(
+                        button: true,
+                        selected: selected,
+                        label: d.label,
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(16),
+                          onTap: () => onDestinationTap(d.branchIndex),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 6,
+                            ),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 16,
+                                    vertical: 4,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: selected
+                                        ? indicatorColor
+                                        : Colors.transparent,
+                                    borderRadius: BorderRadius.circular(16),
+                                  ),
+                                  child: iconFor(d, selected),
+                                ),
+                                if (showLabel) ...[
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    d.label,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .labelMedium
+                                        ?.copyWith(
+                                          color: selected
+                                              ? shellTheme.activeFg
+                                              : shellTheme.inactiveFg,
+                                          fontWeight: selected
+                                              ? FontWeight.w600
+                                              : FontWeight.w500,
+                                        ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+              ],
+            ),
+          ),
+        );
+      }
       return shellTheme.wrapBlur(
         radius: BorderRadius.zero,
         child: NavigationBar(
-          height: (config.thickness + 16).clamp(52.0, 84.0),
-          selectedIndex: safeSelectedIdx,
+          height: height,
+          selectedIndex: selectedIdx,
           onDestinationSelected: (i) =>
               onDestinationTap(destinations[i].branchIndex),
           backgroundColor: shellTheme.barColor,
@@ -1274,7 +1353,7 @@ class ShonenxShellModules {
     return shellTheme.wrapBlur(
       radius: BorderRadius.zero,
       child: NavigationRail(
-        selectedIndex: safeSelectedIdx,
+        selectedIndex: selectedIdx >= 0 ? selectedIdx : null,
         onDestinationSelected: (i) =>
             onDestinationTap(destinations[i].branchIndex),
         backgroundColor: shellTheme.barColor,

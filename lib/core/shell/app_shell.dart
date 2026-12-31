@@ -491,10 +491,12 @@ class _ShellFrameState extends ConsumerState<ShellFrame> {
               child: Padding(
                 padding: EdgeInsets.only(
                   left: hasLeft
-                      ? activeBars[ShellEdge.left]!.$2.thickness + 10
+                      ? (_measuredLeftWidth ??
+                            (activeBars[ShellEdge.left]!.$2.thickness + 10))
                       : 0.0,
                   right: hasRight
-                      ? activeBars[ShellEdge.right]!.$2.thickness + 10
+                      ? (_measuredRightWidth ??
+                            (activeBars[ShellEdge.right]!.$2.thickness + 10))
                       : 0.0,
                 ),
                 child: ShellFloatingInsets(

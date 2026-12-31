@@ -81,19 +81,13 @@ String? parseExtensionDeepLink(Uri uri) {
     type = 'manga';
   } else if (scheme == 'sora') {
     managerId = 'sora';
-    type = 'video';
-  } else if (scheme == 'lnreader') {
-    managerId = 'lnreader';
     type = 'novel';
-    url ??= _extractDirectHttpUrl(uri, scheme, host);
-  } else if (scheme == 'stremio') {
-    managerId = 'stremio';
-    type = 'video';
-    url ??= _extractDirectHttpUrl(uri, scheme, host);
-  } else if (scheme == 'nuvio') {
-    managerId = 'nuvio';
-    type = 'video';
-    url ??= _extractDirectHttpUrl(uri, scheme, host);
+  } else if (scheme == 'lnreader' ||
+      scheme == 'stremio' ||
+      scheme == 'nuvio') {
+    // ManageReposSheet does not support these engines yet; avoid falling back
+    // to Aniyomi when a desktop launch passes one of these schemes.
+    return null;
   } else if (scheme == 'shonenx') {
     managerId = uri.queryParameters['manager'] ?? 'aniyomi';
     type = uri.queryParameters['type'];

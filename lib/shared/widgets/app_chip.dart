@@ -145,6 +145,13 @@ class _AppChipState extends ConsumerState<AppChip> {
       ),
     );
 
+    chip = Semantics(
+      button: true,
+      enabled: widget.enabled,
+      selected: isFilter ? isSelected : null,
+      child: chip,
+    );
+
     if (widget.tooltip != null) {
       chip = Tooltip(message: widget.tooltip!, child: chip);
     }

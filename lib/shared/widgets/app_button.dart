@@ -205,44 +205,44 @@ class _AppButtonState extends ConsumerState<AppButton> {
         scale: (!isClassic && _pressed) ? 0.97 : 1.0,
         duration: const Duration(milliseconds: 180),
         curve: _scaleCurve,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 220),
-          curve: _morphCurve,
-          constraints: BoxConstraints(minHeight: effectiveHeight),
-          padding: widget.padding ?? EdgeInsets.symmetric(horizontal: hPad),
-          decoration: BoxDecoration(
-            color: fill,
-            borderRadius: BorderRadius.circular(radius),
-            border: _focused
-                ? Border.all(
-                    color: widget.variant == AppButtonVariant.primary
-                        ? cs.onSurface
-                        : cs.primary,
-                    width: 2,
-                  )
-                : borderColor != null
-                ? Border.all(
-                    color: enabled
-                        ? borderColor
-                        : cs.onSurface.withValues(alpha: 0.12),
-                  )
-                : null,
-          ),
-          child: AppFocusHover(
-            onTap: enabled ? _handleTap : null,
-            onLongPress: enabled ? widget.onLongPress : null,
-            canRequestFocus: enabled,
-            scaleFactor: 1.0,
-            onHoverChange: enabled
-                ? (v) {
-                    if (_hovered != v) setState(() => _hovered = v);
-                  }
-                : null,
-            onFocusChange: enabled
-                ? (v) {
-                    if (_focused != v) setState(() => _focused = v);
-                  }
-                : null,
+        child: AppFocusHover(
+          onTap: enabled ? _handleTap : null,
+          onLongPress: enabled ? widget.onLongPress : null,
+          canRequestFocus: enabled,
+          scaleFactor: 1.0,
+          onHoverChange: enabled
+              ? (v) {
+                  if (_hovered != v) setState(() => _hovered = v);
+                }
+              : null,
+          onFocusChange: enabled
+              ? (v) {
+                  if (_focused != v) setState(() => _focused = v);
+                }
+              : null,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 220),
+            curve: _morphCurve,
+            constraints: BoxConstraints(minHeight: effectiveHeight),
+            padding: widget.padding ?? EdgeInsets.symmetric(horizontal: hPad),
+            decoration: BoxDecoration(
+              color: fill,
+              borderRadius: BorderRadius.circular(radius),
+              border: _focused
+                  ? Border.all(
+                      color: widget.variant == AppButtonVariant.primary
+                          ? cs.onSurface
+                          : cs.primary,
+                      width: 2,
+                    )
+                  : borderColor != null
+                  ? Border.all(
+                      color: enabled
+                          ? borderColor
+                          : cs.onSurface.withValues(alpha: 0.12),
+                    )
+                  : null,
+            ),
             child: Row(
               mainAxisSize: widget.isExpanded
                   ? MainAxisSize.max

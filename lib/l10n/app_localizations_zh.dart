@@ -651,4 +651,37 @@ class AppLocalizationsZh extends AppLocalizations {
   String episodeDiscussion(String episode) {
     return '第 $episode 集討論';
   }
+
+  @override
+  String get githubStarDialogTitle => '喜歡 KuroX 嗎？';
+
+  @override
+  String get githubStarDialogBody => 'KuroX 免費、無廣告且開源。到 GitHub 點顆星只需 5 秒，就能幫助更多動畫迷發現這個應用程式，這對獨立專案是最大的支持。\n\n感謝你支持 KuroX！❤️';
+
+  @override
+  String get githubStarBannerTitle => '喜歡 KuroX 嗎？到 GitHub 點顆星！';
+
+  @override
+  String get githubStarBannerSubtitle => '免費開源 — 點顆星只需 5 秒';
+
+  @override
+  String get githubStarBannerBody => '點顆星能幫助更多動畫迷發現 KuroX，也能激勵我們持續開發。已經點過星或想一起聊天嗎？歡迎加入 Discord！❤️';
+
+  @override
+  String get githubStarAction => '到 GitHub 點星';
+
+  @override
+  String get githubStarAlreadyStarred => '已經點過星';
+
+  @override
+  String get githubStarDiscord => 'Discord';
+
+  @override
+  String get githubStarDismiss => '關閉';
+
+  @override
+  String get githubStarThanks => '非常感謝你的支持！❤️';
+
+  @override
+  String get githubStarLaunchFailed => '無法開啟 GitHub，請再試一次。';
 }

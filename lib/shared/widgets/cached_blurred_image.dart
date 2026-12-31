@@ -86,7 +86,7 @@ class CachedBlurredImage extends StatelessWidget {
         alignment: alignment,
         gaplessPlayback: true,
         filterQuality: FilterQuality.low,
-        errorBuilder: (_, _, _) => fallback ?? const SizedBox.shrink(),
+        errorBuilder: (_, __, ___) => fallback ?? const SizedBox.shrink(),
       );
     }
 
@@ -126,7 +126,7 @@ class CachedBlurredImage extends StatelessWidget {
           child: child,
         );
       },
-      errorBuilder: (_, _, _) => fallback ?? const SizedBox.shrink(),
+      errorBuilder: (_, __, ___) => fallback ?? const SizedBox.shrink(),
     );
   }
 

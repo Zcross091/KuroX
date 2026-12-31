@@ -123,7 +123,7 @@ const AppNotificationItemSchema = CollectionSchema(
   getId: _appNotificationItemGetId,
   getLinks: _appNotificationItemGetLinks,
   attach: _appNotificationItemAttach,
-  version: '3.3.2',
+  version: '3.3.0',
 );
 
 int _appNotificationItemEstimateSize(

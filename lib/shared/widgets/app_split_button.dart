@@ -157,7 +157,7 @@ class AppSplitButton<T> extends StatelessWidget {
             child: Container(
               width: _height,
               height: _height,
-              decoration: BoxDecoration(
+              decoration: ShapeDecoration(
                 color: variant == AppButtonVariant.tonal
                     ? cs.secondaryContainer
                     : variant == AppButtonVariant.primary ||

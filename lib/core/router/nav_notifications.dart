@@ -26,7 +26,11 @@ Future<void> openNotificationPayload(
   final item = await ref
       .read(notificationCenterProvider.notifier)
       .openNotification(payload);
-  if (!context.mounted || item == null) return;
+  if (!context.mounted) return;
+  if (item == null) {
+    context.pushSettingsNotifications();
+    return;
+  }
   openNotificationItem(context, item);
 }
 

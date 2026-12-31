@@ -110,7 +110,7 @@ class NotificationService {
           final launchDetails = await _plugin
               .getNotificationAppLaunchDetails();
           if (launchDetails?.didNotificationLaunchApp ?? false) {
-            _pendingTap = launchDetails?.notificationResponse?.payload;
+            _onTap(launchDetails?.notificationResponse?.payload);
           }
         } catch (e) {
           _log.w('Could not read notification launch details', e);

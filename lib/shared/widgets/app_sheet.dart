@@ -191,7 +191,7 @@ class AppSheet extends ConsumerWidget {
       final reduceMotion = MediaQuery.disableAnimationsOf(context);
 
       return navigator.push(
-        RawDialogRoute<T>(
+        _SidePanelDialogRoute<T>(
           barrierDismissible: isDismissible,
           barrierLabel: MaterialLocalizations.of(
             context,
@@ -200,31 +200,13 @@ class AppSheet extends ConsumerWidget {
               barrierColor ??
               Theme.of(context).bottomSheetTheme.modalBarrierColor ??
               Colors.black.withValues(alpha: 0.24),
-          barrierBuilder: (_, details, barrier) => Stack(
-            fit: StackFit.expand,
-            children: [
-              if (blurBackdrop)
-                _SidePanelBackdropBlur(
-                  animation: details.animation,
-                  panelWidth: panelWidth,
-                ),
-              barrier,
-              IgnorePointer(
-                child: FadeTransition(
-                  opacity: details.animation,
-                  child: const StaticNoiseOverlay(
-                    color: Colors.white,
-                    opacity: 0.09,
-                  ),
-                ),
-              ),
-            ],
-          ),
+          blurBackdrop: blurBackdrop,
+          panelWidth: panelWidth,
           transitionDuration: reduceMotion
               ? Duration.zero
               : const Duration(milliseconds: 240),
           traversalEdgeBehavior: TraversalEdgeBehavior.closedLoop,
-          pageBuilder: (_, _, _) {
+          pageBuilder: (_, __, ___) {
             final panel = Align(
               alignment: AlignmentDirectional.centerEnd,
               child: SizedBox(
@@ -603,6 +585,50 @@ class AppSheet extends ConsumerWidget {
         bottom: effectiveFloating && bottomInset == 0,
         child: sheetContent,
       ),
+    );
+  }
+}
+
+class _SidePanelDialogRoute<T> extends RawDialogRoute<T> {
+  _SidePanelDialogRoute({
+    required super.pageBuilder,
+    required this.blurBackdrop,
+    required this.panelWidth,
+    super.barrierDismissible = true,
+    super.barrierColor,
+    super.barrierLabel,
+    super.transitionDuration,
+    super.transitionBuilder,
+    super.traversalEdgeBehavior,
+  });
+
+  final bool blurBackdrop;
+  final double panelWidth;
+
+  @override
+  Widget buildModalBarrier() {
+    final barrier = super.buildModalBarrier();
+    final routeAnimation = animation;
+    if (routeAnimation == null) return barrier;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        if (blurBackdrop)
+          _SidePanelBackdropBlur(
+            animation: routeAnimation,
+            panelWidth: panelWidth,
+          ),
+        barrier,
+        IgnorePointer(
+          child: FadeTransition(
+            opacity: routeAnimation,
+            child: const StaticNoiseOverlay(
+              color: Colors.white,
+              opacity: 0.09,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

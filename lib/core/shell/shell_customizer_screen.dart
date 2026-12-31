@@ -45,6 +45,7 @@ class _ShellCustomizerScreenState extends ConsumerState<ShellCustomizerScreen> {
       (prefs.primaryBar.enabled &&
           prefs.primaryBar.containers.any((c) => c.items.isNotEmpty)) ||
       (prefs.secondaryBar.enabled &&
+          prefs.secondaryBranches.isNotEmpty &&
           prefs.secondaryBar.containers.any((c) => c.items.isNotEmpty));
 
   bool _hasSettingsAccess(ShellPrefs prefs) =>
@@ -52,6 +53,7 @@ class _ShellCustomizerScreenState extends ConsumerState<ShellCustomizerScreen> {
           (prefs.primaryBar.has(ShellItem.actions) ||
               prefs.primaryBar.has(ShellItem.settings))) ||
       (prefs.secondaryBar.enabled &&
+          prefs.secondaryBranches.isNotEmpty &&
           (prefs.secondaryBar.has(ShellItem.actions) ||
               prefs.secondaryBar.has(ShellItem.settings)));
 
@@ -124,13 +126,22 @@ class _ShellCustomizerScreenState extends ConsumerState<ShellCustomizerScreen> {
     final missingBar = !_hasActiveBar(shellPrefs);
     final missingSettings = !missingBar && !_hasSettingsAccess(shellPrefs);
 
-    return ShellFrame(
-      activeIndex: _previewBranch,
-      onDestinationTap: (i) => setState(() => _previewBranch = i),
-      previewMode: true,
-      highlightedBarIndex: _highlightedBar,
-      onBarTap: (barIndex) => setState(() => _section = barIndex == 0 ? 2 : 3),
-      child: Builder(
+    return PopScope(
+      canPop: !missingBar,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        AppSnackbar.info(
+          context,
+          'Enable at least one bar with items before leaving.',
+        );
+      },
+      child: ShellFrame(
+        activeIndex: _previewBranch,
+        onDestinationTap: (i) => setState(() => _previewBranch = i),
+        previewMode: true,
+        highlightedBarIndex: _highlightedBar,
+        onBarTap: (barIndex) => setState(() => _section = barIndex == 0 ? 2 : 3),
+        child: Builder(
         builder: (context) {
           final insets = ShellFloatingInsets.of(context);
           final size = MediaQuery.sizeOf(context);
@@ -252,11 +263,11 @@ class _ShellCustomizerScreenState extends ConsumerState<ShellCustomizerScreen> {
                           ),
                           ButtonSegment(
                             value: 2,
-                            label: Text('Bars'1),
+                            label: Text('Bar 1'),
                           ),
                           ButtonSegment(
                             value: 3,
-                            label: Text('Bars'2),
+                            label: Text('Bar 2'),
                           ),
                         ],
                         onSelectionChanged: (sel) {
@@ -360,7 +371,8 @@ class _ShellCustomizerScreenState extends ConsumerState<ShellCustomizerScreen> {
           );
         },
       ),
-    );
+    ),
+  );
   }
 
   Widget _buildPresets(
@@ -382,6 +394,7 @@ class _ShellCustomizerScreenState extends ConsumerState<ShellCustomizerScreen> {
             items: [
               for (final preset in presets)
                 AppCardGridItem(
+                  selected: preset.matches(shellPrefs),
                   color: preset.matches(shellPrefs)
                       ? cs.primaryContainer
                       : cs.surfaceContainerLow,
@@ -477,6 +490,7 @@ class _ShellCustomizerScreenState extends ConsumerState<ShellCustomizerScreen> {
               items: [
                 for (final s in ShellStyle.values)
                   AppCardGridItem(
+                    selected: shellPrefs.style == s,
                     color: shellPrefs.style == s
                         ? cs.primaryContainer
                         : cs.surfaceContainerLow,

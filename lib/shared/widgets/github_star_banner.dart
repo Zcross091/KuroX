@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shonenx/core/localization/l10n_extension.dart';
 import 'package:shonenx/shared/providers/storage_provider.dart';
 import 'package:shonenx/shared/widgets/app_page_insets.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -107,9 +108,13 @@ class GithubStarBanner extends ConsumerWidget {
   const GithubStarBanner({super.key, this.margin, this.asSliver = false});
   const GithubStarBanner.sliver({super.key, this.margin}) : asSliver = true;
 
-  static Future<void> launchGithub() async {
-    final uri = Uri.parse(kKuroXRepoUrl);
-    await launchUrl(uri, mode: LaunchMode.externalApplication);
+  static Future<bool> launchGithub() async {
+    try {
+      final uri = Uri.parse(kKuroXRepoUrl);
+      return await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (_) {
+      return false;
+    }
   }
 
   static Future<void> launchDiscord() async {
@@ -143,10 +148,10 @@ class GithubStarBanner extends ConsumerWidget {
               ),
             ),
             const SizedBox(width: 14),
-            const Expanded(
+            Expanded(
               child: Text(
-                'Enjoying KuroX?',
-                style: TextStyle(
+                ctx.l10n.githubStarDialogTitle,
+                style: const TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.w800,
                   letterSpacing: -0.4,
@@ -156,10 +161,7 @@ class GithubStarBanner extends ConsumerWidget {
           ],
         ),
         content: Text(
-          'KuroX is free, ad-free and open source. A star on GitHub takes only 5 seconds '
-          'and helps other anime fans discover the app — it is the single biggest visibility '
-          'boost for an independent project.\n\n'
-          'Thank you for supporting KuroX! ❤️',
+          ctx.l10n.githubStarDialogBody,
           style: TextStyle(
             fontSize: 14,
             height: 1.5,
@@ -173,7 +175,7 @@ class GithubStarBanner extends ConsumerWidget {
               ref.read(githubStarBannerDismissedProvider.notifier).dismiss();
               Navigator.of(ctx).pop();
             },
-            child: const Text('Already starred'),
+            child: Text(ctx.l10n.githubStarAlreadyStarred),
           ),
           FilledButton.icon(
             style: ButtonStyle(
@@ -183,15 +185,25 @@ class GithubStarBanner extends ConsumerWidget {
               shape: _morphShape(),
               minimumSize: const WidgetStatePropertyAll(Size(0, 48)),
             ),
-            onPressed: () {
-              launchGithub();
-              ref.read(githubStarBannerDismissedProvider.notifier).dismiss();
-              Navigator.of(ctx).pop();
+            onPressed: () async {
+              final launched = await launchGithub();
+              if (!ctx.mounted) return;
+              if (launched) {
+                ref.read(githubStarBannerDismissedProvider.notifier).dismiss();
+                Navigator.of(ctx).pop();
+              } else {
+                ScaffoldMessenger.of(ctx).showSnackBar(
+                  SnackBar(
+                    content: Text(ctx.l10n.githubStarLaunchFailed),
+                    behavior: SnackBarBehavior.floating,
+                  ),
+                );
+              }
             },
             icon: const Icon(Icons.star_rounded, size: 20),
-            label: const Text(
-              'Star on GitHub',
-              style: TextStyle(fontWeight: FontWeight.w700),
+            label: Text(
+              ctx.l10n.githubStarAction,
+              style: const TextStyle(fontWeight: FontWeight.w700),
             ),
           ),
         ],
@@ -298,7 +310,7 @@ class GithubStarBanner extends ConsumerWidget {
                                               CrossAxisAlignment.start,
                                           children: [
                                             Text(
-                                              'Enjoying KuroX? Star it on GitHub!',
+                                              context.l10n.githubStarBannerTitle,
                                               style: TextStyle(
                                                 fontSize: 17,
                                                 height: 1.15,
@@ -309,7 +321,7 @@ class GithubStarBanner extends ConsumerWidget {
                                             ),
                                             const SizedBox(height: 3),
                                             Text(
-                                              'Free and open source — a star takes 5 seconds',
+                                              context.l10n.githubStarBannerSubtitle,
                                               style: TextStyle(
                                                 fontSize: 12.5,
                                                 color: cs.onSurfaceVariant,
@@ -323,7 +335,7 @@ class GithubStarBanner extends ConsumerWidget {
                                           Icons.close_rounded,
                                           size: 20,
                                         ),
-                                        tooltip: 'Dismiss',
+                                        tooltip: context.l10n.githubStarDismiss,
                                         visualDensity: VisualDensity.compact,
                                         color: cs.onSurfaceVariant,
                                         onPressed: notifier.dismiss,
@@ -334,8 +346,7 @@ class GithubStarBanner extends ConsumerWidget {
                                   Padding(
                                     padding: const EdgeInsets.only(right: 56),
                                     child: Text(
-                                      'A star helps other anime fans discover KuroX and keeps development motivated. '
-                                      'Already starred or just want to hang out? Join the Discord! ❤️',
+                                      context.l10n.githubStarBannerBody,
                                       style: TextStyle(
                                         fontSize: 13,
                                         height: 1.4,
@@ -382,15 +393,34 @@ class GithubStarBanner extends ConsumerWidget {
                                                 ),
                                               ),
                                         ),
-                                        onPressed: () {
-                                          launchGithub();
-                                          notifier.dismiss();
+                                        onPressed: () async {
+                                          final launched = await launchGithub();
+                                          if (!context.mounted) return;
+                                          if (launched) {
+                                            notifier.dismiss();
+                                          } else {
+                                            ScaffoldMessenger.of(
+                                              context,
+                                            ).showSnackBar(
+                                              SnackBar(
+                                                content: Text(
+                                                  context
+                                                      .l10n
+                                                      .githubStarLaunchFailed,
+                                                ),
+                                                behavior:
+                                                    SnackBarBehavior.floating,
+                                              ),
+                                            );
+                                          }
                                         },
                                         icon: const Icon(
                                           Icons.star_rounded,
                                           size: 19,
                                         ),
-                                        label: const Text('Star on GitHub'),
+                                        label: Text(
+                                          context.l10n.githubStarAction,
+                                        ),
                                       ),
                                       FilledButton.tonalIcon(
                                         style: ButtonStyle(
@@ -429,7 +459,9 @@ class GithubStarBanner extends ConsumerWidget {
                                           Icons.forum_rounded,
                                           size: 18,
                                         ),
-                                        label: const Text('Discord'),
+                                        label: Text(
+                                          context.l10n.githubStarDiscord,
+                                        ),
                                       ),
                                       TextButton(
                                         style: TextButton.styleFrom(
@@ -447,8 +479,8 @@ class GithubStarBanner extends ConsumerWidget {
                                             context,
                                           ).showSnackBar(
                                             SnackBar(
-                                              content: const Text(
-                                                'Thank you so much for your support! ❤️',
+                                              content: Text(
+                                                context.l10n.githubStarThanks,
                                               ),
                                               behavior:
                                                   SnackBarBehavior.floating,
@@ -460,7 +492,9 @@ class GithubStarBanner extends ConsumerWidget {
                                             ),
                                           );
                                         },
-                                        child: const Text('Already starred'),
+                                        child: Text(
+                                          context.l10n.githubStarAlreadyStarred,
+                                        ),
                                       ),
                                     ],
                                   ),

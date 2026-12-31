@@ -58,17 +58,44 @@ class ShellPrefsNotifier extends Notifier<ShellPrefs> {
     final defaults = _defaultPreset;
     final needsSeed = _allKeys.any((key) => !_storage.containsKey(key));
 
+    // Migrate legacy single-record `shell_preferences` when new keys are absent.
+    ShellStyle? legacyStyle;
+    ShellNavLabelMode? legacyLabelMode;
+    final hasAnyNewKey = _allKeys.any((key) => _storage.containsKey(key));
+    if (!hasAnyNewKey) {
+      final legacyRaw = _storage.getString('shell_preferences');
+      if (legacyRaw != null && legacyRaw.isNotEmpty) {
+        try {
+          final decoded = jsonDecode(legacyRaw);
+          if (decoded is Map<String, dynamic>) {
+            final styleName = decoded['style'];
+            if (styleName is String) {
+              for (final s in ShellStyle.values) {
+                if (s.name == styleName) {
+                  legacyStyle = s;
+                  break;
+                }
+              }
+            }
+            if (decoded['showLabels'] == false) {
+              legacyLabelMode = ShellNavLabelMode.hidden;
+            }
+          }
+        } catch (_) {}
+      }
+    }
+
     final layoutMode = ShellLayoutMode.values.firstWhere(
       (e) => e.name == _storage.getString(_layoutKey),
       orElse: () => defaults.layoutMode,
     );
     final style = ShellStyle.values.firstWhere(
       (e) => e.name == _storage.getString(_styleKey),
-      orElse: () => defaults.style,
+      orElse: () => legacyStyle ?? defaults.style,
     );
     final navLabelMode = ShellNavLabelMode.values.firstWhere(
       (e) => e.name == _storage.getString(_navLabelModeKey),
-      orElse: () => ShellNavLabelMode.selected,
+      orElse: () => legacyLabelMode ?? ShellNavLabelMode.selected,
     );
     final indicatorStyle = ShellIndicatorStyle.values.firstWhere(
       (e) => e.name == _storage.getString(_indicatorStyleKey),

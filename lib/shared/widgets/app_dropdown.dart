@@ -178,16 +178,12 @@ class AppDropdownState<T> extends ConsumerState<AppDropdown<T>> {
         consumeOutsideTap: true,
         crossAxisUnconstrained: false,
         alignmentOffset: const Offset(0, 6),
-        reservedPadding: EdgeInsets.symmetric(
-          horizontal: horizontalMargin,
-          vertical: 12,
-        ),
         clipBehavior: Clip.antiAlias,
         style: MenuStyle(
           visualDensity: VisualDensity.standard,
           minimumSize: WidgetStatePropertyAll(Size(minWidth, 0)),
           maximumSize: WidgetStatePropertyAll(
-            Size(maxWidth, screen.height * 0.6),
+            Size(maxWidth, math.min(screen.height * 0.6, math.max(0.0, screen.height - 24))),
           ),
           padding: WidgetStatePropertyAll(EdgeInsets.all(look.menuPadding)),
           backgroundColor: WidgetStatePropertyAll(cs.surfaceContainerHigh),

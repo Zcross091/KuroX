@@ -655,4 +655,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String episodeDiscussion(String episode) {
     return 'Episode $episode Discussion';
   }
+
+  @override
+  String get githubStarDialogTitle => 'Enjoying KuroX?';
+
+  @override
+  String get githubStarDialogBody => 'KuroX is free, ad-free and open source. A star on GitHub takes only 5 seconds and helps other anime fans discover the app — it is the single biggest visibility boost for an independent project.\n\nThank you for supporting KuroX! ❤️';
+
+  @override
+  String get githubStarBannerTitle => 'Enjoying KuroX? Star it on GitHub!';
+
+  @override
+  String get githubStarBannerSubtitle => 'Free and open source — a star takes 5 seconds';
+
+  @override
+  String get githubStarBannerBody => 'A star helps other anime fans discover KuroX and keeps development motivated. Already starred or just want to hang out? Join the Discord! ❤️';
+
+  @override
+  String get githubStarAction => 'Star on GitHub';
+
+  @override
+  String get githubStarAlreadyStarred => 'Already starred';
+
+  @override
+  String get githubStarDiscord => 'Discord';
+
+  @override
+  String get githubStarDismiss => 'Dismiss';
+
+  @override
+  String get githubStarThanks => 'Thank you so much for your support! ❤️';
+
+  @override
+  String get githubStarLaunchFailed => 'Could not open GitHub. Please try again.';
 }

@@ -12,6 +12,7 @@ class AppCardGridItem {
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
   final BoxBorder? border;
+  final bool selected;
 
   const AppCardGridItem({
     required this.child,
@@ -21,6 +22,7 @@ class AppCardGridItem {
     this.onTap,
     this.onLongPress,
     this.border,
+    this.selected = false,
   });
 }
 
@@ -179,6 +181,7 @@ class AppCardGrid extends ConsumerWidget {
                     child: AppCardSurface(
                       color: item.color,
                       padding: item.padding ?? const EdgeInsets.all(14),
+                      selected: item.selected,
                       onTap: item.onTap,
                       onLongPress: item.onLongPress,
                       borderRadius: radiusForCell(

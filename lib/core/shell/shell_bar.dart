@@ -58,11 +58,21 @@ class ShellBar extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
-    if (_isDocked &&
+    final soleContainer = config.containers.length == 1
+        ? config.containers.first
+        : null;
+    final canUseDockedNav =
+        _isDocked &&
         dockedMaterialNavBuilder != null &&
-        config.has(ShellItem.navGroup) &&
-        config.containers.length == 1 &&
-        config.containers.first.items.length <= 2) {
+        soleContainer != null &&
+        soleContainer.items.contains(ShellItem.navGroup) &&
+        soleContainer.items.every(
+          (item) =>
+              item == ShellItem.navGroup ||
+              (effectiveEdge.isVertical &&
+                  (item == ShellItem.logo || item == ShellItem.actions)),
+        );
+    if (canUseDockedNav) {
       return dockedMaterialNavBuilder!(context);
     }
 
