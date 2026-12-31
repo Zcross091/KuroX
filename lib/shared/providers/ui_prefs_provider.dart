@@ -1,10 +1,14 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shonenx/shared/providers/storage_provider.dart';
+import 'package:shonenx/core/utils/app_logger.dart';
 import 'package:shonenx/features/discovery/presentation/widgets/episodes_panel/episode_tiles.dart';
 import 'package:shonenx/shared/models/ui_style_enums.dart';
 import 'package:shonenx/core/utils/swallowed_error.dart';
@@ -35,12 +39,16 @@ class UiPrefState {
   final ContinueReadingStyle continueReadingStyle;
   final EpisodeViewMode episodeViewMode;
   final NavBarStyle navBarStyle;
+  final HomeHeaderStyle homeHeaderStyle;
+  final SettingsStyle settingsStyle;
   final Map<String, dynamic> experimentalConfig;
   final Map<String, bool> cardStyleWideModes;
   final bool showCardRatings;
   final bool showCardGenres;
   final bool showCardYear;
   final bool useNewUi;
+  final bool sheetPhysics;
+  final bool immersiveMode;
 
   const UiPrefState({
     this.cardStyle = MediaCardStyle.classic,
@@ -48,13 +56,19 @@ class UiPrefState {
     this.continueReadingStyle = ContinueReadingStyle.classic,
     this.episodeViewMode = EpisodeViewMode.classic,
     this.navBarStyle = NavBarStyle.classic,
+    this.homeHeaderStyle = HomeHeaderStyle.classic,
+    this.settingsStyle = SettingsStyle.expressive,
     this.experimentalConfig = defaultExperimentalConfig,
     this.cardStyleWideModes = const {},
     this.showCardRatings = true,
     this.showCardGenres = true,
     this.showCardYear = true,
     this.useNewUi = false,
+    this.sheetPhysics = true,
+    this.immersiveMode = false,
   });
+
+  bool get isExpressive => settingsStyle.isExpressive;
 
   bool isWideCardMode(String key) => cardStyleWideModes[key] ?? false;
 
@@ -72,12 +86,16 @@ class UiPrefState {
     ContinueReadingStyle? continueReadingStyle,
     EpisodeViewMode? episodeViewMode,
     NavBarStyle? navBarStyle,
+    HomeHeaderStyle? homeHeaderStyle,
+    SettingsStyle? settingsStyle,
     Map<String, dynamic>? experimentalConfig,
     Map<String, bool>? cardStyleWideModes,
     bool? showCardRatings,
     bool? showCardGenres,
     bool? showCardYear,
     bool? useNewUi,
+    bool? sheetPhysics,
+    bool? immersiveMode,
   }) {
     return UiPrefState(
       cardStyle: cardStyle ?? this.cardStyle,
@@ -86,12 +104,16 @@ class UiPrefState {
       continueReadingStyle: continueReadingStyle ?? this.continueReadingStyle,
       episodeViewMode: episodeViewMode ?? this.episodeViewMode,
       navBarStyle: navBarStyle ?? this.navBarStyle,
+      homeHeaderStyle: homeHeaderStyle ?? this.homeHeaderStyle,
+      settingsStyle: settingsStyle ?? this.settingsStyle,
       experimentalConfig: experimentalConfig ?? this.experimentalConfig,
       cardStyleWideModes: cardStyleWideModes ?? this.cardStyleWideModes,
       showCardRatings: showCardRatings ?? this.showCardRatings,
       showCardGenres: showCardGenres ?? this.showCardGenres,
       showCardYear: showCardYear ?? this.showCardYear,
       useNewUi: useNewUi ?? this.useNewUi,
+      sheetPhysics: sheetPhysics ?? this.sheetPhysics,
+      immersiveMode: immersiveMode ?? this.immersiveMode,
     );
   }
 
@@ -101,12 +123,16 @@ class UiPrefState {
     'continueReadingStyle': continueReadingStyle.name,
     'episodeViewMode': episodeViewMode.name,
     'navBarStyle': navBarStyle.name,
+    'homeHeaderStyle': homeHeaderStyle.name,
+    'settingsStyle': settingsStyle.name,
     'experimentalConfig': experimentalConfig,
     'cardStyleWideModes': cardStyleWideModes,
     'showCardRatings': showCardRatings,
     'showCardGenres': showCardGenres,
     'showCardYear': showCardYear,
     'useNewUi': useNewUi,
+    'sheetPhysics': sheetPhysics,
+    'immersiveMode': immersiveMode,
   };
 
   factory UiPrefState.fromJson(Map<String, dynamic> json) {
@@ -131,6 +157,14 @@ class UiPrefState {
         (e) => e.name == json['navBarStyle'],
         orElse: () => NavBarStyle.classic,
       ),
+      homeHeaderStyle: HomeHeaderStyle.values.firstWhere(
+        (e) => e.name == json['homeHeaderStyle'],
+        orElse: () => HomeHeaderStyle.classic,
+      ),
+      settingsStyle: SettingsStyle.values.firstWhere(
+        (e) => e.name == json['settingsStyle'],
+        orElse: () => SettingsStyle.expressive,
+      ),
       experimentalConfig: (json['experimentalConfig'] is Map)
           ? {
               ...defaultExperimentalConfig,
@@ -144,6 +178,8 @@ class UiPrefState {
       showCardGenres: json['showCardGenres'] ?? true,
       showCardYear: json['showCardYear'] ?? true,
       useNewUi: json['useNewUi'] ?? false,
+      sheetPhysics: json['sheetPhysics'] ?? true,
+      immersiveMode: json['immersiveMode'] ?? false,
     );
   }
 
@@ -164,6 +200,10 @@ class UiPrefState {
         other.showCardGenres == showCardGenres &&
         other.showCardYear == showCardYear &&
         other.useNewUi == useNewUi &&
+        other.homeHeaderStyle == homeHeaderStyle &&
+        other.settingsStyle == settingsStyle &&
+        other.sheetPhysics == sheetPhysics &&
+        other.immersiveMode == immersiveMode &&
         mapEquals(other.experimentalConfig, experimentalConfig) &&
         mapEquals(other.cardStyleWideModes, cardStyleWideModes);
   }
@@ -181,6 +221,10 @@ class UiPrefState {
     showCardGenres,
     showCardYear,
     useNewUi,
+    homeHeaderStyle,
+    settingsStyle,
+    sheetPhysics,
+    immersiveMode,
   );
 }
 
@@ -290,6 +334,62 @@ class UiPrefsNotifier extends Notifier<UiPrefState> {
     _saveDb();
   }
 
+  void updateHomeHeaderStyle(HomeHeaderStyle style) {
+    state = state.copyWith(homeHeaderStyle: style);
+    _saveDb();
+  }
+
+  void setExpressiveStyle(bool enabled) => updateSettingsStyle(
+    enabled ? SettingsStyle.expressive : SettingsStyle.classic,
+  );
+
+  void updateSettingsStyle(SettingsStyle style) {
+    if (state.settingsStyle == style) return;
+    state = state.copyWith(settingsStyle: style);
+    _saveDb();
+  }
+
+  void updateImmersiveMode(bool enabled) {
+    state = state.copyWith(immersiveMode: enabled);
+    _saveDb();
+    unawaited(_applyImmersiveMode(enabled));
+  }
+
+  void clearImmersiveModeOnWindowExit() {
+    if (!state.immersiveMode) return;
+    state = state.copyWith(immersiveMode: false);
+    _saveDb();
+  }
+
+  Future<void> _applyImmersiveMode(bool enabled) async {
+    if (kIsWeb) return;
+    try {
+      if (Platform.isAndroid || Platform.isIOS) {
+        if (enabled) {
+          await SystemChrome.setEnabledSystemUIMode(
+            SystemUiMode.immersiveSticky,
+            overlays: [],
+          );
+        } else {
+          await SystemChrome.setEnabledSystemUIMode(
+            SystemUiMode.edgeToEdge,
+            overlays: SystemUiOverlay.values,
+          );
+        }
+      }
+    } catch (e, st) {
+      AppLogger.w('UI', 'Could not apply immersive mode', e, st);
+    }
+  }
+
+  void setSheetPhysics(bool value) {
+    if (state.sheetPhysics == value) return;
+    state = state.copyWith(sheetPhysics: value);
+    _saveDb();
+  }
+
+  void toggleSheetPhysics() => setSheetPhysics(!state.sheetPhysics);
+
   void reset() {
     _storage.remove(_key);
     state = const UiPrefState();
@@ -308,4 +408,8 @@ class UiPrefsNotifier extends Notifier<UiPrefState> {
 
 final uiPrefsProvider = NotifierProvider<UiPrefsNotifier, UiPrefState>(
   UiPrefsNotifier.new,
+);
+
+final settingsStyleProvider = Provider<SettingsStyle>(
+  (ref) => ref.watch(uiPrefsProvider.select((prefs) => prefs.settingsStyle)),
 );

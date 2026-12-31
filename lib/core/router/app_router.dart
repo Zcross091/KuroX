@@ -3,7 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shonenx/app_init.dart';
 import 'package:shonenx/core/router/complex_extra_codec.dart';
-import 'package:shonenx/core/router/scaffold_with_nav_bar.dart';
+import 'package:shonenx/core/shell/app_shell.dart';
+import 'package:shonenx/core/shell/shell_customizer_screen.dart';
 import 'package:shonenx/features/discovery/domain/models/search_filter_options.dart';
 import 'package:shonenx/features/discovery/presentation/details_screen.dart';
 import 'package:shonenx/features/onboarding/presentation/onboarding_screen.dart';
@@ -51,8 +52,6 @@ import 'package:shonenx/core/services/backup_service.dart';
 import 'package:shonenx/features/security/presentation/app_lock_screen.dart';
 import 'package:shonenx/features/security/presentation/security_settings_screen.dart';
 import 'package:shonenx/features/settings/presentation/google_drive_sync_settings_screen.dart';
-import 'package:shonenx/core/shell/app_shell.dart'
-    show ShellCustomizerScreen;
 import 'package:shonenx/features/tracking/presentation/profile/profile_screen.dart';
 import 'package:shonenx/shared/models/unified_media.dart';
 import 'package:shonenx/core/network/cf_client.dart';
@@ -167,7 +166,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
-          return ScaffoldWithNavBar(navigationShell: navigationShell);
+          return AppShell(navigationShell: navigationShell);
         },
         branches: [
           StatefulShellBranch(

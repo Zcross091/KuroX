@@ -772,6 +772,28 @@ abstract class AppLocalizations {
   String enterEpisodeNumberRange(int max);
 
   String episodeDiscussion(String episode);
+
+  String get githubStarDialogTitle;
+
+  String get githubStarDialogBody;
+
+  String get githubStarBannerTitle;
+
+  String get githubStarBannerSubtitle;
+
+  String get githubStarBannerBody;
+
+  String get githubStarAction;
+
+  String get githubStarAlreadyStarred;
+
+  String get githubStarDiscord;
+
+  String get githubStarDismiss;
+
+  String get githubStarThanks;
+
+  String get githubStarLaunchFailed;
 }
 
 class _AppLocalizationsDelegate

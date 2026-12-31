@@ -4,169 +4,372 @@ import 'package:flutter/material.dart';
 import 'package:shonenx/core/shell/shell_models.dart';
 import 'package:shonenx/shared/models/ui_style_enums.dart';
 
-/// Resolved visual properties for the current shell style.
 class ShellTheme {
-  final double blurSigma;
-  final double barOpacity;
-  final double barRadius;
-  final Color Function(ColorScheme cs) backgroundColor;
-  final Color Function(ColorScheme cs) borderColor;
-  final Color Function(ColorScheme cs) activeIconColor;
-  final Color Function(ColorScheme cs) inactiveIconColor;
-  final Color Function(ColorScheme cs) activeTextColor;
-  final Color Function(ColorScheme cs) activeItemBackground;
-  final bool showBottomDot;
+  final Color barColor;
+  final double? blurSigma;
+  final Color activeBg;
+  final Color activeFg;
+  final Color inactiveFg;
+  final double outerRadius;
+  final double innerRadius;
+  final List<BoxShadow>? shadow;
+  final bool useNavigationRail;
+  final bool compactSideRail;
+  final bool showDotIndicator;
+  final double sideRailWidth;
+  final double iconSize;
+  final double itemScale;
+  final double horizontalItemVPadding;
+  final double horizontalNavBarHeight;
+  final double floatingEdgeMargin;
+  final ShellNavLabelMode navLabelMode;
+  final ShellIndicatorStyle indicatorStyle;
+  final bool useLiquidGlass;
+  final bool useFrostedSheen;
+  final BoxBorder? border;
 
   const ShellTheme({
+    required this.barColor,
     required this.blurSigma,
-    required this.barOpacity,
-    required this.barRadius,
-    required this.backgroundColor,
-    required this.borderColor,
-    required this.activeIconColor,
-    required this.inactiveIconColor,
-    required this.activeTextColor,
-    required this.activeItemBackground,
-    this.showBottomDot = false,
+    required this.activeBg,
+    required this.activeFg,
+    required this.inactiveFg,
+    required this.outerRadius,
+    required this.innerRadius,
+    required this.shadow,
+    required this.useNavigationRail,
+    required this.compactSideRail,
+    required this.showDotIndicator,
+    required this.sideRailWidth,
+    required this.iconSize,
+    this.itemScale = 1.0,
+    this.horizontalItemVPadding = 9.0,
+    this.horizontalNavBarHeight = 70.0,
+    this.floatingEdgeMargin = 8.0,
+    this.navLabelMode = ShellNavLabelMode.selected,
+    this.indicatorStyle = ShellIndicatorStyle.pill,
+    this.useLiquidGlass = false,
+    this.useFrostedSheen = false,
+    this.border,
   });
 
-  static ShellTheme resolve(ShellStyle style, double roundness) {
-    switch (style) {
-      case ShellStyle.classic:
-      case ShellStyle.island:
-        return ShellTheme(
-          blurSigma: 14.0,
-          barOpacity: 0.90,
-          barRadius: roundness,
-          backgroundColor: (cs) => cs.surface.withValues(alpha: 0.80),
-          borderColor: (cs) => cs.outlineVariant.withValues(alpha: 0.45),
-          activeIconColor: (cs) => cs.onPrimary,
-          inactiveIconColor: (cs) => cs.onSurfaceVariant,
-          activeTextColor: (cs) => cs.onPrimary,
-          activeItemBackground: (cs) => cs.primary,
-        );
+  factory ShellTheme.resolve(
+    ShellStyle style,
+    ColorScheme cs, {
+    required ShellLayoutMode layoutMode,
+    double screenWidth = 1024,
+    ShellNavLabelMode navLabelMode = ShellNavLabelMode.selected,
+    ShellIndicatorStyle indicatorStyle = ShellIndicatorStyle.pill,
+  }) {
+    final isMobile = screenWidth < 600;
+    final isDesktop = screenWidth >= 1024;
+    final railW = isMobile ? 60.0 : (isDesktop ? 70.0 : 66.0);
+    final minRailW = isMobile ? 56.0 : (isDesktop ? 62.0 : 60.0);
+    final hItemVPad = isMobile ? 8.0 : (isDesktop ? 7.0 : 7.5);
+    final navH = isMobile ? 72.0 : (isDesktop ? 64.0 : 68.0);
+    final edgeMargin = isMobile ? 8.0 : (isDesktop ? 10.0 : 9.0);
+    final iconSz = isMobile ? 22.0 : (isDesktop ? 21.0 : 22.0);
+    final isFloating = layoutMode == ShellLayoutMode.floating;
+    final isDocked = layoutMode == ShellLayoutMode.docked;
+    final isDark = cs.brightness == Brightness.dark;
 
-      case ShellStyle.minimal:
-        return ShellTheme(
-          blurSigma: 12.0,
-          barOpacity: 0.95,
-          barRadius: 999.0,
-          backgroundColor: (cs) => cs.surface.withValues(alpha: 0.95),
-          borderColor: (cs) => cs.outlineVariant.withValues(alpha: 0.2),
-          activeIconColor: (cs) => cs.primary,
-          inactiveIconColor: (cs) => cs.onSurfaceVariant.withValues(alpha: 0.5),
-          activeTextColor: (cs) => cs.primary,
-          activeItemBackground: (cs) => Colors.transparent,
-          showBottomDot: true,
-        );
-
-      case ShellStyle.frosted:
-        return ShellTheme(
-          blurSigma: 24.0,
-          barOpacity: 0.75,
-          barRadius: roundness,
-          backgroundColor: (cs) {
-            final isDark = cs.brightness == Brightness.dark;
-            return cs.surfaceContainerHigh.withValues(
-              alpha: isDark ? 0.58 : 0.86,
-            );
-          },
-          borderColor: (cs) {
-            final isDark = cs.brightness == Brightness.dark;
-            return (isDark ? Colors.white : cs.outlineVariant).withValues(
-              alpha: isDark ? 0.15 : 0.4,
-            );
-          },
-          activeIconColor: (cs) => cs.onPrimaryContainer,
-          inactiveIconColor: (cs) => cs.onSurface.withValues(alpha: 0.76),
-          activeTextColor: (cs) => cs.onPrimaryContainer,
-          activeItemBackground: (cs) {
-            final isDark = cs.brightness == Brightness.dark;
-            return cs.primaryContainer.withValues(
-              alpha: isDark ? 0.58 : 0.72,
-            );
-          },
-        );
-
-      case ShellStyle.material:
-        return ShellTheme(
-          blurSigma: 0,
-          barOpacity: 1.0,
-          barRadius: 999.0,
-          backgroundColor: (cs) => cs.surfaceContainerLow,
-          borderColor: (cs) => Colors.transparent,
-          activeIconColor: (cs) => cs.onSecondaryContainer,
-          inactiveIconColor: (cs) => cs.onSurfaceVariant,
-          activeTextColor: (cs) => cs.onSecondaryContainer,
-          activeItemBackground: (cs) => cs.secondaryContainer,
-        );
-
-      case ShellStyle.sidebar:
-      case ShellStyle.hidden:
-        return ShellTheme.resolve(ShellStyle.classic, roundness);
-    }
-  }
-
-  /// Returns whether the shell style uses backdrop blur.
-  static bool usesBlur(ShellStyle style) {
-    return style != ShellStyle.material &&
-        style != ShellStyle.hidden &&
-        style != ShellStyle.sidebar;
-  }
-
-  /// Maps [ShellStyle] to the legacy [NavBarStyle] enum used in
-  /// [scaffold_with_nav_bar.dart] so both APIs remain in sync.
-  static NavBarStyle toNavBarStyle(ShellStyle style) => switch (style) {
-    ShellStyle.classic || ShellStyle.island => NavBarStyle.classic,
-    ShellStyle.minimal => NavBarStyle.minimal,
-    ShellStyle.frosted => NavBarStyle.frosted,
-    ShellStyle.material => NavBarStyle.material,
-    ShellStyle.sidebar || ShellStyle.hidden => NavBarStyle.classic,
-  };
-
-  /// Maps a legacy [NavBarStyle] back to its [ShellStyle] counterpart.
-  static ShellStyle fromNavBarStyle(NavBarStyle style) => switch (style) {
-    NavBarStyle.classic => ShellStyle.classic,
-    NavBarStyle.minimal => ShellStyle.minimal,
-    NavBarStyle.frosted => ShellStyle.frosted,
-    NavBarStyle.material => ShellStyle.material,
-  };
-}
-
-/// Builds the standard bar [BoxDecoration] for the given theme.
-BoxDecoration shellBarDecoration(
-  ShellTheme theme,
-  ColorScheme cs,
-  double radius,
-) {
-  return BoxDecoration(
-    color: theme.backgroundColor(cs),
-    borderRadius: BorderRadius.circular(radius),
-    border: Border.all(color: theme.borderColor(cs), width: 0.8),
-    boxShadow: theme.blurSigma > 0
+    final floatingShadow = !isFloating
         ? null
         : [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.08),
-              blurRadius: 16,
-              spreadRadius: 0.5,
+              color: cs.shadow.withValues(alpha: isDark ? 0.28 : 0.08),
+              blurRadius: 18,
+              offset: const Offset(0, 6),
             ),
-          ],
-  );
-}
+          ];
 
-/// Wraps a widget with [BackdropFilter] if [sigma] > 0.
-Widget conditionalBlur({
-  required Widget child,
-  required double sigma,
-  required double radius,
-}) {
-  if (sigma <= 0) return child;
-  return ClipRRect(
-    borderRadius: BorderRadius.circular(radius),
-    child: BackdropFilter(
-      filter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
-      child: child,
-    ),
+    final surfaceBase = isFloating
+        ? cs.surfaceContainerHigh
+        : cs.surfaceContainer;
+
+    final pillTint = Color.alphaBlend(
+      cs.primary.withValues(alpha: isDark ? 0.06 : 0.04),
+      surfaceBase,
+    );
+
+    final roundness = GlobalUI.uiRoundness;
+    final innerRoundness = (roundness - 8.0).clamp(6.0, 999.0);
+
+    return switch (style) {
+      ShellStyle.material => ShellTheme(
+        barColor: surfaceBase,
+        blurSigma: null,
+        activeBg: cs.secondaryContainer,
+        activeFg: cs.onSecondaryContainer,
+        inactiveFg: cs.onSurfaceVariant,
+        outerRadius: 24,
+        innerRadius: 16,
+        shadow: floatingShadow,
+        useNavigationRail: true,
+        compactSideRail: false,
+        showDotIndicator: false,
+        sideRailWidth: railW,
+        iconSize: iconSz,
+        horizontalItemVPadding: hItemVPad,
+        horizontalNavBarHeight: navH,
+        floatingEdgeMargin: edgeMargin,
+        navLabelMode: navLabelMode,
+      ),
+      ShellStyle.materialPill => ShellTheme(
+        barColor: pillTint,
+        blurSigma: null,
+        activeBg: cs.primaryContainer,
+        activeFg: cs.onPrimaryContainer,
+        inactiveFg: cs.onSurfaceVariant,
+        outerRadius: 100,
+        innerRadius: 100,
+        shadow: floatingShadow,
+        useNavigationRail: false,
+        compactSideRail: !isDocked,
+        showDotIndicator: false,
+        sideRailWidth: railW - 2,
+        iconSize: iconSz + 1,
+        horizontalItemVPadding: hItemVPad,
+        horizontalNavBarHeight: navH,
+        floatingEdgeMargin: edgeMargin,
+        navLabelMode: navLabelMode,
+      ),
+      ShellStyle.expressive => ShellTheme(
+        barColor: isFloating ? cs.surfaceContainerHighest : cs.surfaceContainer,
+        blurSigma: null,
+        activeBg: cs.primary,
+        activeFg: cs.onPrimary,
+        inactiveFg: cs.onSurfaceVariant,
+        outerRadius: 28,
+        innerRadius: 18,
+        shadow: floatingShadow,
+        useNavigationRail: false,
+        compactSideRail: !isDocked,
+        showDotIndicator: false,
+        sideRailWidth: railW,
+        iconSize: iconSz + 1,
+        horizontalItemVPadding: hItemVPad,
+        horizontalNavBarHeight: navH,
+        floatingEdgeMargin: edgeMargin,
+        navLabelMode: navLabelMode,
+      ),
+      ShellStyle.tonal => ShellTheme(
+        barColor: Color.alphaBlend(
+          cs.primary.withValues(alpha: isDark ? 0.16 : 0.11),
+          surfaceBase,
+        ),
+        blurSigma: null,
+        activeBg: cs.primaryContainer,
+        activeFg: cs.onPrimaryContainer,
+        inactiveFg: cs.onSurface.withValues(alpha: 0.72),
+        outerRadius: roundness.clamp(16.0, 26.0),
+        innerRadius: innerRoundness,
+        shadow: floatingShadow,
+        useNavigationRail: false,
+        compactSideRail: !isDocked,
+        showDotIndicator: false,
+        sideRailWidth: railW - 2,
+        iconSize: iconSz,
+        horizontalItemVPadding: hItemVPad,
+        horizontalNavBarHeight: navH,
+        floatingEdgeMargin: edgeMargin,
+        navLabelMode: navLabelMode,
+      ),
+      ShellStyle.frosted => ShellTheme(
+        barColor: isFloating
+            ? cs.surfaceContainerHighest.withValues(
+                alpha: isDark ? 0.56 : 0.72,
+              )
+            : cs.surfaceContainer.withValues(alpha: isDark ? 0.72 : 0.82),
+        blurSigma: 26,
+        activeBg: cs.primaryContainer.withValues(alpha: isDark ? 0.58 : 0.72),
+        activeFg: cs.onPrimaryContainer,
+        inactiveFg: cs.onSurface.withValues(alpha: 0.76),
+        outerRadius: roundness,
+        innerRadius: innerRoundness,
+        shadow: floatingShadow,
+        useNavigationRail: false,
+        compactSideRail: !isDocked,
+        showDotIndicator: false,
+        sideRailWidth: railW - 2,
+        iconSize: iconSz,
+        horizontalItemVPadding: hItemVPad,
+        horizontalNavBarHeight: navH,
+        floatingEdgeMargin: edgeMargin,
+        navLabelMode: navLabelMode,
+        useFrostedSheen: true,
+        border: Border.all(
+          color: (isDark ? Colors.white : cs.outlineVariant).withValues(
+            alpha: isDark ? 0.14 : 0.34,
+          ),
+          width: 0.9,
+          strokeAlign: BorderSide.strokeAlignInside,
+        ),
+      ),
+      ShellStyle.liquidGlass => ShellTheme(
+        barColor: isFloating
+            ? (isDark
+                  ? cs.surfaceContainerHighest.withValues(alpha: 0.28)
+                  : Colors.white.withValues(alpha: 0.58))
+            : cs.surfaceContainer.withValues(alpha: isDark ? 0.72 : 0.82),
+        blurSigma: isFloating ? null : 24,
+        activeBg: isDark
+            ? cs.primaryContainer.withValues(alpha: 0.48)
+            : cs.primary.withValues(alpha: 0.14),
+        activeFg: isDark ? cs.onPrimaryContainer : cs.primary,
+        inactiveFg: cs.onSurface.withValues(alpha: isDark ? 0.78 : 0.72),
+        outerRadius: 24,
+        innerRadius: 16,
+        shadow: !isFloating
+            ? null
+            : [
+                BoxShadow(
+                  color: cs.shadow.withValues(alpha: isDark ? 0.24 : 0.07),
+                  blurRadius: 18,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+        useNavigationRail: false,
+        compactSideRail: !isDocked,
+        showDotIndicator: false,
+        sideRailWidth: railW - 2,
+        iconSize: iconSz,
+        horizontalItemVPadding: hItemVPad,
+        horizontalNavBarHeight: navH,
+        floatingEdgeMargin: edgeMargin,
+        navLabelMode: navLabelMode,
+        useLiquidGlass: true,
+        border: isDark
+            ? null
+            : Border.all(
+                color: cs.outlineVariant.withValues(alpha: 0.28),
+                width: 0.8,
+                strokeAlign: BorderSide.strokeAlignInside,
+              ),
+      ),
+      ShellStyle.outlined => ShellTheme(
+        barColor: cs.surfaceContainerLow.withValues(
+          alpha: isFloating ? 0.88 : 0.96,
+        ),
+        blurSigma: isFloating ? 14 : null,
+        activeBg: cs.primary.withValues(alpha: 0.14),
+        activeFg: cs.primary,
+        inactiveFg: cs.onSurfaceVariant,
+        outerRadius: roundness,
+        innerRadius: innerRoundness,
+        shadow: null,
+        useNavigationRail: false,
+        compactSideRail: !isDocked,
+        showDotIndicator: false,
+        sideRailWidth: railW - 2,
+        iconSize: iconSz,
+        horizontalItemVPadding: hItemVPad,
+        horizontalNavBarHeight: navH,
+        floatingEdgeMargin: edgeMargin,
+        navLabelMode: navLabelMode,
+        border: Border.all(
+          color: cs.outlineVariant.withValues(alpha: 0.55),
+          width: 1.2,
+          strokeAlign: BorderSide.strokeAlignInside,
+        ),
+      ),
+      ShellStyle.minimal => ShellTheme(
+        barColor: cs.surfaceContainerLow.withValues(
+          alpha: isFloating ? 0.92 : 1.0,
+        ),
+        blurSigma: isFloating ? 12 : null,
+        activeBg: Colors.transparent,
+        activeFg: cs.primary,
+        inactiveFg: cs.onSurfaceVariant.withValues(alpha: 0.68),
+        outerRadius: roundness,
+        innerRadius: innerRoundness,
+        shadow: floatingShadow,
+        useNavigationRail: false,
+        compactSideRail: !isDocked,
+        showDotIndicator: true,
+        sideRailWidth: minRailW,
+        iconSize: iconSz - 1,
+        horizontalItemVPadding: hItemVPad,
+        horizontalNavBarHeight: navH,
+        floatingEdgeMargin: edgeMargin,
+        navLabelMode: navLabelMode,
+      ),
+      ShellStyle.classic => ShellTheme(
+        barColor: cs.surfaceContainer.withValues(
+          alpha: isFloating ? 0.92 : 1.0,
+        ),
+        blurSigma: isFloating ? 14 : null,
+        activeBg: cs.primary,
+        activeFg: cs.onPrimary,
+        inactiveFg: cs.onSurfaceVariant,
+        outerRadius: roundness,
+        innerRadius: innerRoundness,
+        shadow: floatingShadow,
+        useNavigationRail: false,
+        compactSideRail: false,
+        showDotIndicator: false,
+        sideRailWidth: railW,
+        iconSize: iconSz,
+        horizontalItemVPadding: hItemVPad,
+        horizontalNavBarHeight: navH,
+        floatingEdgeMargin: edgeMargin,
+        navLabelMode: navLabelMode,
+      ),
+    }.copyWith(indicatorStyle: indicatorStyle);
+  }
+
+  ShellTheme forBar(ShellBarConfig config) => copyWith(
+    itemScale: config.itemScale,
+    sideRailWidth: config.thickness + 16,
+    iconSize: (iconSize * config.itemScale).clamp(18.0, 28.0),
+    horizontalItemVPadding: ((config.thickness - 30) / 2).clamp(4.0, 16.0),
+    horizontalNavBarHeight: config.thickness + 16,
   );
+
+  ShellTheme copyWith({
+    ShellIndicatorStyle? indicatorStyle,
+    double? itemScale,
+    double? sideRailWidth,
+    double? iconSize,
+    double? horizontalItemVPadding,
+    double? horizontalNavBarHeight,
+  }) {
+    return ShellTheme(
+      barColor: barColor,
+      blurSigma: blurSigma,
+      activeBg: activeBg,
+      activeFg: activeFg,
+      inactiveFg: inactiveFg,
+      outerRadius: outerRadius,
+      innerRadius: innerRadius,
+      shadow: shadow,
+      useNavigationRail: useNavigationRail,
+      compactSideRail: compactSideRail,
+      showDotIndicator: showDotIndicator,
+      sideRailWidth: sideRailWidth ?? this.sideRailWidth,
+      iconSize: iconSize ?? this.iconSize,
+      itemScale: itemScale ?? this.itemScale,
+      horizontalItemVPadding:
+          horizontalItemVPadding ?? this.horizontalItemVPadding,
+      horizontalNavBarHeight:
+          horizontalNavBarHeight ?? this.horizontalNavBarHeight,
+      floatingEdgeMargin: floatingEdgeMargin,
+      navLabelMode: navLabelMode,
+      indicatorStyle: indicatorStyle ?? this.indicatorStyle,
+      useLiquidGlass: useLiquidGlass,
+      useFrostedSheen: useFrostedSheen,
+      border: border,
+    );
+  }
+
+  Widget wrapBlur({required BorderRadius radius, required Widget child}) {
+    if (blurSigma == null) return child;
+    return ClipRRect(
+      borderRadius: radius,
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: blurSigma!, sigmaY: blurSigma!),
+        child: child,
+      ),
+    );
+  }
 }

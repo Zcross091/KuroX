@@ -199,5 +199,16 @@
   "switchAccount": "切換",
   "couldNotObtainToken": "無法取得 {provider} 的存取權杖。",
   "commentingAs": "以 {provider} 身分留言",
-  "episodeShort": "第 {episode} 集"
+  "episodeShort": "第 {episode} 集",
+  "githubStarDialogTitle": "喜歡 KuroX 嗎？",
+  "githubStarDialogBody": "KuroX 免費、無廣告且開源。到 GitHub 點顆星只需 5 秒，就能幫助更多動畫迷發現這個應用程式，這對獨立專案是最大的支持。\n\n感謝你支持 KuroX！❤️",
+  "githubStarBannerTitle": "喜歡 KuroX 嗎？到 GitHub 點顆星！",
+  "githubStarBannerSubtitle": "免費開源 — 點顆星只需 5 秒",
+  "githubStarBannerBody": "點顆星能幫助更多動畫迷發現 KuroX，也能激勵我們持續開發。已經點過星或想一起聊天嗎？歡迎加入 Discord！❤️",
+  "githubStarAction": "到 GitHub 點星",
+  "githubStarAlreadyStarred": "已經點過星",
+  "githubStarDiscord": "Discord",
+  "githubStarDismiss": "關閉",
+  "githubStarThanks": "非常感謝你的支持！❤️",
+  "githubStarLaunchFailed": "無法開啟 GitHub，請再試一次。"
 }

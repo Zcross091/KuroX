@@ -1,169 +1,207 @@
-import 'dart:ui';
+import 'dart:math' as math;
 
+import 'package:liquid_glass_easy/liquid_glass_easy.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:shonenx/core/shell/shell_models.dart';
-import 'package:shonenx/core/shell/shell_prefs_provider.dart';
 import 'package:shonenx/core/shell/shell_theme.dart';
-import 'package:shonenx/shared/models/ui_style_enums.dart';
-import 'package:shonenx/core/utils/motion.dart';
+import 'package:shonenx/shared/widgets/frosted_surface.dart';
 
-/// Destination descriptor for [ShellIsland].
-class IslandDest {
-  final IconData icon;
-  final IconData activeIcon;
-  final String label;
-  final int? branchIndex;
-  final VoidCallback? onTap;
-
-  const IslandDest({
-    required this.icon,
-    required this.activeIcon,
-    required this.label,
-    this.branchIndex,
-    this.onTap,
-  });
-}
-
-/// A floating island navigation bar — inspired by the Dynamic Island aesthetic.
-/// Anchors to the bottom, left, or right edge per [ShellPrefsState.islandAnchor].
-class ShellIsland extends ConsumerWidget {
-  final StatefulNavigationShell navigationShell;
-  final List<IslandDest> destinations;
+class ShellIsland extends StatelessWidget {
+  final Widget child;
+  final ShellTheme theme;
+  final ShellLayoutMode layoutMode;
+  final ShellEdge edge;
+  final double hugCurveRadius;
+  final double? cornerRadiusOverride;
+  final double minHeight;
+  final EdgeInsetsGeometry padding;
 
   const ShellIsland({
     super.key,
-    required this.navigationShell,
-    required this.destinations,
+    required this.child,
+    required this.theme,
+    required this.layoutMode,
+    required this.edge,
+    this.hugCurveRadius = 18.0,
+    this.cornerRadiusOverride,
+    this.minHeight = 48.0,
+    this.padding = const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
   });
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    if (destinations.isEmpty) return const SizedBox.shrink();
+  Widget build(BuildContext context) {
+    Widget inner = Padding(padding: padding, child: child);
+    if (edge.isHorizontal && layoutMode != ShellLayoutMode.docked) {
+      inner = ConstrainedBox(
+        constraints: BoxConstraints(minHeight: minHeight),
+        child: Center(widthFactor: 1.0, heightFactor: 1.0, child: inner),
+      );
+    }
 
-    final cs = Theme.of(context).colorScheme;
-    final prefs = ref.watch(shellPrefsProvider);
-    final theme = ShellTheme.resolve(prefs.style, GlobalUI.uiRoundness);
-    final currentIndex = navigationShell.currentIndex;
-    final isVertical =
-        prefs.islandAnchor == IslandAnchor.left ||
-        prefs.islandAnchor == IslandAnchor.right;
+    if (layoutMode == ShellLayoutMode.docked) return inner;
 
-    final alignment = switch (prefs.islandAnchor) {
-      IslandAnchor.left => Alignment.centerLeft,
-      IslandAnchor.right => Alignment.centerRight,
-      IslandAnchor.bottom => Alignment.bottomCenter,
-    };
+    if (layoutMode == ShellLayoutMode.hug) {
+      final ear = hugCurveRadius;
+      final pad = edge.isHorizontal
+          ? EdgeInsets.symmetric(horizontal: ear)
+          : EdgeInsets.symmetric(vertical: ear);
 
-    final padding = switch (prefs.islandAnchor) {
-      IslandAnchor.left => const EdgeInsets.only(left: 16),
-      IslandAnchor.right => const EdgeInsets.only(right: 16),
-      IslandAnchor.bottom => const EdgeInsets.only(bottom: 20),
-    };
+      return CustomPaint(
+        painter: _HugIslandPainter(
+          color: theme.barColor,
+          edge: edge,
+          radius: ear,
+        ),
+        child: Padding(padding: pad, child: inner),
+      );
+    }
 
-    final baseBg = theme.backgroundColor(cs);
-    final opacity = prefs.barOpacity.clamp(0.4, 1.0);
-    final bgColor = baseBg.withValues(alpha: (baseBg.a * opacity).clamp(0.0, 1.0));
-
-    final items = List.generate(destinations.length, (i) {
-      final dest = destinations[i];
-      final active = dest.branchIndex != null && dest.branchIndex == currentIndex;
-
-      return InkWell(
-        borderRadius: BorderRadius.circular(40),
-        onTap: () {
-          if (dest.onTap != null) {
-            dest.onTap!();
-          } else if (dest.branchIndex != null) {
-            navigationShell.goBranch(
-              dest.branchIndex!,
-              initialLocation: dest.branchIndex == currentIndex,
-            );
-          }
-        },
-        child: AnimatedContainer(
-          duration: Motion.duration(context, const Duration(milliseconds: 280)),
-          curve: Curves.easeOutCubic,
-          margin: isVertical
-              ? const EdgeInsets.symmetric(vertical: 4, horizontal: 6)
-              : const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-          padding: isVertical
-              ? EdgeInsets.symmetric(vertical: active ? 14 : 10, horizontal: 10)
-              : EdgeInsets.symmetric(horizontal: active ? 16 : 10, vertical: 8),
-          decoration: BoxDecoration(
-            color: active ? theme.activeItemBackground(cs) : Colors.transparent,
-            borderRadius: BorderRadius.circular(40),
+    final outerR = cornerRadiusOverride ?? theme.outerRadius;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    if (theme.useLiquidGlass) {
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(outerR),
+          border: theme.border,
+          boxShadow: theme.shadow,
+        ),
+        child: LiquidGlassLens(
+          style: LiquidGlassStyle(
+            shape: LiquidGlassShape.continuousRoundedRectangle(
+              cornerRadius: outerR,
+            ),
+            specular: LiquidGlassLight.specular(
+              thickness: isDark ? 4.5 : 2.8,
+              sharpness: 0.55,
+              angle: 39,
+              spread: 0.85,
+              intensity: isDark ? 1.0 : 0.45,
+            ),
+            glow: LiquidGlassLight.glow(
+              thickness: isDark ? 8 : 5,
+              angle: 129,
+              spread: 0.5,
+              intensity: isDark ? 0.45 : 0.16,
+            ),
+            refractionIndex: 1.03,
+            refractionWidth: isDark ? 20 : 14,
+            blur: isDark ? 4 : 10,
+            saturation: isDark ? 1.3 : 1.15,
+            color: theme.barColor,
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                active ? dest.activeIcon : dest.icon,
-                size: 22,
-                color: active
-                    ? theme.activeIconColor(cs)
-                    : theme.inactiveIconColor(cs),
-              ),
-              if (!isVertical)
-                ClipRect(
-                  child: AnimatedSize(
-                    duration: Motion.duration(context, const Duration(milliseconds: 280)),
-                    curve: Curves.easeOutCubic,
-                    child: active && prefs.showLabels
-                        ? Padding(
-                            padding: const EdgeInsets.only(left: 6),
-                            child: Text(
-                              dest.label,
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
-                                color: theme.activeTextColor(cs),
-                              ),
-                            ),
-                          )
-                        : const SizedBox.shrink(),
-                  ),
-                ),
-            ],
-          ),
+          child: inner,
         ),
       );
-    });
+    }
 
-    final pill = Container(
-      height: isVertical ? null : 56,
-      padding: isVertical
-          ? const EdgeInsets.symmetric(vertical: 6)
-          : const EdgeInsets.symmetric(horizontal: 8),
-      decoration: BoxDecoration(
-        color: bgColor,
-        borderRadius: BorderRadius.circular(60),
-        border: Border.all(color: theme.borderColor(cs), width: 0.8),
-      ),
-      child: isVertical
-          ? Column(mainAxisSize: MainAxisSize.min, children: items)
-          : Row(mainAxisSize: MainAxisSize.min, children: items),
-    );
-
-    final blurred = prefs.blurBackground && theme.blurSigma > 0
-        ? ClipRRect(
-            borderRadius: BorderRadius.circular(60),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(
-                sigmaX: theme.blurSigma,
-                sigmaY: theme.blurSigma,
-              ),
-              child: pill,
-            ),
-          )
-        : pill;
-
-    return SafeArea(
-      child: Align(
-        alignment: alignment,
-        child: Padding(padding: padding, child: blurred),
+    final radius = BorderRadius.circular(outerR);
+    return theme.wrapBlur(
+      radius: radius,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: theme.barColor,
+          borderRadius: radius,
+          border: theme.border,
+          boxShadow: theme.shadow,
+        ),
+        child: ClipRRect(
+          borderRadius: radius,
+          child: theme.useFrostedSheen
+              ? Stack(
+                  fit: StackFit.passthrough,
+                  children: [
+                    const Positioned.fill(
+                      child: FrostedSheenOverlay(
+                        noiseOpacity: 0.04,
+                        darkTopLeftAlpha: 0.11,
+                        lightTopLeftAlpha: 0.34,
+                        darkBottomRightAlpha: 0.03,
+                        lightBottomRightAlpha: 0.12,
+                        midStop: 0.5,
+                      ),
+                    ),
+                    inner,
+                  ],
+                )
+              : inner,
+        ),
       ),
     );
   }
+}
+
+class _HugIslandPainter extends CustomPainter {
+  final Color color;
+  final ShellEdge edge;
+  final double radius;
+
+  const _HugIslandPainter({
+    required this.color,
+    required this.edge,
+    required this.radius,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (edge == ShellEdge.auto) return;
+
+    final w = size.width;
+    final h = size.height;
+    final length = edge.isHorizontal ? w : h;
+    final depth = edge.isHorizontal ? h : w;
+
+    final r = radius.clamp(2.0, depth * 0.5);
+    final ear = radius.clamp(2.0, length * 0.25);
+
+    final path = Path()
+      ..moveTo(0, 0)
+      ..arcToPoint(
+        Offset(ear, ear.clamp(0.0, depth)),
+        radius: Radius.circular(ear),
+        clockwise: true,
+      )
+      ..lineTo(ear, depth - r)
+      ..arcToPoint(
+        Offset(ear + r, depth),
+        radius: Radius.circular(r),
+        clockwise: false,
+      )
+      ..lineTo(length - ear - r, depth)
+      ..arcToPoint(
+        Offset(length - ear, depth - r),
+        radius: Radius.circular(r),
+        clockwise: false,
+      )
+      ..lineTo(length - ear, ear.clamp(0.0, depth))
+      ..arcToPoint(
+        Offset(length, 0),
+        radius: Radius.circular(ear),
+        clockwise: true,
+      )
+      ..close();
+
+    canvas.save();
+    switch (edge) {
+      case ShellEdge.top:
+      case ShellEdge.auto:
+        break;
+      case ShellEdge.bottom:
+        canvas.translate(w, h);
+        canvas.rotate(math.pi);
+      case ShellEdge.left:
+        canvas.translate(0, h);
+        canvas.rotate(-math.pi / 2);
+      case ShellEdge.right:
+        canvas.translate(w, 0);
+        canvas.rotate(math.pi / 2);
+    }
+    canvas.drawPath(path, Paint()..color = color);
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _HugIslandPainter oldDelegate) =>
+      oldDelegate.color != color ||
+      oldDelegate.edge != edge ||
+      oldDelegate.radius != radius;
 }

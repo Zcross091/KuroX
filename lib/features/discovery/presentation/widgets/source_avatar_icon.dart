@@ -1,0 +1,72 @@
+import 'package:flutter/material.dart';
+import 'package:shonenx/features/tracking/domain/models/tracker_type.dart';
+import 'package:shonenx/shared/widgets/smart_image.dart';
+import 'package:shonenx/source_engine/models/source_info.dart';
+
+const allAddonsIcon = Icons.layers_outlined;
+
+class SourceAvatarIcon extends StatelessWidget {
+  final SourceInfo source;
+  final double size;
+  final Color? color;
+
+  const SourceAvatarIcon({
+    super.key,
+    required this.source,
+    this.size = 16,
+    this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final tint =
+        color ??
+        IconTheme.of(context).color ??
+        Theme.of(context).colorScheme.onSurface;
+    final tracker = TrackerType.tryFromId(source.id);
+    if (tracker != null) {
+      return tracker.getIconWidget(size: size, color: tint);
+    }
+    final iconUrl = source.iconUrl;
+    final name = source.name.trim();
+    final fallback = source.type == SourceType.extension && name.isNotEmpty
+        ? Container(
+            width: size,
+            height: size,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.secondaryContainer,
+              borderRadius: BorderRadius.circular(6),
+            ),
+            child: Text(
+              String.fromCharCode(name.runes.first).toUpperCase(),
+              style: TextStyle(
+                fontSize: size * 0.58,
+                fontWeight: FontWeight.w700,
+                color: Theme.of(context).colorScheme.onSecondaryContainer,
+              ),
+            ),
+          )
+        : Icon(
+            source.type == SourceType.inbuilt
+                ? Icons.home_rounded
+                : Icons.movie_outlined,
+            size: size,
+            color: tint,
+          );
+
+    if (iconUrl != null && iconUrl.isNotEmpty) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(4),
+        child: SmartImage(
+          imageUrl: iconUrl,
+          width: size,
+          height: size,
+          fit: BoxFit.cover,
+          errorWidget: (_, __, ___) => fallback,
+        ),
+      );
+    }
+    return fallback;
+  }
+}
