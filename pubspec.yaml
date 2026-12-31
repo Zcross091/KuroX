@@ -28,17 +28,17 @@ dependencies:
   media_kit:
     git:
       url: https://github.com/Predidit/media-kit.git
-      ref: main
+      ref: e3d51713f085068da32fb502ee65885547042661
       path: ./media_kit
   media_kit_video:
     git:
       url: https://github.com/Predidit/media-kit.git
-      ref: main
+      ref: e3d51713f085068da32fb502ee65885547042661
       path: ./media_kit_video
   media_kit_libs_video:
     git:
       url: https://github.com/Predidit/media-kit.git
-      ref: main
+      ref: e3d51713f085068da32fb502ee65885547042661
       path: ./libs/universal/media_kit_libs_video
   media_kit_libs_windows_video: ^1.0.11
   get: ^4.7.3
@@ -79,7 +79,9 @@ dependencies:
   video_player: ^2.10.1
   wakelock_plus: ^1.3.3
   video_player_platform_interface: ^6.7.0
-  liquid_glass_easy: ^5.2.0
+  # Pinned to 5.0.0: 5.1.0+ uses FragmentShader.setImageSampler(..., filterQuality:)
+  # which requires Flutter 3.38+, while CI builds on Flutter 3.35.7.
+  liquid_glass_easy: 5.0.0
   flutter_markdown: ^0.7.7+1
   flutter_md: ^0.3.1
   better_player_plus: ^1.0.8
@@ -107,27 +109,27 @@ dependency_overrides:
   media_kit:
     git:
       url: https://github.com/Predidit/media-kit.git
-      ref: main
+      ref: e3d51713f085068da32fb502ee65885547042661
       path: ./media_kit
   media_kit_video:
     git:
       url: https://github.com/Predidit/media-kit.git
-      ref: main
+      ref: e3d51713f085068da32fb502ee65885547042661
       path: ./media_kit_video
   media_kit_libs_video:
     git:
       url: https://github.com/Predidit/media-kit.git
-      ref: main
+      ref: e3d51713f085068da32fb502ee65885547042661
       path: ./libs/universal/media_kit_libs_video
   media_kit_libs_linux:
     git:
       url: https://github.com/Predidit/media-kit.git
-      ref: main
+      ref: e3d51713f085068da32fb502ee65885547042661
       path: ./libs/linux/media_kit_libs_linux
   media_kit_libs_ios_video:
     git:
       url: https://github.com/Predidit/media-kit.git
-      ref: main
+      ref: e3d51713f085068da32fb502ee65885547042661
       path: ./libs/ios/media_kit_libs_ios_video
   media_kit_libs_android_video:
     git:
@@ -137,12 +139,12 @@ dependency_overrides:
   media_kit_libs_windows_video:
     git:
       url: https://github.com/Predidit/media-kit.git
-      ref: main
+      ref: e3d51713f085068da32fb502ee65885547042661
       path: ./libs/windows/media_kit_libs_windows_video
   media_kit_libs_macos_video:
     git:
       url: https://github.com/Predidit/media-kit.git
-      ref: main
+      ref: e3d51713f085068da32fb502ee65885547042661
       path: ./libs/macos/media_kit_libs_macos_video
   libtorrent_flutter:
     path: packages/anymex_extension_bridge/packages/libtorrent_flutter
