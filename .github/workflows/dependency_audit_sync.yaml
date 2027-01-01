@@ -113,7 +113,14 @@ jobs:
         id: pub_upgrade
         run: |
           echo "Upgrading dependencies to latest compatible versions..."
-          flutter pub upgrade
+          RETRIES=3
+          for i in 1 2 3; do
+            if flutter pub upgrade; then break; fi
+            echo "flutter pub upgrade failed on attempt $i, retrying..."
+            RETRIES=$((RETRIES - 1))
+            if [ $RETRIES -le 0 ]; then exit 1; fi
+            sleep 15
+          done
           
           # Check if pubspec.lock or files were updated
           if git status --porcelain pubspec.lock | grep -q "pubspec.lock"; then
@@ -186,7 +193,7 @@ jobs:
           cat full_report.md >> $GITHUB_STEP_SUMMARY
 
       - name: Commit & Push Verified Dependency Updates (Direct to main)
-        if: ${{ (github.event_name == 'schedule' || inputs.auto_commit == true) && inputs.create_pr != true && steps.pub_upgrade.outputs.lockfile_updated == 'true' && steps.analyze.outputs.analyze_status == 'PASSED' }}
+        if: ${{ inputs.create_pr != true && steps.pub_upgrade.outputs.lockfile_updated == 'true' && steps.analyze.outputs.analyze_status == 'PASSED' }}
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
