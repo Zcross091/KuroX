@@ -3,22 +3,20 @@
 #
 
 list(APPEND FLUTTER_PLUGIN_LIST
-  anymex_extension_runtime_bridge
+  app_links_linux
   desktop_webview_window
   dynamic_color
   flutter_inappwebview_linux
   flutter_qjs
   flutter_secure_storage_linux
   flutter_timezone
-  gtk
   isar_community_flutter_libs
+  anymex_extension_runtime_bridge
   media_kit_libs_linux
-  media_kit_video
   open_file_linux
-  screen_retriever_linux
   url_launcher_linux
   volume_controller
-  window_manager
+  media_kit_video
   window_to_front
 )
 
@@ -26,7 +24,6 @@ list(APPEND FLUTTER_FFI_PLUGIN_LIST
   flutter_discord_rpc
   jni
   libtorrent_flutter
-  rhttp
 )
 
 set(PLUGIN_BUNDLED_LIBRARIES)

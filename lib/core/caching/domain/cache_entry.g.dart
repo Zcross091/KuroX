@@ -7,7 +7,7 @@ part of 'cache_entry.dart';
 // **************************************************************************
 
 // coverage:ignore-file
-// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types
+// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types, experimental_member_use
 
 extension GetCacheEntryCollection on Isar {
   IsarCollection<CacheEntry> get cacheEntrys => this.collection();
@@ -22,16 +22,27 @@ const CacheEntrySchema = CollectionSchema(
       name: r'bodyBytes',
       type: IsarType.longList,
     ),
-    r'etag': PropertySchema(id: 1, name: r'etag', type: IsarType.string),
-    r'expiry': PropertySchema(id: 2, name: r'expiry', type: IsarType.dateTime),
-    r'key': PropertySchema(id: 3, name: r'key', type: IsarType.string),
+    r'etag': PropertySchema(
+      id: 1,
+      name: r'etag',
+      type: IsarType.string,
+    ),
+    r'expiry': PropertySchema(
+      id: 2,
+      name: r'expiry',
+      type: IsarType.dateTime,
+    ),
+    r'key': PropertySchema(
+      id: 3,
+      name: r'key',
+      type: IsarType.string,
+    ),
     r'lastModified': PropertySchema(
       id: 4,
       name: r'lastModified',
       type: IsarType.string,
-    ),
+    )
   },
-
   estimateSize: _cacheEntryEstimateSize,
   serialize: _cacheEntrySerialize,
   deserialize: _cacheEntryDeserialize,
@@ -48,17 +59,16 @@ const CacheEntrySchema = CollectionSchema(
           name: r'key',
           type: IndexType.hash,
           caseSensitive: true,
-        ),
+        )
       ],
-    ),
+    )
   },
   links: {},
   embeddedSchemas: {},
-
   getId: _cacheEntryGetId,
   getLinks: _cacheEntryGetLinks,
   attach: _cacheEntryAttach,
-  version: '3.3.0',
+  version: '3.4.1',
 );
 
 int _cacheEntryEstimateSize(
@@ -214,7 +224,10 @@ extension CacheEntryQueryWhere
     on QueryBuilder<CacheEntry, CacheEntry, QWhereClause> {
   QueryBuilder<CacheEntry, CacheEntry, QAfterWhereClause> idEqualTo(Id id) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IdWhereClause.between(lower: id, upper: id));
+      return query.addWhereClause(IdWhereClause.between(
+        lower: id,
+        upper: id,
+      ));
     });
   }
 
@@ -240,10 +253,8 @@ extension CacheEntryQueryWhere
     });
   }
 
-  QueryBuilder<CacheEntry, CacheEntry, QAfterWhereClause> idGreaterThan(
-    Id id, {
-    bool include = false,
-  }) {
+  QueryBuilder<CacheEntry, CacheEntry, QAfterWhereClause> idGreaterThan(Id id,
+      {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
         IdWhereClause.greaterThan(lower: id, includeLower: include),
@@ -251,10 +262,8 @@ extension CacheEntryQueryWhere
     });
   }
 
-  QueryBuilder<CacheEntry, CacheEntry, QAfterWhereClause> idLessThan(
-    Id id, {
-    bool include = false,
-  }) {
+  QueryBuilder<CacheEntry, CacheEntry, QAfterWhereClause> idLessThan(Id id,
+      {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
         IdWhereClause.lessThan(upper: id, includeUpper: include),
@@ -269,67 +278,56 @@ extension CacheEntryQueryWhere
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(
-        IdWhereClause.between(
-          lower: lowerId,
-          includeLower: includeLower,
-          upper: upperId,
-          includeUpper: includeUpper,
-        ),
-      );
+      return query.addWhereClause(IdWhereClause.between(
+        lower: lowerId,
+        includeLower: includeLower,
+        upper: upperId,
+        includeUpper: includeUpper,
+      ));
     });
   }
 
   QueryBuilder<CacheEntry, CacheEntry, QAfterWhereClause> keyEqualTo(
-    String key,
-  ) {
+      String key) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(
-        IndexWhereClause.equalTo(indexName: r'key', value: [key]),
-      );
+      return query.addWhereClause(IndexWhereClause.equalTo(
+        indexName: r'key',
+        value: [key],
+      ));
     });
   }
 
   QueryBuilder<CacheEntry, CacheEntry, QAfterWhereClause> keyNotEqualTo(
-    String key,
-  ) {
+      String key) {
     return QueryBuilder.apply(this, (query) {
       if (query.whereSort == Sort.asc) {
         return query
-            .addWhereClause(
-              IndexWhereClause.between(
-                indexName: r'key',
-                lower: [],
-                upper: [key],
-                includeUpper: false,
-              ),
-            )
-            .addWhereClause(
-              IndexWhereClause.between(
-                indexName: r'key',
-                lower: [key],
-                includeLower: false,
-                upper: [],
-              ),
-            );
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'key',
+              lower: [],
+              upper: [key],
+              includeUpper: false,
+            ))
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'key',
+              lower: [key],
+              includeLower: false,
+              upper: [],
+            ));
       } else {
         return query
-            .addWhereClause(
-              IndexWhereClause.between(
-                indexName: r'key',
-                lower: [key],
-                includeLower: false,
-                upper: [],
-              ),
-            )
-            .addWhereClause(
-              IndexWhereClause.between(
-                indexName: r'key',
-                lower: [],
-                upper: [key],
-                includeUpper: false,
-              ),
-            );
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'key',
+              lower: [key],
+              includeLower: false,
+              upper: [],
+            ))
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'key',
+              lower: [],
+              upper: [key],
+              includeUpper: false,
+            ));
       }
     });
   }
@@ -338,97 +336,134 @@ extension CacheEntryQueryWhere
 extension CacheEntryQueryFilter
     on QueryBuilder<CacheEntry, CacheEntry, QFilterCondition> {
   QueryBuilder<CacheEntry, CacheEntry, QAfterFilterCondition>
-  bodyBytesElementEqualTo(int value) {
+      bodyBytesElementEqualTo(int value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(property: r'bodyBytes', value: value),
-      );
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'bodyBytes',
+        value: value,
+      ));
     });
   }
 
   QueryBuilder<CacheEntry, CacheEntry, QAfterFilterCondition>
-  bodyBytesElementGreaterThan(int value, {bool include = false}) {
+      bodyBytesElementGreaterThan(
+    int value, {
+    bool include = false,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(
-          include: include,
-          property: r'bodyBytes',
-          value: value,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'bodyBytes',
+        value: value,
+      ));
     });
   }
 
   QueryBuilder<CacheEntry, CacheEntry, QAfterFilterCondition>
-  bodyBytesElementLessThan(int value, {bool include = false}) {
+      bodyBytesElementLessThan(
+    int value, {
+    bool include = false,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.lessThan(
-          include: include,
-          property: r'bodyBytes',
-          value: value,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'bodyBytes',
+        value: value,
+      ));
     });
   }
 
   QueryBuilder<CacheEntry, CacheEntry, QAfterFilterCondition>
-  bodyBytesElementBetween(
+      bodyBytesElementBetween(
     int lower,
     int upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.between(
-          property: r'bodyBytes',
-          lower: lower,
-          includeLower: includeLower,
-          upper: upper,
-          includeUpper: includeUpper,
-        ),
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'bodyBytes',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<CacheEntry, CacheEntry, QAfterFilterCondition>
+      bodyBytesLengthEqualTo(int length) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'bodyBytes',
+        length,
+        true,
+        length,
+        true,
       );
     });
   }
 
   QueryBuilder<CacheEntry, CacheEntry, QAfterFilterCondition>
-  bodyBytesLengthEqualTo(int length) {
+      bodyBytesIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.listLength(r'bodyBytes', length, true, length, true);
+      return query.listLength(
+        r'bodyBytes',
+        0,
+        true,
+        0,
+        true,
+      );
     });
   }
 
   QueryBuilder<CacheEntry, CacheEntry, QAfterFilterCondition>
-  bodyBytesIsEmpty() {
+      bodyBytesIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.listLength(r'bodyBytes', 0, true, 0, true);
+      return query.listLength(
+        r'bodyBytes',
+        0,
+        false,
+        999999,
+        true,
+      );
     });
   }
 
   QueryBuilder<CacheEntry, CacheEntry, QAfterFilterCondition>
-  bodyBytesIsNotEmpty() {
+      bodyBytesLengthLessThan(
+    int length, {
+    bool include = false,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.listLength(r'bodyBytes', 0, false, 999999, true);
+      return query.listLength(
+        r'bodyBytes',
+        0,
+        true,
+        length,
+        include,
+      );
     });
   }
 
   QueryBuilder<CacheEntry, CacheEntry, QAfterFilterCondition>
-  bodyBytesLengthLessThan(int length, {bool include = false}) {
+      bodyBytesLengthGreaterThan(
+    int length, {
+    bool include = false,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.listLength(r'bodyBytes', 0, true, length, include);
+      return query.listLength(
+        r'bodyBytes',
+        length,
+        include,
+        999999,
+        true,
+      );
     });
   }
 
   QueryBuilder<CacheEntry, CacheEntry, QAfterFilterCondition>
-  bodyBytesLengthGreaterThan(int length, {bool include = false}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.listLength(r'bodyBytes', length, include, 999999, true);
-    });
-  }
-
-  QueryBuilder<CacheEntry, CacheEntry, QAfterFilterCondition>
-  bodyBytesLengthBetween(
+      bodyBytesLengthBetween(
     int lower,
     int upper, {
     bool includeLower = true,
@@ -447,17 +482,17 @@ extension CacheEntryQueryFilter
 
   QueryBuilder<CacheEntry, CacheEntry, QAfterFilterCondition> etagIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        const FilterCondition.isNull(property: r'etag'),
-      );
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'etag',
+      ));
     });
   }
 
   QueryBuilder<CacheEntry, CacheEntry, QAfterFilterCondition> etagIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        const FilterCondition.isNotNull(property: r'etag'),
-      );
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'etag',
+      ));
     });
   }
 
@@ -466,13 +501,11 @@ extension CacheEntryQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(
-          property: r'etag',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'etag',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
@@ -482,14 +515,12 @@ extension CacheEntryQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(
-          include: include,
-          property: r'etag',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'etag',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
@@ -499,14 +530,12 @@ extension CacheEntryQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.lessThan(
-          include: include,
-          property: r'etag',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'etag',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
@@ -518,16 +547,14 @@ extension CacheEntryQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.between(
-          property: r'etag',
-          lower: lower,
-          includeLower: includeLower,
-          upper: upper,
-          includeUpper: includeUpper,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'etag',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
@@ -536,13 +563,11 @@ extension CacheEntryQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.startsWith(
-          property: r'etag',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'etag',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
@@ -551,69 +576,63 @@ extension CacheEntryQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.endsWith(
-          property: r'etag',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'etag',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<CacheEntry, CacheEntry, QAfterFilterCondition> etagContains(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+      String value,
+      {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.contains(
-          property: r'etag',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'etag',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<CacheEntry, CacheEntry, QAfterFilterCondition> etagMatches(
-    String pattern, {
-    bool caseSensitive = true,
-  }) {
+      String pattern,
+      {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.matches(
-          property: r'etag',
-          wildcard: pattern,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'etag',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<CacheEntry, CacheEntry, QAfterFilterCondition> etagIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(property: r'etag', value: ''),
-      );
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'etag',
+        value: '',
+      ));
     });
   }
 
   QueryBuilder<CacheEntry, CacheEntry, QAfterFilterCondition> etagIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(property: r'etag', value: ''),
-      );
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'etag',
+        value: '',
+      ));
     });
   }
 
   QueryBuilder<CacheEntry, CacheEntry, QAfterFilterCondition> expiryEqualTo(
-    DateTime value,
-  ) {
+      DateTime value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(property: r'expiry', value: value),
-      );
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'expiry',
+        value: value,
+      ));
     });
   }
 
@@ -622,13 +641,11 @@ extension CacheEntryQueryFilter
     bool include = false,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(
-          include: include,
-          property: r'expiry',
-          value: value,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'expiry',
+        value: value,
+      ));
     });
   }
 
@@ -637,13 +654,11 @@ extension CacheEntryQueryFilter
     bool include = false,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.lessThan(
-          include: include,
-          property: r'expiry',
-          value: value,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'expiry',
+        value: value,
+      ));
     });
   }
 
@@ -654,25 +669,23 @@ extension CacheEntryQueryFilter
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.between(
-          property: r'expiry',
-          lower: lower,
-          includeLower: includeLower,
-          upper: upper,
-          includeUpper: includeUpper,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'expiry',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
     });
   }
 
   QueryBuilder<CacheEntry, CacheEntry, QAfterFilterCondition> idEqualTo(
-    Id value,
-  ) {
+      Id value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(property: r'id', value: value),
-      );
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'id',
+        value: value,
+      ));
     });
   }
 
@@ -681,13 +694,11 @@ extension CacheEntryQueryFilter
     bool include = false,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(
-          include: include,
-          property: r'id',
-          value: value,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'id',
+        value: value,
+      ));
     });
   }
 
@@ -696,13 +707,11 @@ extension CacheEntryQueryFilter
     bool include = false,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.lessThan(
-          include: include,
-          property: r'id',
-          value: value,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'id',
+        value: value,
+      ));
     });
   }
 
@@ -713,15 +722,13 @@ extension CacheEntryQueryFilter
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.between(
-          property: r'id',
-          lower: lower,
-          includeLower: includeLower,
-          upper: upper,
-          includeUpper: includeUpper,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'id',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
     });
   }
 
@@ -730,13 +737,11 @@ extension CacheEntryQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(
-          property: r'key',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'key',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
@@ -746,14 +751,12 @@ extension CacheEntryQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(
-          include: include,
-          property: r'key',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'key',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
@@ -763,14 +766,12 @@ extension CacheEntryQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.lessThan(
-          include: include,
-          property: r'key',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'key',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
@@ -782,16 +783,14 @@ extension CacheEntryQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.between(
-          property: r'key',
-          lower: lower,
-          includeLower: includeLower,
-          upper: upper,
-          includeUpper: includeUpper,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'key',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
@@ -800,13 +799,11 @@ extension CacheEntryQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.startsWith(
-          property: r'key',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'key',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
@@ -815,131 +812,122 @@ extension CacheEntryQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.endsWith(
-          property: r'key',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'key',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<CacheEntry, CacheEntry, QAfterFilterCondition> keyContains(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+      String value,
+      {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.contains(
-          property: r'key',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'key',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<CacheEntry, CacheEntry, QAfterFilterCondition> keyMatches(
-    String pattern, {
-    bool caseSensitive = true,
-  }) {
+      String pattern,
+      {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.matches(
-          property: r'key',
-          wildcard: pattern,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'key',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<CacheEntry, CacheEntry, QAfterFilterCondition> keyIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(property: r'key', value: ''),
-      );
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'key',
+        value: '',
+      ));
     });
   }
 
   QueryBuilder<CacheEntry, CacheEntry, QAfterFilterCondition> keyIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(property: r'key', value: ''),
-      );
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'key',
+        value: '',
+      ));
     });
   }
 
   QueryBuilder<CacheEntry, CacheEntry, QAfterFilterCondition>
-  lastModifiedIsNull() {
+      lastModifiedIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        const FilterCondition.isNull(property: r'lastModified'),
-      );
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'lastModified',
+      ));
     });
   }
 
   QueryBuilder<CacheEntry, CacheEntry, QAfterFilterCondition>
-  lastModifiedIsNotNull() {
+      lastModifiedIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        const FilterCondition.isNotNull(property: r'lastModified'),
-      );
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'lastModified',
+      ));
     });
   }
 
   QueryBuilder<CacheEntry, CacheEntry, QAfterFilterCondition>
-  lastModifiedEqualTo(String? value, {bool caseSensitive = true}) {
+      lastModifiedEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(
-          property: r'lastModified',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'lastModified',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<CacheEntry, CacheEntry, QAfterFilterCondition>
-  lastModifiedGreaterThan(
+      lastModifiedGreaterThan(
     String? value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(
-          include: include,
-          property: r'lastModified',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'lastModified',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<CacheEntry, CacheEntry, QAfterFilterCondition>
-  lastModifiedLessThan(
+      lastModifiedLessThan(
     String? value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.lessThan(
-          include: include,
-          property: r'lastModified',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'lastModified',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<CacheEntry, CacheEntry, QAfterFilterCondition>
-  lastModifiedBetween(
+      lastModifiedBetween(
     String? lower,
     String? upper, {
     bool includeLower = true,
@@ -947,86 +935,84 @@ extension CacheEntryQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.between(
-          property: r'lastModified',
-          lower: lower,
-          includeLower: includeLower,
-          upper: upper,
-          includeUpper: includeUpper,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'lastModified',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<CacheEntry, CacheEntry, QAfterFilterCondition>
-  lastModifiedStartsWith(String value, {bool caseSensitive = true}) {
+      lastModifiedStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.startsWith(
-          property: r'lastModified',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'lastModified',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<CacheEntry, CacheEntry, QAfterFilterCondition>
-  lastModifiedEndsWith(String value, {bool caseSensitive = true}) {
+      lastModifiedEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.endsWith(
-          property: r'lastModified',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'lastModified',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<CacheEntry, CacheEntry, QAfterFilterCondition>
-  lastModifiedContains(String value, {bool caseSensitive = true}) {
+      lastModifiedContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.contains(
-          property: r'lastModified',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'lastModified',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<CacheEntry, CacheEntry, QAfterFilterCondition>
-  lastModifiedMatches(String pattern, {bool caseSensitive = true}) {
+      lastModifiedMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.matches(
-          property: r'lastModified',
-          wildcard: pattern,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'lastModified',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<CacheEntry, CacheEntry, QAfterFilterCondition>
-  lastModifiedIsEmpty() {
+      lastModifiedIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(property: r'lastModified', value: ''),
-      );
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'lastModified',
+        value: '',
+      ));
     });
   }
 
   QueryBuilder<CacheEntry, CacheEntry, QAfterFilterCondition>
-  lastModifiedIsNotEmpty() {
+      lastModifiedIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(property: r'lastModified', value: ''),
-      );
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'lastModified',
+        value: '',
+      ));
     });
   }
 }
@@ -1159,9 +1145,8 @@ extension CacheEntryQueryWhereDistinct
     });
   }
 
-  QueryBuilder<CacheEntry, CacheEntry, QDistinct> distinctByEtag({
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<CacheEntry, CacheEntry, QDistinct> distinctByEtag(
+      {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'etag', caseSensitive: caseSensitive);
     });
@@ -1173,17 +1158,15 @@ extension CacheEntryQueryWhereDistinct
     });
   }
 
-  QueryBuilder<CacheEntry, CacheEntry, QDistinct> distinctByKey({
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<CacheEntry, CacheEntry, QDistinct> distinctByKey(
+      {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'key', caseSensitive: caseSensitive);
     });
   }
 
-  QueryBuilder<CacheEntry, CacheEntry, QDistinct> distinctByLastModified({
-    bool caseSensitive = true,
-  }) {
+  QueryBuilder<CacheEntry, CacheEntry, QDistinct> distinctByLastModified(
+      {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'lastModified', caseSensitive: caseSensitive);
     });

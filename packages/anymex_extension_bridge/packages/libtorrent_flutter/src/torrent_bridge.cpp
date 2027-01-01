@@ -2041,7 +2041,8 @@ TORRENT_API void lt_poll_alerts(lt_session_t session,
 
 TORRENT_API lt_torrent_id lt_add_magnet(lt_session_t session,
                                         const char* uri, const char* path,
-                                        int stream_only) {
+                                        int stream_only,
+                                        int sequential_download) {
     if (!session || !uri || !path) { set_err("null arg"); return -1; }
     auto* sw = to_sw(session);
     try {
@@ -2078,6 +2079,11 @@ TORRENT_API lt_torrent_id lt_add_magnet(lt_session_t session,
 
         lt::torrent_handle h = sw->session.add_torrent(std::move(atp), ec);
         if (ec) { set_err(ec.message()); return -1; }
+        
+        if (sequential_download) {
+            h.set_sequential_download(true);
+        }
+        
         h.resume();
 
         int64_t id = sw->next_id.fetch_add(1);
@@ -2092,7 +2098,8 @@ TORRENT_API lt_torrent_id lt_add_magnet(lt_session_t session,
 
 TORRENT_API lt_torrent_id lt_add_torrent_file(lt_session_t session,
                                               const char* fp, const char* path,
-                                              int stream_only) {
+                                              int stream_only,
+                                              int sequential_download) {
     if (!session || !fp || !path) { set_err("null arg"); return -1; }
     auto* sw = to_sw(session);
     try {
@@ -2121,6 +2128,11 @@ TORRENT_API lt_torrent_id lt_add_torrent_file(lt_session_t session,
 
         lt::torrent_handle h = sw->session.add_torrent(std::move(atp), ec);
         if (ec) { set_err(ec.message()); return -1; }
+        
+        if (sequential_download) {
+            h.set_sequential_download(true);
+        }
+        
         h.resume();
 
         int64_t id = sw->next_id.fetch_add(1);
@@ -2171,6 +2183,17 @@ TORRENT_API void lt_recheck_torrent(lt_session_t session, lt_torrent_id id) {
     auto it = sw->handles.find(id);
     if (it != sw->handles.end() && it->second.is_valid())
         try { it->second.force_recheck(); } catch (...) {}
+}
+
+TORRENT_API void lt_set_sequential_download(lt_session_t session,
+                                            lt_torrent_id id,
+                                            int sequential_download) {
+    if (!session) return;
+    auto* sw = to_sw(session);
+    std::lock_guard<std::mutex> lk(sw->mu);
+    auto it = sw->handles.find(id);
+    if (it != sw->handles.end() && it->second.is_valid())
+        try { it->second.set_sequential_download(sequential_download != 0); } catch (...) {}
 }
 
 // ── status queries ──────────────────────────────────────────────────────────────

@@ -338,27 +338,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get reorder => '重新排序';
 
   @override
-  String get accountFallback => '帳號';
-
-  @override
-  String get switchAccount => '切換';
-
-  @override
-  String couldNotObtainToken(String provider) {
-    return '無法取得 $provider 的存取權杖。';
-  }
-
-  @override
-  String commentingAs(String provider) {
-    return '以 $provider 身分留言';
-  }
-
-  @override
-  String episodeShort(String episode) {
-    return '第 $episode 集';
-  }
-
-  @override
   String get noActiveSectionsOrSources => '沒有啟用的區段或來源';
 
   @override
@@ -413,7 +392,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get selectSourceOrExtension => '選擇來源 / 擴充功能';
 
   @override
-  String get cloudflareProtectionDetected => '此來源偵測到 Cloudflare 保護。請完成驗證挑戰以載入內容。';
+  String get cloudflareProtectionDetected =>
+      '此來源偵測到 Cloudflare 保護。請完成驗證挑戰以載入內容。';
 
   @override
   String get noBaseUrlToSolveCloudflare => '找不到可用於解決 Cloudflare 的基礎網址。';
@@ -653,10 +633,32 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get accountFallback => '帳號';
+
+  @override
+  String get switchAccount => '切換';
+
+  @override
+  String couldNotObtainToken(String provider) {
+    return '無法取得 $provider 的存取權杖。';
+  }
+
+  @override
+  String commentingAs(String provider) {
+    return '以 $provider 身分留言';
+  }
+
+  @override
+  String episodeShort(String episode) {
+    return '第 $episode 集';
+  }
+
+  @override
   String get githubStarDialogTitle => '喜歡 KuroX 嗎？';
 
   @override
-  String get githubStarDialogBody => 'KuroX 免費、無廣告且開源。到 GitHub 點顆星只需 5 秒，就能幫助更多動畫迷發現這個應用程式，這對獨立專案是最大的支持。\n\n感謝你支持 KuroX！❤️';
+  String get githubStarDialogBody =>
+      'KuroX 免費、無廣告且開源。到 GitHub 點顆星只需 5 秒，就能幫助更多動畫迷發現這個應用程式，這對獨立專案是最大的支持。\n\n感謝你支持 KuroX！❤️';
 
   @override
   String get githubStarBannerTitle => '喜歡 KuroX 嗎？到 GitHub 點顆星！';
@@ -665,7 +667,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get githubStarBannerSubtitle => '免費開源 — 點顆星只需 5 秒';
 
   @override
-  String get githubStarBannerBody => '點顆星能幫助更多動畫迷發現 KuroX，也能激勵我們持續開發。已經點過星或想一起聊天嗎？歡迎加入 Discord！❤️';
+  String get githubStarBannerBody =>
+      '點顆星能幫助更多動畫迷發現 KuroX，也能激勵我們持續開發。已經點過星或想一起聊天嗎？歡迎加入 Discord！❤️';
 
   @override
   String get githubStarAction => '到 GitHub 點星';

@@ -7,7 +7,7 @@ part of 'isar_tracker_link.dart';
 // **************************************************************************
 
 // coverage:ignore-file
-// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types
+// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types, experimental_member_use
 
 extension GetIsarTrackerLinkCollection on Isar {
   IsarCollection<IsarTrackerLink> get isarTrackerLinks => this.collection();
@@ -21,16 +21,14 @@ const IsarTrackerLinkSchema = CollectionSchema(
       id: 0,
       name: r'mappings',
       type: IsarType.objectList,
-
       target: r'TrackerMapping',
     ),
     r'primaryMediaId': PropertySchema(
       id: 1,
       name: r'primaryMediaId',
       type: IsarType.string,
-    ),
+    )
   },
-
   estimateSize: _isarTrackerLinkEstimateSize,
   serialize: _isarTrackerLinkSerialize,
   deserialize: _isarTrackerLinkDeserialize,
@@ -47,17 +45,16 @@ const IsarTrackerLinkSchema = CollectionSchema(
           name: r'primaryMediaId',
           type: IndexType.hash,
           caseSensitive: true,
-        ),
+        )
       ],
-    ),
+    )
   },
   links: {},
   embeddedSchemas: {r'TrackerMapping': TrackerMappingSchema},
-
   getId: _isarTrackerLinkGetId,
   getLinks: _isarTrackerLinkGetLinks,
   attach: _isarTrackerLinkAttach,
-  version: '3.3.0',
+  version: '3.4.1',
 );
 
 int _isarTrackerLinkEstimateSize(
@@ -71,11 +68,8 @@ int _isarTrackerLinkEstimateSize(
     final offsets = allOffsets[TrackerMapping]!;
     for (var i = 0; i < object.mappings.length; i++) {
       final value = object.mappings[i];
-      bytesCount += TrackerMappingSchema.estimateSize(
-        value,
-        offsets,
-        allOffsets,
-      );
+      bytesCount +=
+          TrackerMappingSchema.estimateSize(value, offsets, allOffsets);
     }
   }
   bytesCount += 3 + object.primaryMediaId.length * 3;
@@ -105,8 +99,7 @@ IsarTrackerLink _isarTrackerLinkDeserialize(
 ) {
   final object = IsarTrackerLink();
   object.id = id;
-  object.mappings =
-      reader.readObjectList<TrackerMapping>(
+  object.mappings = reader.readObjectList<TrackerMapping>(
         offsets[0],
         TrackerMappingSchema.deserialize,
         allOffsets,
@@ -126,13 +119,12 @@ P _isarTrackerLinkDeserializeProp<P>(
   switch (propertyId) {
     case 0:
       return (reader.readObjectList<TrackerMapping>(
-                offset,
-                TrackerMappingSchema.deserialize,
-                allOffsets,
-                TrackerMapping(),
-              ) ??
-              [])
-          as P;
+            offset,
+            TrackerMappingSchema.deserialize,
+            allOffsets,
+            TrackerMapping(),
+          ) ??
+          []) as P;
     case 1:
       return (reader.readString(offset)) as P;
     default:
@@ -149,10 +141,7 @@ List<IsarLinkBase<dynamic>> _isarTrackerLinkGetLinks(IsarTrackerLink object) {
 }
 
 void _isarTrackerLinkAttach(
-  IsarCollection<dynamic> col,
-  Id id,
-  IsarTrackerLink object,
-) {
+    IsarCollection<dynamic> col, Id id, IsarTrackerLink object) {
   object.id = id;
 }
 
@@ -174,15 +163,13 @@ extension IsarTrackerLinkByIndex on IsarCollection<IsarTrackerLink> {
   }
 
   Future<List<IsarTrackerLink?>> getAllByPrimaryMediaId(
-    List<String> primaryMediaIdValues,
-  ) {
+      List<String> primaryMediaIdValues) {
     final values = primaryMediaIdValues.map((e) => [e]).toList();
     return getAllByIndex(r'primaryMediaId', values);
   }
 
   List<IsarTrackerLink?> getAllByPrimaryMediaIdSync(
-    List<String> primaryMediaIdValues,
-  ) {
+      List<String> primaryMediaIdValues) {
     final values = primaryMediaIdValues.map((e) => [e]).toList();
     return getAllByIndexSync(r'primaryMediaId', values);
   }
@@ -209,10 +196,8 @@ extension IsarTrackerLinkByIndex on IsarCollection<IsarTrackerLink> {
     return putAllByIndex(r'primaryMediaId', objects);
   }
 
-  List<Id> putAllByPrimaryMediaIdSync(
-    List<IsarTrackerLink> objects, {
-    bool saveLinks = true,
-  }) {
+  List<Id> putAllByPrimaryMediaIdSync(List<IsarTrackerLink> objects,
+      {bool saveLinks = true}) {
     return putAllByIndexSync(r'primaryMediaId', objects, saveLinks: saveLinks);
   }
 }
@@ -229,15 +214,17 @@ extension IsarTrackerLinkQueryWhereSort
 extension IsarTrackerLinkQueryWhere
     on QueryBuilder<IsarTrackerLink, IsarTrackerLink, QWhereClause> {
   QueryBuilder<IsarTrackerLink, IsarTrackerLink, QAfterWhereClause> idEqualTo(
-    Id id,
-  ) {
+      Id id) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IdWhereClause.between(lower: id, upper: id));
+      return query.addWhereClause(IdWhereClause.between(
+        lower: id,
+        upper: id,
+      ));
     });
   }
 
   QueryBuilder<IsarTrackerLink, IsarTrackerLink, QAfterWhereClause>
-  idNotEqualTo(Id id) {
+      idNotEqualTo(Id id) {
     return QueryBuilder.apply(this, (query) {
       if (query.whereSort == Sort.asc) {
         return query
@@ -260,7 +247,7 @@ extension IsarTrackerLinkQueryWhere
   }
 
   QueryBuilder<IsarTrackerLink, IsarTrackerLink, QAfterWhereClause>
-  idGreaterThan(Id id, {bool include = false}) {
+      idGreaterThan(Id id, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
         IdWhereClause.greaterThan(lower: id, includeLower: include),
@@ -269,9 +256,8 @@ extension IsarTrackerLinkQueryWhere
   }
 
   QueryBuilder<IsarTrackerLink, IsarTrackerLink, QAfterWhereClause> idLessThan(
-    Id id, {
-    bool include = false,
-  }) {
+      Id id,
+      {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
         IdWhereClause.lessThan(upper: id, includeUpper: include),
@@ -286,68 +272,56 @@ extension IsarTrackerLinkQueryWhere
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(
-        IdWhereClause.between(
-          lower: lowerId,
-          includeLower: includeLower,
-          upper: upperId,
-          includeUpper: includeUpper,
-        ),
-      );
+      return query.addWhereClause(IdWhereClause.between(
+        lower: lowerId,
+        includeLower: includeLower,
+        upper: upperId,
+        includeUpper: includeUpper,
+      ));
     });
   }
 
   QueryBuilder<IsarTrackerLink, IsarTrackerLink, QAfterWhereClause>
-  primaryMediaIdEqualTo(String primaryMediaId) {
+      primaryMediaIdEqualTo(String primaryMediaId) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(
-        IndexWhereClause.equalTo(
-          indexName: r'primaryMediaId',
-          value: [primaryMediaId],
-        ),
-      );
+      return query.addWhereClause(IndexWhereClause.equalTo(
+        indexName: r'primaryMediaId',
+        value: [primaryMediaId],
+      ));
     });
   }
 
   QueryBuilder<IsarTrackerLink, IsarTrackerLink, QAfterWhereClause>
-  primaryMediaIdNotEqualTo(String primaryMediaId) {
+      primaryMediaIdNotEqualTo(String primaryMediaId) {
     return QueryBuilder.apply(this, (query) {
       if (query.whereSort == Sort.asc) {
         return query
-            .addWhereClause(
-              IndexWhereClause.between(
-                indexName: r'primaryMediaId',
-                lower: [],
-                upper: [primaryMediaId],
-                includeUpper: false,
-              ),
-            )
-            .addWhereClause(
-              IndexWhereClause.between(
-                indexName: r'primaryMediaId',
-                lower: [primaryMediaId],
-                includeLower: false,
-                upper: [],
-              ),
-            );
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'primaryMediaId',
+              lower: [],
+              upper: [primaryMediaId],
+              includeUpper: false,
+            ))
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'primaryMediaId',
+              lower: [primaryMediaId],
+              includeLower: false,
+              upper: [],
+            ));
       } else {
         return query
-            .addWhereClause(
-              IndexWhereClause.between(
-                indexName: r'primaryMediaId',
-                lower: [primaryMediaId],
-                includeLower: false,
-                upper: [],
-              ),
-            )
-            .addWhereClause(
-              IndexWhereClause.between(
-                indexName: r'primaryMediaId',
-                lower: [],
-                upper: [primaryMediaId],
-                includeUpper: false,
-              ),
-            );
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'primaryMediaId',
+              lower: [primaryMediaId],
+              includeLower: false,
+              upper: [],
+            ))
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'primaryMediaId',
+              lower: [],
+              upper: [primaryMediaId],
+              includeUpper: false,
+            ));
       }
     });
   }
@@ -356,97 +330,134 @@ extension IsarTrackerLinkQueryWhere
 extension IsarTrackerLinkQueryFilter
     on QueryBuilder<IsarTrackerLink, IsarTrackerLink, QFilterCondition> {
   QueryBuilder<IsarTrackerLink, IsarTrackerLink, QAfterFilterCondition>
-  idEqualTo(Id value) {
+      idEqualTo(Id value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(property: r'id', value: value),
-      );
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'id',
+        value: value,
+      ));
     });
   }
 
   QueryBuilder<IsarTrackerLink, IsarTrackerLink, QAfterFilterCondition>
-  idGreaterThan(Id value, {bool include = false}) {
+      idGreaterThan(
+    Id value, {
+    bool include = false,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(
-          include: include,
-          property: r'id',
-          value: value,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'id',
+        value: value,
+      ));
     });
   }
 
   QueryBuilder<IsarTrackerLink, IsarTrackerLink, QAfterFilterCondition>
-  idLessThan(Id value, {bool include = false}) {
+      idLessThan(
+    Id value, {
+    bool include = false,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.lessThan(
-          include: include,
-          property: r'id',
-          value: value,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'id',
+        value: value,
+      ));
     });
   }
 
   QueryBuilder<IsarTrackerLink, IsarTrackerLink, QAfterFilterCondition>
-  idBetween(
+      idBetween(
     Id lower,
     Id upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.between(
-          property: r'id',
-          lower: lower,
-          includeLower: includeLower,
-          upper: upper,
-          includeUpper: includeUpper,
-        ),
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'id',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<IsarTrackerLink, IsarTrackerLink, QAfterFilterCondition>
+      mappingsLengthEqualTo(int length) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'mappings',
+        length,
+        true,
+        length,
+        true,
       );
     });
   }
 
   QueryBuilder<IsarTrackerLink, IsarTrackerLink, QAfterFilterCondition>
-  mappingsLengthEqualTo(int length) {
+      mappingsIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.listLength(r'mappings', length, true, length, true);
+      return query.listLength(
+        r'mappings',
+        0,
+        true,
+        0,
+        true,
+      );
     });
   }
 
   QueryBuilder<IsarTrackerLink, IsarTrackerLink, QAfterFilterCondition>
-  mappingsIsEmpty() {
+      mappingsIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.listLength(r'mappings', 0, true, 0, true);
+      return query.listLength(
+        r'mappings',
+        0,
+        false,
+        999999,
+        true,
+      );
     });
   }
 
   QueryBuilder<IsarTrackerLink, IsarTrackerLink, QAfterFilterCondition>
-  mappingsIsNotEmpty() {
+      mappingsLengthLessThan(
+    int length, {
+    bool include = false,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.listLength(r'mappings', 0, false, 999999, true);
+      return query.listLength(
+        r'mappings',
+        0,
+        true,
+        length,
+        include,
+      );
     });
   }
 
   QueryBuilder<IsarTrackerLink, IsarTrackerLink, QAfterFilterCondition>
-  mappingsLengthLessThan(int length, {bool include = false}) {
+      mappingsLengthGreaterThan(
+    int length, {
+    bool include = false,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.listLength(r'mappings', 0, true, length, include);
+      return query.listLength(
+        r'mappings',
+        length,
+        include,
+        999999,
+        true,
+      );
     });
   }
 
   QueryBuilder<IsarTrackerLink, IsarTrackerLink, QAfterFilterCondition>
-  mappingsLengthGreaterThan(int length, {bool include = false}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.listLength(r'mappings', length, include, 999999, true);
-    });
-  }
-
-  QueryBuilder<IsarTrackerLink, IsarTrackerLink, QAfterFilterCondition>
-  mappingsLengthBetween(
+      mappingsLengthBetween(
     int lower,
     int upper, {
     bool includeLower = true,
@@ -464,56 +475,53 @@ extension IsarTrackerLinkQueryFilter
   }
 
   QueryBuilder<IsarTrackerLink, IsarTrackerLink, QAfterFilterCondition>
-  primaryMediaIdEqualTo(String value, {bool caseSensitive = true}) {
+      primaryMediaIdEqualTo(
+    String value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(
-          property: r'primaryMediaId',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'primaryMediaId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<IsarTrackerLink, IsarTrackerLink, QAfterFilterCondition>
-  primaryMediaIdGreaterThan(
+      primaryMediaIdGreaterThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(
-          include: include,
-          property: r'primaryMediaId',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'primaryMediaId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<IsarTrackerLink, IsarTrackerLink, QAfterFilterCondition>
-  primaryMediaIdLessThan(
+      primaryMediaIdLessThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.lessThan(
-          include: include,
-          property: r'primaryMediaId',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'primaryMediaId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<IsarTrackerLink, IsarTrackerLink, QAfterFilterCondition>
-  primaryMediaIdBetween(
+      primaryMediaIdBetween(
     String lower,
     String upper, {
     bool includeLower = true,
@@ -521,86 +529,84 @@ extension IsarTrackerLinkQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.between(
-          property: r'primaryMediaId',
-          lower: lower,
-          includeLower: includeLower,
-          upper: upper,
-          includeUpper: includeUpper,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'primaryMediaId',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<IsarTrackerLink, IsarTrackerLink, QAfterFilterCondition>
-  primaryMediaIdStartsWith(String value, {bool caseSensitive = true}) {
+      primaryMediaIdStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.startsWith(
-          property: r'primaryMediaId',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'primaryMediaId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<IsarTrackerLink, IsarTrackerLink, QAfterFilterCondition>
-  primaryMediaIdEndsWith(String value, {bool caseSensitive = true}) {
+      primaryMediaIdEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.endsWith(
-          property: r'primaryMediaId',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'primaryMediaId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<IsarTrackerLink, IsarTrackerLink, QAfterFilterCondition>
-  primaryMediaIdContains(String value, {bool caseSensitive = true}) {
+      primaryMediaIdContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.contains(
-          property: r'primaryMediaId',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'primaryMediaId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<IsarTrackerLink, IsarTrackerLink, QAfterFilterCondition>
-  primaryMediaIdMatches(String pattern, {bool caseSensitive = true}) {
+      primaryMediaIdMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.matches(
-          property: r'primaryMediaId',
-          wildcard: pattern,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'primaryMediaId',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<IsarTrackerLink, IsarTrackerLink, QAfterFilterCondition>
-  primaryMediaIdIsEmpty() {
+      primaryMediaIdIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(property: r'primaryMediaId', value: ''),
-      );
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'primaryMediaId',
+        value: '',
+      ));
     });
   }
 
   QueryBuilder<IsarTrackerLink, IsarTrackerLink, QAfterFilterCondition>
-  primaryMediaIdIsNotEmpty() {
+      primaryMediaIdIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(property: r'primaryMediaId', value: ''),
-      );
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'primaryMediaId',
+        value: '',
+      ));
     });
   }
 }
@@ -608,7 +614,7 @@ extension IsarTrackerLinkQueryFilter
 extension IsarTrackerLinkQueryObject
     on QueryBuilder<IsarTrackerLink, IsarTrackerLink, QFilterCondition> {
   QueryBuilder<IsarTrackerLink, IsarTrackerLink, QAfterFilterCondition>
-  mappingsElement(FilterQuery<TrackerMapping> q) {
+      mappingsElement(FilterQuery<TrackerMapping> q) {
     return QueryBuilder.apply(this, (query) {
       return query.object(q, r'mappings');
     });
@@ -621,14 +627,14 @@ extension IsarTrackerLinkQueryLinks
 extension IsarTrackerLinkQuerySortBy
     on QueryBuilder<IsarTrackerLink, IsarTrackerLink, QSortBy> {
   QueryBuilder<IsarTrackerLink, IsarTrackerLink, QAfterSortBy>
-  sortByPrimaryMediaId() {
+      sortByPrimaryMediaId() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'primaryMediaId', Sort.asc);
     });
   }
 
   QueryBuilder<IsarTrackerLink, IsarTrackerLink, QAfterSortBy>
-  sortByPrimaryMediaIdDesc() {
+      sortByPrimaryMediaIdDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'primaryMediaId', Sort.desc);
     });
@@ -650,14 +656,14 @@ extension IsarTrackerLinkQuerySortThenBy
   }
 
   QueryBuilder<IsarTrackerLink, IsarTrackerLink, QAfterSortBy>
-  thenByPrimaryMediaId() {
+      thenByPrimaryMediaId() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'primaryMediaId', Sort.asc);
     });
   }
 
   QueryBuilder<IsarTrackerLink, IsarTrackerLink, QAfterSortBy>
-  thenByPrimaryMediaIdDesc() {
+      thenByPrimaryMediaIdDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'primaryMediaId', Sort.desc);
     });
@@ -667,12 +673,10 @@ extension IsarTrackerLinkQuerySortThenBy
 extension IsarTrackerLinkQueryWhereDistinct
     on QueryBuilder<IsarTrackerLink, IsarTrackerLink, QDistinct> {
   QueryBuilder<IsarTrackerLink, IsarTrackerLink, QDistinct>
-  distinctByPrimaryMediaId({bool caseSensitive = true}) {
+      distinctByPrimaryMediaId({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(
-        r'primaryMediaId',
-        caseSensitive: caseSensitive,
-      );
+      return query.addDistinctBy(r'primaryMediaId',
+          caseSensitive: caseSensitive);
     });
   }
 }
@@ -686,14 +690,14 @@ extension IsarTrackerLinkQueryProperty
   }
 
   QueryBuilder<IsarTrackerLink, List<TrackerMapping>, QQueryOperations>
-  mappingsProperty() {
+      mappingsProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'mappings');
     });
   }
 
   QueryBuilder<IsarTrackerLink, String, QQueryOperations>
-  primaryMediaIdProperty() {
+      primaryMediaIdProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'primaryMediaId');
     });
@@ -705,7 +709,7 @@ extension IsarTrackerLinkQueryProperty
 // **************************************************************************
 
 // coverage:ignore-file
-// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types
+// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types, experimental_member_use
 
 const TrackerMappingSchema = Schema(
   name: r'TrackerMapping',
@@ -725,9 +729,8 @@ const TrackerMappingSchema = Schema(
       id: 2,
       name: r'trackingTitle',
       type: IsarType.string,
-    ),
+    )
   },
-
   estimateSize: _trackerMappingEstimateSize,
   serialize: _trackerMappingSerialize,
   deserialize: _trackerMappingDeserialize,
@@ -806,74 +809,71 @@ P _trackerMappingDeserializeProp<P>(
 extension TrackerMappingQueryFilter
     on QueryBuilder<TrackerMapping, TrackerMapping, QFilterCondition> {
   QueryBuilder<TrackerMapping, TrackerMapping, QAfterFilterCondition>
-  trackerIdIsNull() {
+      trackerIdIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        const FilterCondition.isNull(property: r'trackerId'),
-      );
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'trackerId',
+      ));
     });
   }
 
   QueryBuilder<TrackerMapping, TrackerMapping, QAfterFilterCondition>
-  trackerIdIsNotNull() {
+      trackerIdIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        const FilterCondition.isNotNull(property: r'trackerId'),
-      );
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'trackerId',
+      ));
     });
   }
 
   QueryBuilder<TrackerMapping, TrackerMapping, QAfterFilterCondition>
-  trackerIdEqualTo(String? value, {bool caseSensitive = true}) {
+      trackerIdEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(
-          property: r'trackerId',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'trackerId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<TrackerMapping, TrackerMapping, QAfterFilterCondition>
-  trackerIdGreaterThan(
+      trackerIdGreaterThan(
     String? value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(
-          include: include,
-          property: r'trackerId',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'trackerId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<TrackerMapping, TrackerMapping, QAfterFilterCondition>
-  trackerIdLessThan(
+      trackerIdLessThan(
     String? value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.lessThan(
-          include: include,
-          property: r'trackerId',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'trackerId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<TrackerMapping, TrackerMapping, QAfterFilterCondition>
-  trackerIdBetween(
+      trackerIdBetween(
     String? lower,
     String? upper, {
     bool includeLower = true,
@@ -881,158 +881,153 @@ extension TrackerMappingQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.between(
-          property: r'trackerId',
-          lower: lower,
-          includeLower: includeLower,
-          upper: upper,
-          includeUpper: includeUpper,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'trackerId',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<TrackerMapping, TrackerMapping, QAfterFilterCondition>
-  trackerIdStartsWith(String value, {bool caseSensitive = true}) {
+      trackerIdStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.startsWith(
-          property: r'trackerId',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'trackerId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<TrackerMapping, TrackerMapping, QAfterFilterCondition>
-  trackerIdEndsWith(String value, {bool caseSensitive = true}) {
+      trackerIdEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.endsWith(
-          property: r'trackerId',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'trackerId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<TrackerMapping, TrackerMapping, QAfterFilterCondition>
-  trackerIdContains(String value, {bool caseSensitive = true}) {
+      trackerIdContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.contains(
-          property: r'trackerId',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'trackerId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<TrackerMapping, TrackerMapping, QAfterFilterCondition>
-  trackerIdMatches(String pattern, {bool caseSensitive = true}) {
+      trackerIdMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.matches(
-          property: r'trackerId',
-          wildcard: pattern,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'trackerId',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<TrackerMapping, TrackerMapping, QAfterFilterCondition>
-  trackerIdIsEmpty() {
+      trackerIdIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(property: r'trackerId', value: ''),
-      );
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'trackerId',
+        value: '',
+      ));
     });
   }
 
   QueryBuilder<TrackerMapping, TrackerMapping, QAfterFilterCondition>
-  trackerIdIsNotEmpty() {
+      trackerIdIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(property: r'trackerId', value: ''),
-      );
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'trackerId',
+        value: '',
+      ));
     });
   }
 
   QueryBuilder<TrackerMapping, TrackerMapping, QAfterFilterCondition>
-  trackingIdIsNull() {
+      trackingIdIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        const FilterCondition.isNull(property: r'trackingId'),
-      );
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'trackingId',
+      ));
     });
   }
 
   QueryBuilder<TrackerMapping, TrackerMapping, QAfterFilterCondition>
-  trackingIdIsNotNull() {
+      trackingIdIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        const FilterCondition.isNotNull(property: r'trackingId'),
-      );
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'trackingId',
+      ));
     });
   }
 
   QueryBuilder<TrackerMapping, TrackerMapping, QAfterFilterCondition>
-  trackingIdEqualTo(String? value, {bool caseSensitive = true}) {
+      trackingIdEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(
-          property: r'trackingId',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'trackingId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<TrackerMapping, TrackerMapping, QAfterFilterCondition>
-  trackingIdGreaterThan(
+      trackingIdGreaterThan(
     String? value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(
-          include: include,
-          property: r'trackingId',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'trackingId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<TrackerMapping, TrackerMapping, QAfterFilterCondition>
-  trackingIdLessThan(
+      trackingIdLessThan(
     String? value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.lessThan(
-          include: include,
-          property: r'trackingId',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'trackingId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<TrackerMapping, TrackerMapping, QAfterFilterCondition>
-  trackingIdBetween(
+      trackingIdBetween(
     String? lower,
     String? upper, {
     bool includeLower = true,
@@ -1040,158 +1035,153 @@ extension TrackerMappingQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.between(
-          property: r'trackingId',
-          lower: lower,
-          includeLower: includeLower,
-          upper: upper,
-          includeUpper: includeUpper,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'trackingId',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<TrackerMapping, TrackerMapping, QAfterFilterCondition>
-  trackingIdStartsWith(String value, {bool caseSensitive = true}) {
+      trackingIdStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.startsWith(
-          property: r'trackingId',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'trackingId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<TrackerMapping, TrackerMapping, QAfterFilterCondition>
-  trackingIdEndsWith(String value, {bool caseSensitive = true}) {
+      trackingIdEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.endsWith(
-          property: r'trackingId',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'trackingId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<TrackerMapping, TrackerMapping, QAfterFilterCondition>
-  trackingIdContains(String value, {bool caseSensitive = true}) {
+      trackingIdContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.contains(
-          property: r'trackingId',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'trackingId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<TrackerMapping, TrackerMapping, QAfterFilterCondition>
-  trackingIdMatches(String pattern, {bool caseSensitive = true}) {
+      trackingIdMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.matches(
-          property: r'trackingId',
-          wildcard: pattern,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'trackingId',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<TrackerMapping, TrackerMapping, QAfterFilterCondition>
-  trackingIdIsEmpty() {
+      trackingIdIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(property: r'trackingId', value: ''),
-      );
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'trackingId',
+        value: '',
+      ));
     });
   }
 
   QueryBuilder<TrackerMapping, TrackerMapping, QAfterFilterCondition>
-  trackingIdIsNotEmpty() {
+      trackingIdIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(property: r'trackingId', value: ''),
-      );
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'trackingId',
+        value: '',
+      ));
     });
   }
 
   QueryBuilder<TrackerMapping, TrackerMapping, QAfterFilterCondition>
-  trackingTitleIsNull() {
+      trackingTitleIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        const FilterCondition.isNull(property: r'trackingTitle'),
-      );
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'trackingTitle',
+      ));
     });
   }
 
   QueryBuilder<TrackerMapping, TrackerMapping, QAfterFilterCondition>
-  trackingTitleIsNotNull() {
+      trackingTitleIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        const FilterCondition.isNotNull(property: r'trackingTitle'),
-      );
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'trackingTitle',
+      ));
     });
   }
 
   QueryBuilder<TrackerMapping, TrackerMapping, QAfterFilterCondition>
-  trackingTitleEqualTo(String? value, {bool caseSensitive = true}) {
+      trackingTitleEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(
-          property: r'trackingTitle',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'trackingTitle',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<TrackerMapping, TrackerMapping, QAfterFilterCondition>
-  trackingTitleGreaterThan(
+      trackingTitleGreaterThan(
     String? value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(
-          include: include,
-          property: r'trackingTitle',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'trackingTitle',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<TrackerMapping, TrackerMapping, QAfterFilterCondition>
-  trackingTitleLessThan(
+      trackingTitleLessThan(
     String? value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.lessThan(
-          include: include,
-          property: r'trackingTitle',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'trackingTitle',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<TrackerMapping, TrackerMapping, QAfterFilterCondition>
-  trackingTitleBetween(
+      trackingTitleBetween(
     String? lower,
     String? upper, {
     bool includeLower = true,
@@ -1199,86 +1189,84 @@ extension TrackerMappingQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.between(
-          property: r'trackingTitle',
-          lower: lower,
-          includeLower: includeLower,
-          upper: upper,
-          includeUpper: includeUpper,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'trackingTitle',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<TrackerMapping, TrackerMapping, QAfterFilterCondition>
-  trackingTitleStartsWith(String value, {bool caseSensitive = true}) {
+      trackingTitleStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.startsWith(
-          property: r'trackingTitle',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'trackingTitle',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<TrackerMapping, TrackerMapping, QAfterFilterCondition>
-  trackingTitleEndsWith(String value, {bool caseSensitive = true}) {
+      trackingTitleEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.endsWith(
-          property: r'trackingTitle',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'trackingTitle',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<TrackerMapping, TrackerMapping, QAfterFilterCondition>
-  trackingTitleContains(String value, {bool caseSensitive = true}) {
+      trackingTitleContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.contains(
-          property: r'trackingTitle',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'trackingTitle',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<TrackerMapping, TrackerMapping, QAfterFilterCondition>
-  trackingTitleMatches(String pattern, {bool caseSensitive = true}) {
+      trackingTitleMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.matches(
-          property: r'trackingTitle',
-          wildcard: pattern,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'trackingTitle',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<TrackerMapping, TrackerMapping, QAfterFilterCondition>
-  trackingTitleIsEmpty() {
+      trackingTitleIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(property: r'trackingTitle', value: ''),
-      );
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'trackingTitle',
+        value: '',
+      ));
     });
   }
 
   QueryBuilder<TrackerMapping, TrackerMapping, QAfterFilterCondition>
-  trackingTitleIsNotEmpty() {
+      trackingTitleIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(property: r'trackingTitle', value: ''),
-      );
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'trackingTitle',
+        value: '',
+      ));
     });
   }
 }

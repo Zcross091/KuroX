@@ -440,13 +440,13 @@ class PlayerController extends Notifier<PlayerState> {
   /// Allows picking an external subtitle file (.vtt, .srt, .ass) from device storage
   Future<void> pickExternalSubtitle() async {
     try {
-      final result = await FilePicker.platform.pickFiles(
+      final file = await FilePicker.pickFile(
         type: FileType.custom,
         allowedExtensions: ['vtt', 'srt', 'ass'],
       );
 
-      if (result != null && result.files.single.path != null) {
-        final filePath = result.files.single.path!;
+      if (file != null && file.path != null) {
+        final filePath = file.path!;
         final name = p.basenameWithoutExtension(filePath);
         final newTrack = SubtitleTrack(
           url: filePath,

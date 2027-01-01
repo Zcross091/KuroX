@@ -68,9 +68,8 @@ class DownloadSettingsScreen extends ConsumerWidget {
                           title: 'Download Location',
                           subtitle: prefs.downloadPath,
                           onTap: () async {
-                            final String? directoryPath = await FilePicker
-                                .platform
-                                .getDirectoryPath();
+                            final String? directoryPath =
+                                await FilePicker.getDirectoryPath();
                             if (directoryPath != null &&
                                 directoryPath != prefs.downloadPath) {
                               if (context.mounted) {

@@ -83,27 +83,14 @@ class _BackupSettingsScreenState extends ConsumerState<BackupSettingsScreen> {
           .first;
       final fileName = 'shonenx_backup_$timestamp.json';
 
-      String? savePath;
+      final saveUri = await FilePicker.saveFile(
+        dialogTitle: 'Save backup',
+        fileName: fileName,
+        mimeType: 'application/json',
+        bytes: Uint8List.fromList(utf8.encode(json)),
+      );
 
-      if (Platform.isAndroid || Platform.isIOS) {
-        savePath = await FilePicker.platform.saveFile(
-          dialogTitle: 'Save backup',
-          fileName: fileName,
-          type: FileType.custom,
-          allowedExtensions: ['json'],
-          bytes: Uint8List.fromList(utf8.encode(json)),
-        );
-      } else {
-        savePath = await FilePicker.platform.saveFile(
-          dialogTitle: 'Save backup',
-          fileName: fileName,
-        );
-        if (savePath != null) {
-          await File(savePath).writeAsString(json);
-        }
-      }
-
-      if (savePath != null && mounted) {
+      if (saveUri != null && mounted) {
         _snack('Backup saved');
       }
     } catch (e) {
@@ -115,14 +102,14 @@ class _BackupSettingsScreenState extends ConsumerState<BackupSettingsScreen> {
 
   Future<void> _import() async {
     try {
-      final result = await FilePicker.platform.pickFiles(
+      final picked = await FilePicker.pickFile(
         type: FileType.custom,
         allowedExtensions: ['json'],
       );
 
-      if (result == null || result.files.single.path == null) return;
+      if (picked == null || picked.path == null) return;
 
-      final file = File(result.files.single.path!);
+      final file = File(picked.path!);
       final json = await file.readAsString();
       final manifest = BackupManifest.fromJson(json);
 

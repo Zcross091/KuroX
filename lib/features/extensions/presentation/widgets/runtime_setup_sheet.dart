@@ -201,15 +201,15 @@ class _RuntimeSetupSheetState extends ConsumerState<RuntimeSetupSheet> {
     final controller = bridge.AnymeXRuntimeBridge.controller;
     controller.error.value = '';
     try {
-      final result = await FilePicker.platform.pickFiles(
+      final file = await FilePicker.pickFile(
         type: FileType.custom,
         allowedExtensions: ['apk'],
       );
-      if (result != null && result.files.single.path != null) {
+      if (file != null && file.path != null) {
         controller.updateStatus("Loading local APK...");
         controller.isDownloading.value = true;
         final success = await bridge.AnymeXRuntimeBridge.useLocalApk(
-          result.files.single.path!,
+          file.path!,
         );
         if (success) {
           final extManager = Get.find<bridge.ExtensionManager>();

@@ -87,6 +87,10 @@ dist
 .dart_tool/
 /build/
 
+# Generated build artifacts (CodeRabbit Comment 6)
+windows/flutter/ephemeral/generated_config.cmake
+android/build/reports/problems/problems-report.html
+
 # Android
 android/.gradle/
 android/app/build/

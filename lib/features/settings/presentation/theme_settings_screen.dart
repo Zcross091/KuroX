@@ -421,11 +421,9 @@ class ThemeSettingsScreen extends ConsumerWidget {
                       onTap: themePrefs.useAmoled
                           ? null
                           : () async {
-                              final result = await FilePicker.platform
-                                  .pickFiles(type: FileType.image);
-                              if (result != null &&
-                                  result.files.single.path != null) {
-                                final selectedPath = result.files.single.path!;
+                              final picked = await FilePicker.pickFile(type: FileType.image);
+                              if (picked != null && picked.path != null) {
+                                final selectedPath = picked.path!;
 
                                 final safeOriginalPath =
                                     await WallpaperProcessor.saveOriginalWallpaper(
