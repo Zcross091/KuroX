@@ -107,7 +107,6 @@ jobs:
           
           check_git_repo "media_kit" "https://github.com/Predidit/media-kit.git"
           check_git_repo "flutter_inappwebview" "https://github.com/roshancodespace/flutter_inappwebview.git"
-          check_git_repo "flutter_web_auth_2" "https://github.com/roshancodespace/flutter_web_auth.git"
           echo "has_unreachable=$HAS_UNREACHABLE" >> "$GITHUB_OUTPUT"
 
       - name: Perform Safe Dependency Upgrade & Outdated Check
