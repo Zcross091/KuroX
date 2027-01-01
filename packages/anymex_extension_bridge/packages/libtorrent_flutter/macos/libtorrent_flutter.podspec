@@ -11,8 +11,8 @@ Pod::Spec.new do |s|
   s.source           = { :path => '.' }
 
   s.dependency 'FlutterMacOS'
-  s.platform = :osx, '10.14'
-  s.osx.deployment_target = '10.14'
+  s.platform = :osx, '12.0'
+  s.osx.deployment_target = '12.0'
   s.swift_version = '5.0'
 
   # Check for prebuilt dylib first
