@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:anymex_extension_runtime_bridge/Settings/KvStore.dart';
 import 'package:anymex_extension_runtime_bridge/anymex_extension_runtime_bridge.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:get/get.dart';
 import 'package:path/path.dart' as p;
@@ -30,7 +29,9 @@ import 'package:shonenx/features/notifications/domain/models/app_notification_it
 import 'package:shonenx/features/notifications/domain/models/notification_subscription.dart';
 import 'package:shonenx/features/tracking/domain/isar_tracker_link.dart';
 import 'package:shonenx/features/extensions/services/community_repo_sync_service.dart';
-import 'package:window_manager/window_manager.dart';
+import 'package:nativeapi/nativeapi.dart' as nativeapi;
+import 'package:window_manager/window_manager.dart'
+    show WindowManager, TitleBarStyle;
 
 class AppInit {
   static bool isBridgeInitialized = false;
@@ -82,7 +83,13 @@ class AppInit {
     final log = _log.child('_initWindowManager');
 
     try {
-      await windowManager.ensureInitialized();
+      // Use the native WindowManager API from nativeapi 0.6.4
+      // Get the current window and configure it
+      final window = WindowManager.instance.getCurrent();
+      if (window == null) {
+        log.w('No current window available for WindowManager');
+        return;
+      }
 
       bool isTilingWm = false;
 
@@ -99,22 +106,29 @@ class AppInit {
             session.contains('niri');
       }
 
-      final windowOptions = WindowOptions(
-        center: true,
+      // Configure window properties using the new native API
+      // Center the window
+      window.center();
 
-        backgroundColor: Platform.isWindows
-            ? const Color(0xFF000000)
-            : Colors.transparent,
+      // Set background color using nativeapi's Color class
+      window.backgroundColor =
+          Platform.isWindows
+              ? nativeapi.Color(r: 0, g: 0, b: 0, a: 255)
+              : nativeapi.Color(r: 0, g: 0, b: 0, a: 0);
 
-        titleBarStyle: isTilingWm ? TitleBarStyle.hidden : null,
+      // Set title bar style for tiling window managers
+      if (isTilingWm) {
+        window.titleBarStyle = TitleBarStyle.hidden;
+      }
 
-        windowButtonVisibility: Platform.isLinux && !isTilingWm,
-      );
+      // Window button visibility on Linux
+      if (Platform.isLinux && !isTilingWm) {
+        window.isWindowControlButtonsVisible = true;
+      }
 
-      await windowManager.waitUntilReadyToShow(windowOptions, () async {
-        await windowManager.show();
-        await windowManager.focus();
-      });
+      // Show and focus the window
+      window.show();
+      window.focus();
     } catch (e, st) {
       log.e('WINDOWMANAGER INIT FAILED', e, st);
       rethrow;

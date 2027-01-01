@@ -332,35 +332,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shellHaptics => 'Haptic Feedback';
 
   @override
-  String get shellHapticsSubtitle =>
-      'Vibrate when interacting with navigation';
+  String get shellHapticsSubtitle => 'Vibrate when interacting with navigation';
 
   @override
   String get shellResetDone => 'Shell reset to default';
 
   @override
   String get reorder => 'Reorder';
-
-  @override
-  String get accountFallback => 'Account';
-
-  @override
-  String get switchAccount => 'Switch';
-
-  @override
-  String couldNotObtainToken(String provider) {
-    return 'Could not obtain access token for $provider.';
-  }
-
-  @override
-  String commentingAs(String provider) {
-    return 'Commenting as $provider';
-  }
-
-  @override
-  String episodeShort(String episode) {
-    return 'Ep $episode';
-  }
 
   @override
   String get noActiveSectionsOrSources => 'No active sections or sources';
@@ -372,7 +350,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noDiscoverySourcesSelected => 'No discovery sources selected.';
 
   @override
-  String get noSourcesAvailableYet => 'No sources available for your selection yet.';
+  String get noSourcesAvailableYet =>
+      'No sources available for your selection yet.';
 
   @override
   String get selectSources => 'Select Sources';
@@ -393,7 +372,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get personalizeRecommendations => 'Personalize Your Recommendations';
 
   @override
-  String get personalizeRecommendationsHint => 'Tap ❤️ or set status to "Completed" on any anime to train your recommendations.';
+  String get personalizeRecommendationsHint =>
+      'Tap ❤️ or set status to \"Completed\" on any anime to train your recommendations.';
 
   @override
   String get noCategoriesAvailable => 'No categories available';
@@ -405,10 +385,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loadingExtensionSource => 'Loading Extension Source';
 
   @override
-  String get noActiveSourcesFound => 'No active sources found. Enable extensions in settings.';
+  String get noActiveSourcesFound =>
+      'No active sources found. Enable extensions in settings.';
 
   @override
-  String get enableExtensionSources => 'Enable extension sources in Discovery settings.';
+  String get enableExtensionSources =>
+      'Enable extension sources in Discovery settings.';
 
   @override
   String get noDataFound => 'No data found';
@@ -417,10 +399,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get selectSourceOrExtension => 'Select Source / Extension';
 
   @override
-  String get cloudflareProtectionDetected => 'Cloudflare protection detected for this source. Solve the verification challenge to load content.';
+  String get cloudflareProtectionDetected =>
+      'Cloudflare protection detected for this source. Solve the verification challenge to load content.';
 
   @override
-  String get noBaseUrlToSolveCloudflare => 'No base URL found to solve Cloudflare.';
+  String get noBaseUrlToSolveCloudflare =>
+      'No base URL found to solve Cloudflare.';
 
   @override
   String get solveCloudflareVerification => 'Solve Cloudflare Verification';
@@ -447,7 +431,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noEpisodesFound => 'No episodes found for this source.';
 
   @override
-  String get providerIndexingHint => 'The provider may still be indexing, or the match might need to be retried.';
+  String get providerIndexingHint =>
+      'The provider may still be indexing, or the match might need to be retried.';
 
   @override
   String get retryFetching => 'Retry Fetching';
@@ -489,7 +474,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scrapingToshoAndNyaa => 'Scraping AnimeTosho & Nyaa...';
 
   @override
-  String get noTorrentReleasesFound => 'No torrent releases found for this episode.';
+  String get noTorrentReleasesFound =>
+      'No torrent releases found for this episode.';
 
   @override
   String get cachedZeroWait => 'Cached (0ms wait)';
@@ -510,7 +496,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get removedFromHistory => 'Removed from history';
 
   @override
-  String get sourcePreferenceUpdated => 'Source preference updated! Try playing again.';
+  String get sourcePreferenceUpdated =>
+      'Source preference updated! Try playing again.';
 
   @override
   String get logOut => 'Log Out';
@@ -657,19 +644,43 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get accountFallback => 'Account';
+
+  @override
+  String get switchAccount => 'Switch';
+
+  @override
+  String couldNotObtainToken(String provider) {
+    return 'Could not obtain access token for $provider.';
+  }
+
+  @override
+  String commentingAs(String provider) {
+    return 'Commenting as $provider';
+  }
+
+  @override
+  String episodeShort(String episode) {
+    return 'Ep $episode';
+  }
+
+  @override
   String get githubStarDialogTitle => 'Enjoying KuroX?';
 
   @override
-  String get githubStarDialogBody => 'KuroX is free, ad-free and open source. A star on GitHub takes only 5 seconds and helps other anime fans discover the app — it is the single biggest visibility boost for an independent project.\n\nThank you for supporting KuroX! ❤️';
+  String get githubStarDialogBody =>
+      'KuroX is free, ad-free and open source. A star on GitHub takes only 5 seconds and helps other anime fans discover the app — it is the single biggest visibility boost for an independent project.\n\nThank you for supporting KuroX! ❤️';
 
   @override
   String get githubStarBannerTitle => 'Enjoying KuroX? Star it on GitHub!';
 
   @override
-  String get githubStarBannerSubtitle => 'Free and open source — a star takes 5 seconds';
+  String get githubStarBannerSubtitle =>
+      'Free and open source — a star takes 5 seconds';
 
   @override
-  String get githubStarBannerBody => 'A star helps other anime fans discover KuroX and keeps development motivated. Already starred or just want to hang out? Join the Discord! ❤️';
+  String get githubStarBannerBody =>
+      'A star helps other anime fans discover KuroX and keeps development motivated. Already starred or just want to hang out? Join the Discord! ❤️';
 
   @override
   String get githubStarAction => 'Star on GitHub';
@@ -687,5 +698,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get githubStarThanks => 'Thank you so much for your support! ❤️';
 
   @override
-  String get githubStarLaunchFailed => 'Could not open GitHub. Please try again.';
+  String get githubStarLaunchFailed =>
+      'Could not open GitHub. Please try again.';
 }

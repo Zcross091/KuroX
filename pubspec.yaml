@@ -10,16 +10,16 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
-  go_router: ^17.2.1
+  go_router: ^18.2.1
   flutter_riverpod: ^3.3.1
   flex_color_scheme: ^8.3.1
   logger: ^2.7.0
   path: ^1.9.1
   path_provider: ^2.1.5
   crypto: ^3.0.3
-  isar_community: ^3.3.0
-  isar_community_flutter_libs: ^3.3.0
-  flutter_secure_storage: ^10.0.0
+  isar_community: ^3.4.1
+  isar_community_flutter_libs: ^3.4.1
+  flutter_secure_storage: ^11.2.0
   flutter_web_auth_2: ^5.0.2
   anymex_extension_runtime_bridge:
     path: packages/anymex_extension_bridge
@@ -27,18 +27,18 @@ dependencies:
     path: packages/commentum_client
   media_kit:
     git:
-      url: https://github.com/Predidit/media-kit.git
-      ref: e3d51713f085068da32fb502ee65885547042661
+      url: https://github.com/media-kit/media-kit.git
+      ref: main
       path: ./media_kit
   media_kit_video:
     git:
-      url: https://github.com/Predidit/media-kit.git
-      ref: e3d51713f085068da32fb502ee65885547042661
+      url: https://github.com/media-kit/media-kit.git
+      ref: main
       path: ./media_kit_video
   media_kit_libs_video:
     git:
-      url: https://github.com/Predidit/media-kit.git
-      ref: e3d51713f085068da32fb502ee65885547042661
+      url: https://github.com/media-kit/media-kit.git
+      ref: main
       path: ./libs/universal/media_kit_libs_video
   media_kit_libs_windows_video: ^1.0.11
   get: ^4.7.3
@@ -53,26 +53,26 @@ dependencies:
     git:
       url: https://github.com/roshancodespace/flutter_inappwebview.git
       path: flutter_inappwebview
-  flutter_local_notifications: ^20.1.0
-  timezone: ^0.10.1
+  flutter_local_notifications: ^23.2.0
+  timezone: ^0.11.0
   flutter_timezone: ^5.1.0
   screenshot: ^3.0.0
-  window_manager: ^0.5.1
-  flutter_single_instance: ^1.7.0
+  window_manager: ^0.7.2
+  flutter_single_instance: ^2.0.0
   url_launcher: ^6.3.0
   html: ^0.15.6
   flutter_svg: ^2.2.4
   dynamic_color: 1.8.1
-  permission_handler: ^11.3.1
-  file_picker: ^8.1.4
+  permission_handler: ^13.1.1
+  file_picker: ^13.6.3
   encrypt: ^5.0.3
   device_apps: ^2.2.0
   android_intent_plus: ^6.0.0
   open_file: ^3.5.11
-  device_info_plus: ^12.4.0
-  package_info_plus: ^8.3.0
+  device_info_plus: ^13.3.0
+  package_info_plus: ^10.2.2
   scrollable_positioned_list: ^0.3.8
-  share_plus: ^12.0.2
+  share_plus: ^13.3.1
   collection: ^1.19.1
   app_links: ^6.4.1
   flutter_launcher_icons: ^0.14.4
@@ -88,7 +88,8 @@ dependencies:
   palette_generator: ^0.3.3+7
   skeletonizer: ^2.1.3
   flutter_discord_rpc: ^1.1.0
-  rhttp: ^0.18.0
+  rhttp: ^0.19.0
+  nativeapi: ^0.6.4
   intl: ^0.20.2
   cryptography: ^2.7.0
   bip39: ^1.0.6
@@ -106,28 +107,28 @@ dependency_overrides:
       path: flutter_inappwebview_linux
   media_kit:
     git:
-      url: https://github.com/Predidit/media-kit.git
-      ref: e3d51713f085068da32fb502ee65885547042661
+      url: https://github.com/media-kit/media-kit.git
+      ref: main
       path: ./media_kit
   media_kit_video:
     git:
-      url: https://github.com/Predidit/media-kit.git
-      ref: e3d51713f085068da32fb502ee65885547042661
+      url: https://github.com/media-kit/media-kit.git
+      ref: main
       path: ./media_kit_video
   media_kit_libs_video:
     git:
-      url: https://github.com/Predidit/media-kit.git
-      ref: e3d51713f085068da32fb502ee65885547042661
+      url: https://github.com/media-kit/media-kit.git
+      ref: main
       path: ./libs/universal/media_kit_libs_video
   media_kit_libs_linux:
     git:
-      url: https://github.com/Predidit/media-kit.git
-      ref: e3d51713f085068da32fb502ee65885547042661
+      url: https://github.com/media-kit/media-kit.git
+      ref: main
       path: ./libs/linux/media_kit_libs_linux
   media_kit_libs_ios_video:
     git:
-      url: https://github.com/Predidit/media-kit.git
-      ref: e3d51713f085068da32fb502ee65885547042661
+      url: https://github.com/media-kit/media-kit.git
+      ref: main
       path: ./libs/ios/media_kit_libs_ios_video
   media_kit_libs_android_video:
     git:
@@ -136,13 +137,13 @@ dependency_overrides:
       path: ./libs/android/media_kit_libs_android_video
   media_kit_libs_windows_video:
     git:
-      url: https://github.com/Predidit/media-kit.git
-      ref: e3d51713f085068da32fb502ee65885547042661
+      url: https://github.com/media-kit/media-kit.git
+      ref: main
       path: ./libs/windows/media_kit_libs_windows_video
   media_kit_libs_macos_video:
     git:
-      url: https://github.com/Predidit/media-kit.git
-      ref: e3d51713f085068da32fb502ee65885547042661
+      url: https://github.com/media-kit/media-kit.git
+      ref: main
       path: ./libs/macos/media_kit_libs_macos_video
   libtorrent_flutter:
     path: packages/anymex_extension_bridge/packages/libtorrent_flutter
@@ -153,7 +154,7 @@ dev_dependencies:
     sdk: flutter
   flutter_lints: ^5.0.0
   mocktail: ^1.0.4
-  isar_community_generator: ^3.3.0
+  isar_community_generator: ^3.4.1
   package_rename: ^1.10.1
   inno_bundle: ^0.11.2
   path_provider_platform_interface: ^2.1.2
