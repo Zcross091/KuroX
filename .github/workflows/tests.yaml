@@ -51,6 +51,11 @@ jobs:
             exit 1
           fi
 
+      - name: Install Linux native build deps (cnativeapi)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq pkg-config libgtk-3-dev libx11-dev libxi-dev
+
       - name: Run Unit Tests
         run: |
           flutter test --reporter json > test_report.json 2> test_stderr.txt || true
