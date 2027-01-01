@@ -515,7 +515,7 @@ class _ExtensionTesterScreenState extends ConsumerState<ExtensionTesterScreen> {
       final firstServer = servers.first;
       _updateStepStatus(sourceId, TestStepType.streams, TestStatus.running);
       final streams = await animeSource
-          .getSources(firstEpisode.id, firstServer)
+          .getSources(firstEpisode.id, firstServer, sequentialDownload: false)
           .timeout(const Duration(seconds: 15));
       streamsStopwatch.stop();
       if (streams.isEmpty) {

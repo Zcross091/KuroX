@@ -1,7 +1,9 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shonenx/core/services/one_dm_service.dart';
+import 'package:shonenx/features/downloads/providers/download_prefs_provider.dart';
 
 import '../batch_download_sheet.dart';
 
@@ -242,6 +244,79 @@ class ChoosePreferenceStep extends StatelessWidget {
               ],
             ),
           ),
+        ),
+        const SizedBox(height: 16),
+        Consumer(
+          builder: (context, ref, _) {
+            final prefs = ref.watch(downloadPrefsProvider);
+            final cs = Theme.of(context).colorScheme;
+            return prefs.when(
+              data: (prefs) => Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Divider(height: 24, indent: 20, endIndent: 20),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: Text(
+                      'Download Settings',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: cs.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.queue_rounded,
+                          size: 20,
+                          color: cs.onSurfaceVariant,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Sequential Download',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w500,
+                                  color: cs.onSurface,
+                                ),
+                              ),
+                              Text(
+                                'Download pieces in order (better for streaming)',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: cs.onSurfaceVariant,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Switch(
+                          value: prefs.sequentialDownload,
+                          onChanged: (value) async {
+                            await ref
+                                .read(downloadPrefsProvider.notifier)
+                                .setSequentialDownload(value);
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              loading: () => const SizedBox.shrink(),
+              error: (_, __) => const SizedBox.shrink(),
+            );
+          },
         ),
         const SizedBox(height: 20),
         Builder(

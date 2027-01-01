@@ -27,6 +27,8 @@ import 'steps/queueing_step.dart';
 import 'steps/select_episodes_step.dart';
 import 'package:shonenx/core/utils/swallowed_error.dart';
 import 'package:shonenx/core/utils/motion.dart';
+import 'package:anymex_extension_runtime_bridge/Torrent/torrent_stream_resolver.dart';
+import 'package:anymex_extension_runtime_bridge/Torrent/torrent_url_detector.dart';
 
 enum BatchStep {
   selectEpisodes,
@@ -80,6 +82,7 @@ class BatchDownloadSheet extends ConsumerStatefulWidget {
 class BatchDownloadSheetState extends ConsumerState<BatchDownloadSheet> {
   late Set<UnifiedEpisode> selectedEpisodes;
   BatchStep currentStep = BatchStep.selectEpisodes;
+  bool _sequentialDownload = false;
 
   List<UnifiedEpisode> get sortedSelected =>
       selectedEpisodes.toList()..sort((a, b) => a.number.compareTo(b.number));
@@ -115,6 +118,16 @@ class BatchDownloadSheetState extends ConsumerState<BatchDownloadSheet> {
       selectedEpisodes = unwatched.take(5).toSet();
     } else {
       selectedEpisodes = widget.episodes.take(5).toSet();
+    }
+    _loadSequentialDownloadPref();
+  }
+
+  Future<void> _loadSequentialDownloadPref() async {
+    final prefs = await ref.read(downloadPrefsProvider.future);
+    if (mounted) {
+      setState(() {
+        _sequentialDownload = prefs.sequentialDownload;
+      });
     }
   }
 
@@ -192,7 +205,7 @@ class BatchDownloadSheetState extends ConsumerState<BatchDownloadSheet> {
     });
     try {
       final sourceImpl = ref.read(animeSourceProvider(widget.source));
-      final streams = await sourceImpl.getSources(ep.id, server);
+      final streams = await sourceImpl.getSources(ep.id, server, sequentialDownload: _sequentialDownload);
 
       final splitStreamsList = <VideoStream>[];
       final httpClient = ref.read(httpClientProvider);
@@ -331,7 +344,7 @@ class BatchDownloadSheetState extends ConsumerState<BatchDownloadSheet> {
           continue;
         }
 
-        final streams = await sourceImpl.getSources(ep.id, matchedServer);
+        final streams = await sourceImpl.getSources(ep.id, matchedServer, sequentialDownload: _sequentialDownload);
         if (streams.isEmpty) {
           failedEpisodes.add(ep);
           failureReasons[ep] = 'No video streams returned';
@@ -379,6 +392,24 @@ class BatchDownloadSheetState extends ConsumerState<BatchDownloadSheet> {
           continue;
         }
 
+        // Resolve torrent/magnet URLs to playable stream URLs
+        String downloadUrl = matchedStream.url;
+        if (isTorrentUrl(matchedStream.url)) {
+          try {
+            final resolved = await TorrentStreamResolver.resolve(
+              matchedStream.url,
+              episode: ep.number.toString(),
+              sequentialDownload: _sequentialDownload,
+            );
+            downloadUrl = resolved.streamUrl;
+          } catch (e) {
+            failedEpisodes.add(ep);
+            failureReasons[ep] = 'Failed to resolve torrent: $e';
+            currentIndex++;
+            continue;
+          }
+        }
+
         var fileName = prefs.fileNameFormat == FileNameFormat.titleAndEpisode
             ? '${widget.media.title.availableTitle} - Episode $epNumStr.mp4'
             : 'Episode $epNumStr.mp4';
@@ -399,12 +430,12 @@ class BatchDownloadSheetState extends ConsumerState<BatchDownloadSheet> {
         }
 
         if (use1DM) {
-          oneDmUrls.add(matchedStream.url);
+          oneDmUrls.add(downloadUrl);
           oneDmFileNames.add(fileName);
           oneDmHeaders ??= matchedStream.headers;
         } else {
           final task = DownloadTask()
-            ..url = matchedStream.url
+            ..url = downloadUrl
             ..mediaId = widget.media.id
             ..headersMap = matchedStream.headers
             ..episodeNumber = ep.number

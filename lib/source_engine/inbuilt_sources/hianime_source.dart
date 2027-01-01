@@ -596,8 +596,9 @@ class HiAnimeSource implements AnimeSource, SourceConfigurable {
   @override
   Future<List<VideoStream>> getSources(
     String episodeId,
-    VideoServer server,
-  ) async {
+    VideoServer server, {
+    bool sequentialDownload = false,
+  }) async {
     final methodLog = _log.child('getSources');
     try {
       // 1. Direct embed resolution (e.g. zokoanime / megaplay embeds)

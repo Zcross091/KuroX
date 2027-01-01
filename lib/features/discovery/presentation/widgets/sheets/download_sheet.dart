@@ -23,6 +23,8 @@ import 'package:shonenx/shared/widgets/app_bottom_sheet.dart';
 import 'package:shonenx/shared/widgets/marquee_text.dart';
 import 'package:shonenx/shared/widgets/permission_sheet.dart';
 import 'package:shonenx/core/utils/swallowed_error.dart';
+import 'package:anymex_extension_runtime_bridge/Torrent/torrent_stream_resolver.dart';
+import 'package:anymex_extension_runtime_bridge/Torrent/torrent_url_detector.dart';
 
 class DownloadSheet extends ConsumerStatefulWidget {
   final UnifiedEpisode episode;
@@ -66,6 +68,7 @@ class _DownloadSheetState extends ConsumerState<DownloadSheet> {
   final Set<String> _loadingStreams = {};
 
   final Map<String, String> _streamSizes = {};
+  bool _sequentialDownload = false;
 
   @override
   void initState() {
@@ -75,6 +78,21 @@ class _DownloadSheetState extends ConsumerState<DownloadSheet> {
       return;
     }
     _loadServers();
+    _loadSequentialDownloadPref();
+  }
+
+  Future<void> _loadSequentialDownloadPref() async {
+    final prefs = await ref.read(downloadPrefsProvider.future);
+    if (mounted) {
+      setState(() {
+        _sequentialDownload = prefs.sequentialDownload;
+      });
+    }
+  }
+
+  Future<void> _toggleSequentialDownload(bool value) async {
+    setState(() => _sequentialDownload = value);
+    await ref.read(downloadPrefsProvider.notifier).setSequentialDownload(value);
   }
 
   Future<void> _loadServers() async {
@@ -107,7 +125,7 @@ class _DownloadSheetState extends ConsumerState<DownloadSheet> {
     try {
       final streams = await ref
           .read(animeSourceProvider(widget.source))
-          .getSources(widget.episode.id, server);
+          .getSources(widget.episode.id, server, sequentialDownload: _sequentialDownload);
 
       final splitStreamsList = <VideoStream>[];
       final httpClient = ref.read(httpClientProvider);
@@ -267,31 +285,96 @@ class _DownloadSheetState extends ConsumerState<DownloadSheet> {
     return SingleChildScrollView(
       child: Column(
         mainAxisSize: MainAxisSize.min,
-        children: List.generate(_servers!.length * 2 - 1, (index) {
-          if (index.isOdd) {
-            return const Divider(height: 1, indent: 20, endIndent: 20);
-          }
+        children: [
+          ...List.generate(_servers!.length * 2 - 1, (index) {
+            if (index.isOdd) {
+              return const Divider(height: 1, indent: 20, endIndent: 20);
+            }
 
-          final i = index ~/ 2;
-          final server = _servers![i];
-          final key = _serverKey(server);
+            final i = index ~/ 2;
+            final server = _servers![i];
+            final key = _serverKey(server);
 
-          return _ServerTile(
-            server: server,
-            streams: _streamsCache[key],
-            isLoading: _loadingStreams.contains(key),
-            error: _streamErrors[key],
-            isOneDMInstalled: isOneDMInstalled,
-            streamSizes: _streamSizes,
-            onExpand: () => _loadStreams(server),
-            onRetry: () => _loadStreams(server),
-            onDownload: (stream) => _startDownload(stream, server),
-            on1DMDownload: (stream) => _start1DMDownload(stream),
-            onExternalPlayer: (stream) => _launchExternalPlayer(stream),
-            onCopyUrl: (stream) => _copyStreamUrl(stream),
-          );
-        }),
+            return _ServerTile(
+              server: server,
+              streams: _streamsCache[key],
+              isLoading: _loadingStreams.contains(key),
+              error: _streamErrors[key],
+              isOneDMInstalled: isOneDMInstalled,
+              streamSizes: _streamSizes,
+              onExpand: () => _loadStreams(server),
+              onRetry: () => _loadStreams(server),
+              onDownload: (stream) => _startDownload(stream, server),
+              on1DMDownload: (stream) => _start1DMDownload(stream),
+              onExternalPlayer: (stream) => _launchExternalPlayer(stream),
+              onCopyUrl: (stream) => _copyStreamUrl(stream),
+            );
+          }),
+          _buildDownloadSettings(cs),
+        ],
       ),
+    );
+  }
+
+  Widget _buildDownloadSettings(ColorScheme cs) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Divider(height: 24, indent: 20, endIndent: 20),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: Text(
+            'Download Settings',
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: cs.onSurfaceVariant,
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Row(
+            children: [
+              Icon(
+                Icons.queue_rounded,
+                size: 20,
+                color: cs.onSurfaceVariant,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Sequential Download',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                        color: cs.onSurface,
+                      ),
+                    ),
+                    Text(
+                      'Download pieces in order (better for streaming)',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: cs.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Switch(
+                value: _sequentialDownload,
+                onChanged: _toggleSequentialDownload,
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+      ],
     );
   }
 
@@ -410,8 +493,38 @@ class _DownloadSheetState extends ConsumerState<DownloadSheet> {
       }
     }
 
+    // Resolve torrent/magnet URLs to playable stream URLs
+    String downloadUrl = stream.url;
+    if (isTorrentUrl(stream.url)) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Resolving torrent stream...')),
+        );
+      }
+      try {
+        final resolved = await TorrentStreamResolver.resolve(
+          stream.url,
+          episode: widget.episode.number.toString(),
+          sequentialDownload: _sequentialDownload,
+        );
+        downloadUrl = resolved.streamUrl;
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Torrent resolved, starting download...')),
+          );
+        }
+      } catch (e) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Failed to resolve torrent: $e')),
+          );
+        }
+        return;
+      }
+    }
+
     final task = DownloadTask()
-      ..url = stream.url
+      ..url = downloadUrl
       ..mediaId = widget.media.id
       ..headersMap = stream.headers
       ..episodeNumber = widget.episode.number
@@ -438,8 +551,33 @@ class _DownloadSheetState extends ConsumerState<DownloadSheet> {
     final fileName =
         '${widget.media.title.availableTitle} - Episode $epNum.mp4';
 
+    // Resolve torrent/magnet URLs to playable stream URLs
+    String downloadUrl = stream.url;
+    if (isTorrentUrl(stream.url)) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Resolving torrent stream...')),
+        );
+      }
+      try {
+        final resolved = await TorrentStreamResolver.resolve(
+          stream.url,
+          episode: widget.episode.number.toString(),
+          sequentialDownload: _sequentialDownload,
+        );
+        downloadUrl = resolved.streamUrl;
+      } catch (e) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Failed to resolve torrent: $e')),
+          );
+        }
+        return;
+      }
+    }
+
     final success = await OneDMService.instance.download(
-      url: stream.url,
+      url: downloadUrl,
       fileName: fileName,
       headers: stream.headers,
     );

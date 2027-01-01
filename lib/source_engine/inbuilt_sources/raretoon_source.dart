@@ -453,7 +453,11 @@ class RareToonSource implements AnimeSource, SourceConfigurable {
   }
 
   @override
-  Future<List<VideoStream>> getSources(String episodeId, VideoServer server) async {
+  Future<List<VideoStream>> getSources(
+    String episodeId,
+    VideoServer server, {
+    bool sequentialDownload = false,
+  }) async {
     try {
       _log.i('Resolving stream for $episodeId (${server.name})');
 
