@@ -91,14 +91,19 @@ typedef LtSetAlertCallback = void Function(
 
 // ─── Torrent management ──────────────────────────────────────────────────────
 typedef _AddMagnetN = Int64 Function(
-    Pointer<LtSessionOpaque>, Pointer<Utf8>, Pointer<Utf8>, Int32);
+    Pointer<LtSessionOpaque>, Pointer<Utf8>, Pointer<Utf8>, Int32, Int32);
 typedef LtAddMagnet = int Function(
-    Pointer<LtSessionOpaque>, Pointer<Utf8>, Pointer<Utf8>, int);
+    Pointer<LtSessionOpaque>, Pointer<Utf8>, Pointer<Utf8>, int, int);
 
 typedef _AddTorrentFileN = Int64 Function(
-    Pointer<LtSessionOpaque>, Pointer<Utf8>, Pointer<Utf8>, Int32);
+    Pointer<LtSessionOpaque>, Pointer<Utf8>, Pointer<Utf8>, Int32, Int32);
 typedef LtAddTorrentFile = int Function(
-    Pointer<LtSessionOpaque>, Pointer<Utf8>, Pointer<Utf8>, int);
+    Pointer<LtSessionOpaque>, Pointer<Utf8>, Pointer<Utf8>, int, int);
+
+typedef _SetSequentialDownloadN = Void Function(
+    Pointer<LtSessionOpaque>, Int64, Int32);
+typedef LtSetSequentialDownload = void Function(
+    Pointer<LtSessionOpaque>, int, int);
 
 typedef _RemoveTorrentN = Void Function(
     Pointer<LtSessionOpaque>, Int64, Int32);
@@ -265,6 +270,7 @@ class TorrentBridgeBindings {
   late final LtSetAlertCallback   setAlertCallback;
   late final LtAddMagnet          addMagnet;
   late final LtAddTorrentFile     addTorrentFile;
+  late final LtSetSequentialDownload setSequentialDownload;
   late final LtRemoveTorrent      removeTorrent;
   late final LtPauseTorrent       pauseTorrent;
   late final LtResumeTorrent      resumeTorrent;
@@ -296,6 +302,7 @@ class TorrentBridgeBindings {
     setAlertCallback    = _lib.lookup<NativeFunction<_SetAlertCallbackN>>('lt_set_alert_callback').asFunction<LtSetAlertCallback>();
     addMagnet           = _lib.lookup<NativeFunction<_AddMagnetN>>('lt_add_magnet').asFunction<LtAddMagnet>();
     addTorrentFile      = _lib.lookup<NativeFunction<_AddTorrentFileN>>('lt_add_torrent_file').asFunction<LtAddTorrentFile>();
+    setSequentialDownload = _lib.lookup<NativeFunction<_SetSequentialDownloadN>>('lt_set_sequential_download').asFunction<LtSetSequentialDownload>();
     removeTorrent       = _lib.lookup<NativeFunction<_RemoveTorrentN>>('lt_remove_torrent').asFunction<LtRemoveTorrent>();
     pauseTorrent        = _lib.lookup<NativeFunction<_PauseTorrentN>>('lt_pause_torrent').asFunction<LtPauseTorrent>();
     resumeTorrent       = _lib.lookup<NativeFunction<_ResumeTorrentN>>('lt_resume_torrent').asFunction<LtResumeTorrent>();

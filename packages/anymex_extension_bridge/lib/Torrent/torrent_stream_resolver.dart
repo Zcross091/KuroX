@@ -178,6 +178,7 @@ class TorrentStreamResolver {
     List<Video> videos, {
     DEpisode? episode,
     void Function(String message)? onProgressToast,
+    bool sequentialDownload = false,
   }) async {
     if (videos.isEmpty) return videos;
     final processed = <Video>[];
@@ -223,6 +224,7 @@ class TorrentStreamResolver {
           final resolved = await resolve(
             video.url,
             episode: episodeStr,
+            sequentialDownload: sequentialDownload,
           );
 
           final resolvedSubtitles = (video.subtitles ?? []).toList();
@@ -261,6 +263,7 @@ class TorrentStreamResolver {
     int? preferredFileIndex,
     String? episode,
     void Function(String message)? onStatus,
+    bool sequentialDownload = false,
   }) async {
     final notify = onStatus ?? (msg) => AnymeXExtensionBridge.onLog(msg, true);
 
@@ -407,10 +410,10 @@ class TorrentStreamResolver {
 
       int torrentId;
       if (url.trimLeft().startsWith('magnet:')) {
-        torrentId = engine.addMagnet(url);
+        torrentId = engine.addMagnet(url, null, false, sequentialDownload);
       } else {
         final torrentPath = await _prepareTorrentFile(url);
-        torrentId = engine.addTorrentFile(torrentPath);
+        torrentId = engine.addTorrentFile(torrentPath, null, false, sequentialDownload);
       }
 
       Logger.log('[TorrentResolver] Added torrent: $torrentId');

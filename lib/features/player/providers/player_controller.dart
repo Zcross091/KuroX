@@ -559,7 +559,7 @@ class PlayerController extends Notifier<PlayerState> {
               !force &&
               precacheServerMatches)
           ? precache.streams
-          : await _source!.getSources(episode.id, activeServer);
+          : await _source!.getSources(episode.id, activeServer, sequentialDownload: false);
       if (streams.isEmpty) throw Exception('No streams available.');
 
       // Step 4: Pick stream matching preferred sub/dub type & quality settings

@@ -7,6 +7,7 @@ import 'package:shonenx/shared/models/video_stream.dart';
 import 'package:shonenx/source_engine/providers/anime_source.dart';
 import 'package:shonenx/source_engine/utils/parsers.dart';
 import 'package:shonenx/source_engine/utils/extension_sandbox.dart';
+import 'package:anymex_extension_runtime_bridge/Torrent/torrent_stream_resolver.dart';
 import 'base_source_adapter.dart';
 
 class AnimeSourceAdapter extends BaseSourceAdapter implements AnimeSource {
@@ -72,8 +73,9 @@ class AnimeSourceAdapter extends BaseSourceAdapter implements AnimeSource {
   @override
   Future<List<VideoStream>> getSources(
     String episodeId,
-    VideoServer server,
-  ) async {
+    VideoServer server, {
+    bool sequentialDownload = false,
+  }) async {
     final methodLog = log.child('getSources');
     try {
       methodLog.i('episodeId=$episodeId server=${server.name}');
@@ -89,9 +91,16 @@ class AnimeSourceAdapter extends BaseSourceAdapter implements AnimeSource {
         ),
       );
 
-      methodLog.d('streams=${videos.length}');
+      // Resolve torrent/magnet URLs to playable streams
+      final processedVideos = await TorrentStreamResolver.processVideoList(
+        videos,
+        episode: bridge.DEpisode(url: url, episodeNumber: epNum),
+        sequentialDownload: sequentialDownload,
+      );
 
-      return videos
+      methodLog.d('streams=${processedVideos.length}');
+
+      return processedVideos
           .where((e) => e.url.isNotEmpty)
           .map((e) {
             String finalUrl = e.url;
