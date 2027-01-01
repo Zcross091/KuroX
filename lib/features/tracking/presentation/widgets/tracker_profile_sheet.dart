@@ -83,9 +83,9 @@ class _TrackerProfileSheetState extends ConsumerState<TrackerProfileSheet> {
   }
 
   Future<void> _pickImage() async {
-    final res = await FilePicker.platform.pickFiles(type: FileType.image);
-    if (res != null && res.files.single.path != null) {
-      setState(() => _avatarPath = res.files.single.path);
+    final file = await FilePicker.pickFile(type: FileType.image);
+    if (file != null && file.path != null) {
+      setState(() => _avatarPath = file.path);
     }
   }
 

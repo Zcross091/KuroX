@@ -132,11 +132,16 @@ TORRENT_API void lt_poll_alerts(lt_session_t session,
 TORRENT_API lt_torrent_id lt_add_magnet(lt_session_t session,
                                         const char* magnet_uri,
                                         const char* save_path,
-                                        int stream_only);
+                                        int stream_only,
+                                        int sequential_download);
 TORRENT_API lt_torrent_id lt_add_torrent_file(lt_session_t session,
                                               const char* file_path,
                                               const char* save_path,
-                                              int stream_only);
+                                              int stream_only,
+                                              int sequential_download);
+TORRENT_API void lt_set_sequential_download(lt_session_t session,
+                                            lt_torrent_id id,
+                                            int sequential_download);
 TORRENT_API void lt_remove_torrent(lt_session_t session,
                                    lt_torrent_id id, int delete_files);
 TORRENT_API void lt_pause_torrent(lt_session_t session, lt_torrent_id id);

@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:path_provider/path_provider.dart';
@@ -43,20 +44,21 @@ class ScreenshotHelper {
         '${now.second.toString().padLeft(2, '0')}';
     final defaultFileName = 'KuroX_$timestamp.png';
 
-    final savePath = await FilePicker.platform.saveFile(
+    final saveUri = await FilePicker.saveFile(
       dialogTitle: 'Save Screenshot',
       fileName: defaultFileName,
-      type: FileType.custom,
-      allowedExtensions: ['png'],
+      bytes: image is Uint8List ? image : Uint8List.fromList(image),
+      mimeType: 'image/png',
     );
 
-    if (savePath == null) {
+    if (saveUri == null) {
       return (success: false, message: 'Save cancelled');
     }
 
-    final file = File(savePath);
-    await file.writeAsBytes(image);
-    return (success: true, message: 'Screenshot saved to ${file.path}');
+    final displayPath = saveUri.scheme == 'file'
+        ? saveUri.toFilePath()
+        : saveUri.toString();
+    return (success: true, message: 'Screenshot saved to $displayPath');
   }
 
   /// Mobile: write to temp dir and open the share sheet.

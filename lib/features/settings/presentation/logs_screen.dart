@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'dart:convert';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -47,21 +47,20 @@ class _LogsScreenState extends State<LogsScreen> {
 
   Future<void> _exportLogs() async {
     try {
-      final path = await FilePicker.platform.saveFile(
+      final saveUri = await FilePicker.saveFile(
         dialogTitle: 'Save App Logs',
         fileName: 'shonenx_logs.txt',
-        type: FileType.custom,
-        allowedExtensions: ['txt'],
+        mimeType: 'text/plain',
+        bytes: Uint8List.fromList(utf8.encode(_logs)),
       );
 
-      if (path != null) {
-        final file = File(path);
-        await file.writeAsString(_logs);
-        if (mounted) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text('Logs exported to $path')));
-        }
+      if (saveUri != null && mounted) {
+        final displayPath = saveUri.scheme == 'file'
+            ? saveUri.toFilePath()
+            : saveUri.toString();
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Logs exported to $displayPath')));
       }
     } catch (e) {
       if (mounted) {

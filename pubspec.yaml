@@ -155,6 +155,7 @@ dev_dependencies:
   flutter_lints: ^5.0.0
   mocktail: ^1.0.4
   isar_community_generator: ^3.4.1
+  build_runner: ^2.4.15
   package_rename: ^1.10.1
   inno_bundle: ^0.11.2
   path_provider_platform_interface: ^2.1.2

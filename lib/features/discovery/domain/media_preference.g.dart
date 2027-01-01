@@ -7,7 +7,7 @@ part of 'media_preference.dart';
 // **************************************************************************
 
 // coverage:ignore-file
-// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types, deprecated_member_use_from_same_package, deprecated_member_use
+// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types, experimental_member_use
 
 extension GetMediaPreferenceCollection on Isar {
   IsarCollection<MediaPreference> get mediaPreferences => this.collection();
@@ -76,9 +76,8 @@ const MediaPreferenceSchema = CollectionSchema(
       id: 11,
       name: r'trackerMediaId',
       type: IsarType.string,
-    ),
+    )
   },
-
   estimateSize: _mediaPreferenceEstimateSize,
   serialize: _mediaPreferenceSerialize,
   deserialize: _mediaPreferenceDeserialize,
@@ -95,17 +94,16 @@ const MediaPreferenceSchema = CollectionSchema(
           name: r'mediaTitle',
           type: IndexType.hash,
           caseSensitive: true,
-        ),
+        )
       ],
-    ),
+    )
   },
   links: {},
   embeddedSchemas: {},
-
   getId: _mediaPreferenceGetId,
   getLinks: _mediaPreferenceGetLinks,
   attach: _mediaPreferenceAttach,
-  version: '3.3.0',
+  version: '3.4.1',
 );
 
 int _mediaPreferenceEstimateSize(
@@ -257,10 +255,7 @@ List<IsarLinkBase<dynamic>> _mediaPreferenceGetLinks(MediaPreference object) {
 }
 
 void _mediaPreferenceAttach(
-  IsarCollection<dynamic> col,
-  Id id,
-  MediaPreference object,
-) {
+    IsarCollection<dynamic> col, Id id, MediaPreference object) {
   object.id = id;
 }
 
@@ -282,8 +277,7 @@ extension MediaPreferenceByIndex on IsarCollection<MediaPreference> {
   }
 
   Future<List<MediaPreference?>> getAllByMediaTitle(
-    List<String> mediaTitleValues,
-  ) {
+      List<String> mediaTitleValues) {
     final values = mediaTitleValues.map((e) => [e]).toList();
     return getAllByIndex(r'mediaTitle', values);
   }
@@ -315,10 +309,8 @@ extension MediaPreferenceByIndex on IsarCollection<MediaPreference> {
     return putAllByIndex(r'mediaTitle', objects);
   }
 
-  List<Id> putAllByMediaTitleSync(
-    List<MediaPreference> objects, {
-    bool saveLinks = true,
-  }) {
+  List<Id> putAllByMediaTitleSync(List<MediaPreference> objects,
+      {bool saveLinks = true}) {
     return putAllByIndexSync(r'mediaTitle', objects, saveLinks: saveLinks);
   }
 }
@@ -335,15 +327,17 @@ extension MediaPreferenceQueryWhereSort
 extension MediaPreferenceQueryWhere
     on QueryBuilder<MediaPreference, MediaPreference, QWhereClause> {
   QueryBuilder<MediaPreference, MediaPreference, QAfterWhereClause> idEqualTo(
-    Id id,
-  ) {
+      Id id) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IdWhereClause.between(lower: id, upper: id));
+      return query.addWhereClause(IdWhereClause.between(
+        lower: id,
+        upper: id,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterWhereClause>
-  idNotEqualTo(Id id) {
+      idNotEqualTo(Id id) {
     return QueryBuilder.apply(this, (query) {
       if (query.whereSort == Sort.asc) {
         return query
@@ -366,7 +360,7 @@ extension MediaPreferenceQueryWhere
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterWhereClause>
-  idGreaterThan(Id id, {bool include = false}) {
+      idGreaterThan(Id id, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
         IdWhereClause.greaterThan(lower: id, includeLower: include),
@@ -375,9 +369,8 @@ extension MediaPreferenceQueryWhere
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterWhereClause> idLessThan(
-    Id id, {
-    bool include = false,
-  }) {
+      Id id,
+      {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
         IdWhereClause.lessThan(upper: id, includeUpper: include),
@@ -392,65 +385,56 @@ extension MediaPreferenceQueryWhere
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(
-        IdWhereClause.between(
-          lower: lowerId,
-          includeLower: includeLower,
-          upper: upperId,
-          includeUpper: includeUpper,
-        ),
-      );
+      return query.addWhereClause(IdWhereClause.between(
+        lower: lowerId,
+        includeLower: includeLower,
+        upper: upperId,
+        includeUpper: includeUpper,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterWhereClause>
-  mediaTitleEqualTo(String mediaTitle) {
+      mediaTitleEqualTo(String mediaTitle) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(
-        IndexWhereClause.equalTo(indexName: r'mediaTitle', value: [mediaTitle]),
-      );
+      return query.addWhereClause(IndexWhereClause.equalTo(
+        indexName: r'mediaTitle',
+        value: [mediaTitle],
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterWhereClause>
-  mediaTitleNotEqualTo(String mediaTitle) {
+      mediaTitleNotEqualTo(String mediaTitle) {
     return QueryBuilder.apply(this, (query) {
       if (query.whereSort == Sort.asc) {
         return query
-            .addWhereClause(
-              IndexWhereClause.between(
-                indexName: r'mediaTitle',
-                lower: [],
-                upper: [mediaTitle],
-                includeUpper: false,
-              ),
-            )
-            .addWhereClause(
-              IndexWhereClause.between(
-                indexName: r'mediaTitle',
-                lower: [mediaTitle],
-                includeLower: false,
-                upper: [],
-              ),
-            );
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'mediaTitle',
+              lower: [],
+              upper: [mediaTitle],
+              includeUpper: false,
+            ))
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'mediaTitle',
+              lower: [mediaTitle],
+              includeLower: false,
+              upper: [],
+            ));
       } else {
         return query
-            .addWhereClause(
-              IndexWhereClause.between(
-                indexName: r'mediaTitle',
-                lower: [mediaTitle],
-                includeLower: false,
-                upper: [],
-              ),
-            )
-            .addWhereClause(
-              IndexWhereClause.between(
-                indexName: r'mediaTitle',
-                lower: [],
-                upper: [mediaTitle],
-                includeUpper: false,
-              ),
-            );
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'mediaTitle',
+              lower: [mediaTitle],
+              includeLower: false,
+              upper: [],
+            ))
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'mediaTitle',
+              lower: [],
+              upper: [mediaTitle],
+              includeUpper: false,
+            ));
       }
     });
   }
@@ -459,129 +443,127 @@ extension MediaPreferenceQueryWhere
 extension MediaPreferenceQueryFilter
     on QueryBuilder<MediaPreference, MediaPreference, QFilterCondition> {
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  idEqualTo(Id value) {
+      idEqualTo(Id value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(property: r'id', value: value),
-      );
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'id',
+        value: value,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  idGreaterThan(Id value, {bool include = false}) {
+      idGreaterThan(
+    Id value, {
+    bool include = false,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(
-          include: include,
-          property: r'id',
-          value: value,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'id',
+        value: value,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  idLessThan(Id value, {bool include = false}) {
+      idLessThan(
+    Id value, {
+    bool include = false,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.lessThan(
-          include: include,
-          property: r'id',
-          value: value,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'id',
+        value: value,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  idBetween(
+      idBetween(
     Id lower,
     Id upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.between(
-          property: r'id',
-          lower: lower,
-          includeLower: includeLower,
-          upper: upper,
-          includeUpper: includeUpper,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'id',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  manualAiringTrackerIdIsNull() {
+      manualAiringTrackerIdIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        const FilterCondition.isNull(property: r'manualAiringTrackerId'),
-      );
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'manualAiringTrackerId',
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  manualAiringTrackerIdIsNotNull() {
+      manualAiringTrackerIdIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        const FilterCondition.isNotNull(property: r'manualAiringTrackerId'),
-      );
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'manualAiringTrackerId',
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  manualAiringTrackerIdEqualTo(String? value, {bool caseSensitive = true}) {
+      manualAiringTrackerIdEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(
-          property: r'manualAiringTrackerId',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'manualAiringTrackerId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  manualAiringTrackerIdGreaterThan(
+      manualAiringTrackerIdGreaterThan(
     String? value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(
-          include: include,
-          property: r'manualAiringTrackerId',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'manualAiringTrackerId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  manualAiringTrackerIdLessThan(
+      manualAiringTrackerIdLessThan(
     String? value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.lessThan(
-          include: include,
-          property: r'manualAiringTrackerId',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'manualAiringTrackerId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  manualAiringTrackerIdBetween(
+      manualAiringTrackerIdBetween(
     String? lower,
     String? upper, {
     bool includeLower = true,
@@ -589,161 +571,154 @@ extension MediaPreferenceQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.between(
-          property: r'manualAiringTrackerId',
-          lower: lower,
-          includeLower: includeLower,
-          upper: upper,
-          includeUpper: includeUpper,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'manualAiringTrackerId',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  manualAiringTrackerIdStartsWith(String value, {bool caseSensitive = true}) {
+      manualAiringTrackerIdStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.startsWith(
-          property: r'manualAiringTrackerId',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'manualAiringTrackerId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  manualAiringTrackerIdEndsWith(String value, {bool caseSensitive = true}) {
+      manualAiringTrackerIdEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.endsWith(
-          property: r'manualAiringTrackerId',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'manualAiringTrackerId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  manualAiringTrackerIdContains(String value, {bool caseSensitive = true}) {
+      manualAiringTrackerIdContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.contains(
-          property: r'manualAiringTrackerId',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'manualAiringTrackerId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  manualAiringTrackerIdMatches(String pattern, {bool caseSensitive = true}) {
+      manualAiringTrackerIdMatches(String pattern,
+          {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.matches(
-          property: r'manualAiringTrackerId',
-          wildcard: pattern,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'manualAiringTrackerId',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  manualAiringTrackerIdIsEmpty() {
+      manualAiringTrackerIdIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(property: r'manualAiringTrackerId', value: ''),
-      );
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'manualAiringTrackerId',
+        value: '',
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  manualAiringTrackerIdIsNotEmpty() {
+      manualAiringTrackerIdIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(
-          property: r'manualAiringTrackerId',
-          value: '',
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'manualAiringTrackerId',
+        value: '',
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  manualOverrideIdIsNull() {
+      manualOverrideIdIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        const FilterCondition.isNull(property: r'manualOverrideId'),
-      );
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'manualOverrideId',
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  manualOverrideIdIsNotNull() {
+      manualOverrideIdIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        const FilterCondition.isNotNull(property: r'manualOverrideId'),
-      );
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'manualOverrideId',
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  manualOverrideIdEqualTo(String? value, {bool caseSensitive = true}) {
+      manualOverrideIdEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(
-          property: r'manualOverrideId',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'manualOverrideId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  manualOverrideIdGreaterThan(
+      manualOverrideIdGreaterThan(
     String? value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(
-          include: include,
-          property: r'manualOverrideId',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'manualOverrideId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  manualOverrideIdLessThan(
+      manualOverrideIdLessThan(
     String? value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.lessThan(
-          include: include,
-          property: r'manualOverrideId',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'manualOverrideId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  manualOverrideIdBetween(
+      manualOverrideIdBetween(
     String? lower,
     String? upper, {
     bool includeLower = true,
@@ -751,158 +726,153 @@ extension MediaPreferenceQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.between(
-          property: r'manualOverrideId',
-          lower: lower,
-          includeLower: includeLower,
-          upper: upper,
-          includeUpper: includeUpper,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'manualOverrideId',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  manualOverrideIdStartsWith(String value, {bool caseSensitive = true}) {
+      manualOverrideIdStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.startsWith(
-          property: r'manualOverrideId',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'manualOverrideId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  manualOverrideIdEndsWith(String value, {bool caseSensitive = true}) {
+      manualOverrideIdEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.endsWith(
-          property: r'manualOverrideId',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'manualOverrideId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  manualOverrideIdContains(String value, {bool caseSensitive = true}) {
+      manualOverrideIdContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.contains(
-          property: r'manualOverrideId',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'manualOverrideId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  manualOverrideIdMatches(String pattern, {bool caseSensitive = true}) {
+      manualOverrideIdMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.matches(
-          property: r'manualOverrideId',
-          wildcard: pattern,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'manualOverrideId',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  manualOverrideIdIsEmpty() {
+      manualOverrideIdIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(property: r'manualOverrideId', value: ''),
-      );
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'manualOverrideId',
+        value: '',
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  manualOverrideIdIsNotEmpty() {
+      manualOverrideIdIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(property: r'manualOverrideId', value: ''),
-      );
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'manualOverrideId',
+        value: '',
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  manualOverrideTitleIsNull() {
+      manualOverrideTitleIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        const FilterCondition.isNull(property: r'manualOverrideTitle'),
-      );
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'manualOverrideTitle',
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  manualOverrideTitleIsNotNull() {
+      manualOverrideTitleIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        const FilterCondition.isNotNull(property: r'manualOverrideTitle'),
-      );
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'manualOverrideTitle',
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  manualOverrideTitleEqualTo(String? value, {bool caseSensitive = true}) {
+      manualOverrideTitleEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(
-          property: r'manualOverrideTitle',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'manualOverrideTitle',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  manualOverrideTitleGreaterThan(
+      manualOverrideTitleGreaterThan(
     String? value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(
-          include: include,
-          property: r'manualOverrideTitle',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'manualOverrideTitle',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  manualOverrideTitleLessThan(
+      manualOverrideTitleLessThan(
     String? value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.lessThan(
-          include: include,
-          property: r'manualOverrideTitle',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'manualOverrideTitle',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  manualOverrideTitleBetween(
+      manualOverrideTitleBetween(
     String? lower,
     String? upper, {
     bool includeLower = true,
@@ -910,161 +880,153 @@ extension MediaPreferenceQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.between(
-          property: r'manualOverrideTitle',
-          lower: lower,
-          includeLower: includeLower,
-          upper: upper,
-          includeUpper: includeUpper,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'manualOverrideTitle',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  manualOverrideTitleStartsWith(String value, {bool caseSensitive = true}) {
+      manualOverrideTitleStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.startsWith(
-          property: r'manualOverrideTitle',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'manualOverrideTitle',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  manualOverrideTitleEndsWith(String value, {bool caseSensitive = true}) {
+      manualOverrideTitleEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.endsWith(
-          property: r'manualOverrideTitle',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'manualOverrideTitle',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  manualOverrideTitleContains(String value, {bool caseSensitive = true}) {
+      manualOverrideTitleContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.contains(
-          property: r'manualOverrideTitle',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'manualOverrideTitle',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  manualOverrideTitleMatches(String pattern, {bool caseSensitive = true}) {
+      manualOverrideTitleMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.matches(
-          property: r'manualOverrideTitle',
-          wildcard: pattern,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'manualOverrideTitle',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  manualOverrideTitleIsEmpty() {
+      manualOverrideTitleIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(property: r'manualOverrideTitle', value: ''),
-      );
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'manualOverrideTitle',
+        value: '',
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  manualOverrideTitleIsNotEmpty() {
+      manualOverrideTitleIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(
-          property: r'manualOverrideTitle',
-          value: '',
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'manualOverrideTitle',
+        value: '',
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  matchedMediaIdIsNull() {
+      matchedMediaIdIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        const FilterCondition.isNull(property: r'matchedMediaId'),
-      );
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'matchedMediaId',
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  matchedMediaIdIsNotNull() {
+      matchedMediaIdIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        const FilterCondition.isNotNull(property: r'matchedMediaId'),
-      );
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'matchedMediaId',
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  matchedMediaIdEqualTo(String? value, {bool caseSensitive = true}) {
+      matchedMediaIdEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(
-          property: r'matchedMediaId',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'matchedMediaId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  matchedMediaIdGreaterThan(
+      matchedMediaIdGreaterThan(
     String? value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(
-          include: include,
-          property: r'matchedMediaId',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'matchedMediaId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  matchedMediaIdLessThan(
+      matchedMediaIdLessThan(
     String? value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.lessThan(
-          include: include,
-          property: r'matchedMediaId',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'matchedMediaId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  matchedMediaIdBetween(
+      matchedMediaIdBetween(
     String? lower,
     String? upper, {
     bool includeLower = true,
@@ -1072,158 +1034,153 @@ extension MediaPreferenceQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.between(
-          property: r'matchedMediaId',
-          lower: lower,
-          includeLower: includeLower,
-          upper: upper,
-          includeUpper: includeUpper,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'matchedMediaId',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  matchedMediaIdStartsWith(String value, {bool caseSensitive = true}) {
+      matchedMediaIdStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.startsWith(
-          property: r'matchedMediaId',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'matchedMediaId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  matchedMediaIdEndsWith(String value, {bool caseSensitive = true}) {
+      matchedMediaIdEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.endsWith(
-          property: r'matchedMediaId',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'matchedMediaId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  matchedMediaIdContains(String value, {bool caseSensitive = true}) {
+      matchedMediaIdContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.contains(
-          property: r'matchedMediaId',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'matchedMediaId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  matchedMediaIdMatches(String pattern, {bool caseSensitive = true}) {
+      matchedMediaIdMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.matches(
-          property: r'matchedMediaId',
-          wildcard: pattern,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'matchedMediaId',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  matchedMediaIdIsEmpty() {
+      matchedMediaIdIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(property: r'matchedMediaId', value: ''),
-      );
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'matchedMediaId',
+        value: '',
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  matchedMediaIdIsNotEmpty() {
+      matchedMediaIdIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(property: r'matchedMediaId', value: ''),
-      );
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'matchedMediaId',
+        value: '',
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  matchedMediaTitleIsNull() {
+      matchedMediaTitleIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        const FilterCondition.isNull(property: r'matchedMediaTitle'),
-      );
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'matchedMediaTitle',
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  matchedMediaTitleIsNotNull() {
+      matchedMediaTitleIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        const FilterCondition.isNotNull(property: r'matchedMediaTitle'),
-      );
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'matchedMediaTitle',
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  matchedMediaTitleEqualTo(String? value, {bool caseSensitive = true}) {
+      matchedMediaTitleEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(
-          property: r'matchedMediaTitle',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'matchedMediaTitle',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  matchedMediaTitleGreaterThan(
+      matchedMediaTitleGreaterThan(
     String? value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(
-          include: include,
-          property: r'matchedMediaTitle',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'matchedMediaTitle',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  matchedMediaTitleLessThan(
+      matchedMediaTitleLessThan(
     String? value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.lessThan(
-          include: include,
-          property: r'matchedMediaTitle',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'matchedMediaTitle',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  matchedMediaTitleBetween(
+      matchedMediaTitleBetween(
     String? lower,
     String? upper, {
     bool includeLower = true,
@@ -1231,140 +1188,135 @@ extension MediaPreferenceQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.between(
-          property: r'matchedMediaTitle',
-          lower: lower,
-          includeLower: includeLower,
-          upper: upper,
-          includeUpper: includeUpper,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'matchedMediaTitle',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  matchedMediaTitleStartsWith(String value, {bool caseSensitive = true}) {
+      matchedMediaTitleStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.startsWith(
-          property: r'matchedMediaTitle',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'matchedMediaTitle',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  matchedMediaTitleEndsWith(String value, {bool caseSensitive = true}) {
+      matchedMediaTitleEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.endsWith(
-          property: r'matchedMediaTitle',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'matchedMediaTitle',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  matchedMediaTitleContains(String value, {bool caseSensitive = true}) {
+      matchedMediaTitleContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.contains(
-          property: r'matchedMediaTitle',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'matchedMediaTitle',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  matchedMediaTitleMatches(String pattern, {bool caseSensitive = true}) {
+      matchedMediaTitleMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.matches(
-          property: r'matchedMediaTitle',
-          wildcard: pattern,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'matchedMediaTitle',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  matchedMediaTitleIsEmpty() {
+      matchedMediaTitleIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(property: r'matchedMediaTitle', value: ''),
-      );
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'matchedMediaTitle',
+        value: '',
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  matchedMediaTitleIsNotEmpty() {
+      matchedMediaTitleIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(property: r'matchedMediaTitle', value: ''),
-      );
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'matchedMediaTitle',
+        value: '',
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  mediaTitleEqualTo(String value, {bool caseSensitive = true}) {
+      mediaTitleEqualTo(
+    String value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(
-          property: r'mediaTitle',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'mediaTitle',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  mediaTitleGreaterThan(
+      mediaTitleGreaterThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(
-          include: include,
-          property: r'mediaTitle',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'mediaTitle',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  mediaTitleLessThan(
+      mediaTitleLessThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.lessThan(
-          include: include,
-          property: r'mediaTitle',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'mediaTitle',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  mediaTitleBetween(
+      mediaTitleBetween(
     String lower,
     String upper, {
     bool includeLower = true,
@@ -1372,158 +1324,153 @@ extension MediaPreferenceQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.between(
-          property: r'mediaTitle',
-          lower: lower,
-          includeLower: includeLower,
-          upper: upper,
-          includeUpper: includeUpper,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'mediaTitle',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  mediaTitleStartsWith(String value, {bool caseSensitive = true}) {
+      mediaTitleStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.startsWith(
-          property: r'mediaTitle',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'mediaTitle',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  mediaTitleEndsWith(String value, {bool caseSensitive = true}) {
+      mediaTitleEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.endsWith(
-          property: r'mediaTitle',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'mediaTitle',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  mediaTitleContains(String value, {bool caseSensitive = true}) {
+      mediaTitleContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.contains(
-          property: r'mediaTitle',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'mediaTitle',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  mediaTitleMatches(String pattern, {bool caseSensitive = true}) {
+      mediaTitleMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.matches(
-          property: r'mediaTitle',
-          wildcard: pattern,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'mediaTitle',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  mediaTitleIsEmpty() {
+      mediaTitleIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(property: r'mediaTitle', value: ''),
-      );
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'mediaTitle',
+        value: '',
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  mediaTitleIsNotEmpty() {
+      mediaTitleIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(property: r'mediaTitle', value: ''),
-      );
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'mediaTitle',
+        value: '',
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  preferredAiringTrackerIsNull() {
+      preferredAiringTrackerIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        const FilterCondition.isNull(property: r'preferredAiringTracker'),
-      );
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'preferredAiringTracker',
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  preferredAiringTrackerIsNotNull() {
+      preferredAiringTrackerIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        const FilterCondition.isNotNull(property: r'preferredAiringTracker'),
-      );
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'preferredAiringTracker',
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  preferredAiringTrackerEqualTo(String? value, {bool caseSensitive = true}) {
+      preferredAiringTrackerEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(
-          property: r'preferredAiringTracker',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'preferredAiringTracker',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  preferredAiringTrackerGreaterThan(
+      preferredAiringTrackerGreaterThan(
     String? value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(
-          include: include,
-          property: r'preferredAiringTracker',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'preferredAiringTracker',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  preferredAiringTrackerLessThan(
+      preferredAiringTrackerLessThan(
     String? value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.lessThan(
-          include: include,
-          property: r'preferredAiringTracker',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'preferredAiringTracker',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  preferredAiringTrackerBetween(
+      preferredAiringTrackerBetween(
     String? lower,
     String? upper, {
     bool includeLower = true,
@@ -1531,143 +1478,137 @@ extension MediaPreferenceQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.between(
-          property: r'preferredAiringTracker',
-          lower: lower,
-          includeLower: includeLower,
-          upper: upper,
-          includeUpper: includeUpper,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'preferredAiringTracker',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  preferredAiringTrackerStartsWith(String value, {bool caseSensitive = true}) {
+      preferredAiringTrackerStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.startsWith(
-          property: r'preferredAiringTracker',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'preferredAiringTracker',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  preferredAiringTrackerEndsWith(String value, {bool caseSensitive = true}) {
+      preferredAiringTrackerEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.endsWith(
-          property: r'preferredAiringTracker',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'preferredAiringTracker',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  preferredAiringTrackerContains(String value, {bool caseSensitive = true}) {
+      preferredAiringTrackerContains(String value,
+          {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.contains(
-          property: r'preferredAiringTracker',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'preferredAiringTracker',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  preferredAiringTrackerMatches(String pattern, {bool caseSensitive = true}) {
+      preferredAiringTrackerMatches(String pattern,
+          {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.matches(
-          property: r'preferredAiringTracker',
-          wildcard: pattern,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'preferredAiringTracker',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  preferredAiringTrackerIsEmpty() {
+      preferredAiringTrackerIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(property: r'preferredAiringTracker', value: ''),
-      );
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'preferredAiringTracker',
+        value: '',
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  preferredAiringTrackerIsNotEmpty() {
+      preferredAiringTrackerIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(
-          property: r'preferredAiringTracker',
-          value: '',
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'preferredAiringTracker',
+        value: '',
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  preferredSourceIdEqualTo(String value, {bool caseSensitive = true}) {
+      preferredSourceIdEqualTo(
+    String value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(
-          property: r'preferredSourceId',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'preferredSourceId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  preferredSourceIdGreaterThan(
+      preferredSourceIdGreaterThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(
-          include: include,
-          property: r'preferredSourceId',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'preferredSourceId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  preferredSourceIdLessThan(
+      preferredSourceIdLessThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.lessThan(
-          include: include,
-          property: r'preferredSourceId',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'preferredSourceId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  preferredSourceIdBetween(
+      preferredSourceIdBetween(
     String lower,
     String upper, {
     bool includeLower = true,
@@ -1675,140 +1616,135 @@ extension MediaPreferenceQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.between(
-          property: r'preferredSourceId',
-          lower: lower,
-          includeLower: includeLower,
-          upper: upper,
-          includeUpper: includeUpper,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'preferredSourceId',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  preferredSourceIdStartsWith(String value, {bool caseSensitive = true}) {
+      preferredSourceIdStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.startsWith(
-          property: r'preferredSourceId',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'preferredSourceId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  preferredSourceIdEndsWith(String value, {bool caseSensitive = true}) {
+      preferredSourceIdEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.endsWith(
-          property: r'preferredSourceId',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'preferredSourceId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  preferredSourceIdContains(String value, {bool caseSensitive = true}) {
+      preferredSourceIdContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.contains(
-          property: r'preferredSourceId',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'preferredSourceId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  preferredSourceIdMatches(String pattern, {bool caseSensitive = true}) {
+      preferredSourceIdMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.matches(
-          property: r'preferredSourceId',
-          wildcard: pattern,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'preferredSourceId',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  preferredSourceIdIsEmpty() {
+      preferredSourceIdIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(property: r'preferredSourceId', value: ''),
-      );
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'preferredSourceId',
+        value: '',
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  preferredSourceIdIsNotEmpty() {
+      preferredSourceIdIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(property: r'preferredSourceId', value: ''),
-      );
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'preferredSourceId',
+        value: '',
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  preferredSourceNameEqualTo(String value, {bool caseSensitive = true}) {
+      preferredSourceNameEqualTo(
+    String value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(
-          property: r'preferredSourceName',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'preferredSourceName',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  preferredSourceNameGreaterThan(
+      preferredSourceNameGreaterThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(
-          include: include,
-          property: r'preferredSourceName',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'preferredSourceName',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  preferredSourceNameLessThan(
+      preferredSourceNameLessThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.lessThan(
-          include: include,
-          property: r'preferredSourceName',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'preferredSourceName',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  preferredSourceNameBetween(
+      preferredSourceNameBetween(
     String lower,
     String upper, {
     bool includeLower = true,
@@ -1816,143 +1752,135 @@ extension MediaPreferenceQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.between(
-          property: r'preferredSourceName',
-          lower: lower,
-          includeLower: includeLower,
-          upper: upper,
-          includeUpper: includeUpper,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'preferredSourceName',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  preferredSourceNameStartsWith(String value, {bool caseSensitive = true}) {
+      preferredSourceNameStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.startsWith(
-          property: r'preferredSourceName',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'preferredSourceName',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  preferredSourceNameEndsWith(String value, {bool caseSensitive = true}) {
+      preferredSourceNameEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.endsWith(
-          property: r'preferredSourceName',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'preferredSourceName',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  preferredSourceNameContains(String value, {bool caseSensitive = true}) {
+      preferredSourceNameContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.contains(
-          property: r'preferredSourceName',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'preferredSourceName',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  preferredSourceNameMatches(String pattern, {bool caseSensitive = true}) {
+      preferredSourceNameMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.matches(
-          property: r'preferredSourceName',
-          wildcard: pattern,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'preferredSourceName',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  preferredSourceNameIsEmpty() {
+      preferredSourceNameIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(property: r'preferredSourceName', value: ''),
-      );
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'preferredSourceName',
+        value: '',
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  preferredSourceNameIsNotEmpty() {
+      preferredSourceNameIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(
-          property: r'preferredSourceName',
-          value: '',
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'preferredSourceName',
+        value: '',
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  preferredSourceTypeEqualTo(String value, {bool caseSensitive = true}) {
+      preferredSourceTypeEqualTo(
+    String value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(
-          property: r'preferredSourceType',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'preferredSourceType',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  preferredSourceTypeGreaterThan(
+      preferredSourceTypeGreaterThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(
-          include: include,
-          property: r'preferredSourceType',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'preferredSourceType',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  preferredSourceTypeLessThan(
+      preferredSourceTypeLessThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.lessThan(
-          include: include,
-          property: r'preferredSourceType',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'preferredSourceType',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  preferredSourceTypeBetween(
+      preferredSourceTypeBetween(
     String lower,
     String upper, {
     bool includeLower = true,
@@ -1960,161 +1888,153 @@ extension MediaPreferenceQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.between(
-          property: r'preferredSourceType',
-          lower: lower,
-          includeLower: includeLower,
-          upper: upper,
-          includeUpper: includeUpper,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'preferredSourceType',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  preferredSourceTypeStartsWith(String value, {bool caseSensitive = true}) {
+      preferredSourceTypeStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.startsWith(
-          property: r'preferredSourceType',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'preferredSourceType',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  preferredSourceTypeEndsWith(String value, {bool caseSensitive = true}) {
+      preferredSourceTypeEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.endsWith(
-          property: r'preferredSourceType',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'preferredSourceType',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  preferredSourceTypeContains(String value, {bool caseSensitive = true}) {
+      preferredSourceTypeContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.contains(
-          property: r'preferredSourceType',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'preferredSourceType',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  preferredSourceTypeMatches(String pattern, {bool caseSensitive = true}) {
+      preferredSourceTypeMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.matches(
-          property: r'preferredSourceType',
-          wildcard: pattern,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'preferredSourceType',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  preferredSourceTypeIsEmpty() {
+      preferredSourceTypeIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(property: r'preferredSourceType', value: ''),
-      );
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'preferredSourceType',
+        value: '',
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  preferredSourceTypeIsNotEmpty() {
+      preferredSourceTypeIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(
-          property: r'preferredSourceType',
-          value: '',
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'preferredSourceType',
+        value: '',
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  preferredTrackerIsNull() {
+      preferredTrackerIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        const FilterCondition.isNull(property: r'preferredTracker'),
-      );
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'preferredTracker',
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  preferredTrackerIsNotNull() {
+      preferredTrackerIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        const FilterCondition.isNotNull(property: r'preferredTracker'),
-      );
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'preferredTracker',
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  preferredTrackerEqualTo(String? value, {bool caseSensitive = true}) {
+      preferredTrackerEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(
-          property: r'preferredTracker',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'preferredTracker',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  preferredTrackerGreaterThan(
+      preferredTrackerGreaterThan(
     String? value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(
-          include: include,
-          property: r'preferredTracker',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'preferredTracker',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  preferredTrackerLessThan(
+      preferredTrackerLessThan(
     String? value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.lessThan(
-          include: include,
-          property: r'preferredTracker',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'preferredTracker',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  preferredTrackerBetween(
+      preferredTrackerBetween(
     String? lower,
     String? upper, {
     bool includeLower = true,
@@ -2122,158 +2042,153 @@ extension MediaPreferenceQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.between(
-          property: r'preferredTracker',
-          lower: lower,
-          includeLower: includeLower,
-          upper: upper,
-          includeUpper: includeUpper,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'preferredTracker',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  preferredTrackerStartsWith(String value, {bool caseSensitive = true}) {
+      preferredTrackerStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.startsWith(
-          property: r'preferredTracker',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'preferredTracker',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  preferredTrackerEndsWith(String value, {bool caseSensitive = true}) {
+      preferredTrackerEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.endsWith(
-          property: r'preferredTracker',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'preferredTracker',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  preferredTrackerContains(String value, {bool caseSensitive = true}) {
+      preferredTrackerContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.contains(
-          property: r'preferredTracker',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'preferredTracker',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  preferredTrackerMatches(String pattern, {bool caseSensitive = true}) {
+      preferredTrackerMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.matches(
-          property: r'preferredTracker',
-          wildcard: pattern,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'preferredTracker',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  preferredTrackerIsEmpty() {
+      preferredTrackerIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(property: r'preferredTracker', value: ''),
-      );
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'preferredTracker',
+        value: '',
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  preferredTrackerIsNotEmpty() {
+      preferredTrackerIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(property: r'preferredTracker', value: ''),
-      );
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'preferredTracker',
+        value: '',
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  trackerMediaIdIsNull() {
+      trackerMediaIdIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        const FilterCondition.isNull(property: r'trackerMediaId'),
-      );
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'trackerMediaId',
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  trackerMediaIdIsNotNull() {
+      trackerMediaIdIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        const FilterCondition.isNotNull(property: r'trackerMediaId'),
-      );
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'trackerMediaId',
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  trackerMediaIdEqualTo(String? value, {bool caseSensitive = true}) {
+      trackerMediaIdEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(
-          property: r'trackerMediaId',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'trackerMediaId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  trackerMediaIdGreaterThan(
+      trackerMediaIdGreaterThan(
     String? value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(
-          include: include,
-          property: r'trackerMediaId',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'trackerMediaId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  trackerMediaIdLessThan(
+      trackerMediaIdLessThan(
     String? value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.lessThan(
-          include: include,
-          property: r'trackerMediaId',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'trackerMediaId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  trackerMediaIdBetween(
+      trackerMediaIdBetween(
     String? lower,
     String? upper, {
     bool includeLower = true,
@@ -2281,86 +2196,84 @@ extension MediaPreferenceQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.between(
-          property: r'trackerMediaId',
-          lower: lower,
-          includeLower: includeLower,
-          upper: upper,
-          includeUpper: includeUpper,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'trackerMediaId',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  trackerMediaIdStartsWith(String value, {bool caseSensitive = true}) {
+      trackerMediaIdStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.startsWith(
-          property: r'trackerMediaId',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'trackerMediaId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  trackerMediaIdEndsWith(String value, {bool caseSensitive = true}) {
+      trackerMediaIdEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.endsWith(
-          property: r'trackerMediaId',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'trackerMediaId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  trackerMediaIdContains(String value, {bool caseSensitive = true}) {
+      trackerMediaIdContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.contains(
-          property: r'trackerMediaId',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'trackerMediaId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  trackerMediaIdMatches(String pattern, {bool caseSensitive = true}) {
+      trackerMediaIdMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.matches(
-          property: r'trackerMediaId',
-          wildcard: pattern,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'trackerMediaId',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  trackerMediaIdIsEmpty() {
+      trackerMediaIdIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(property: r'trackerMediaId', value: ''),
-      );
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'trackerMediaId',
+        value: '',
+      ));
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterFilterCondition>
-  trackerMediaIdIsNotEmpty() {
+      trackerMediaIdIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(property: r'trackerMediaId', value: ''),
-      );
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'trackerMediaId',
+        value: '',
+      ));
     });
   }
 }
@@ -2374,168 +2287,168 @@ extension MediaPreferenceQueryLinks
 extension MediaPreferenceQuerySortBy
     on QueryBuilder<MediaPreference, MediaPreference, QSortBy> {
   QueryBuilder<MediaPreference, MediaPreference, QAfterSortBy>
-  sortByManualAiringTrackerId() {
+      sortByManualAiringTrackerId() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'manualAiringTrackerId', Sort.asc);
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterSortBy>
-  sortByManualAiringTrackerIdDesc() {
+      sortByManualAiringTrackerIdDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'manualAiringTrackerId', Sort.desc);
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterSortBy>
-  sortByManualOverrideId() {
+      sortByManualOverrideId() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'manualOverrideId', Sort.asc);
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterSortBy>
-  sortByManualOverrideIdDesc() {
+      sortByManualOverrideIdDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'manualOverrideId', Sort.desc);
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterSortBy>
-  sortByManualOverrideTitle() {
+      sortByManualOverrideTitle() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'manualOverrideTitle', Sort.asc);
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterSortBy>
-  sortByManualOverrideTitleDesc() {
+      sortByManualOverrideTitleDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'manualOverrideTitle', Sort.desc);
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterSortBy>
-  sortByMatchedMediaId() {
+      sortByMatchedMediaId() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'matchedMediaId', Sort.asc);
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterSortBy>
-  sortByMatchedMediaIdDesc() {
+      sortByMatchedMediaIdDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'matchedMediaId', Sort.desc);
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterSortBy>
-  sortByMatchedMediaTitle() {
+      sortByMatchedMediaTitle() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'matchedMediaTitle', Sort.asc);
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterSortBy>
-  sortByMatchedMediaTitleDesc() {
+      sortByMatchedMediaTitleDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'matchedMediaTitle', Sort.desc);
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterSortBy>
-  sortByMediaTitle() {
+      sortByMediaTitle() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'mediaTitle', Sort.asc);
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterSortBy>
-  sortByMediaTitleDesc() {
+      sortByMediaTitleDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'mediaTitle', Sort.desc);
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterSortBy>
-  sortByPreferredAiringTracker() {
+      sortByPreferredAiringTracker() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'preferredAiringTracker', Sort.asc);
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterSortBy>
-  sortByPreferredAiringTrackerDesc() {
+      sortByPreferredAiringTrackerDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'preferredAiringTracker', Sort.desc);
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterSortBy>
-  sortByPreferredSourceId() {
+      sortByPreferredSourceId() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'preferredSourceId', Sort.asc);
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterSortBy>
-  sortByPreferredSourceIdDesc() {
+      sortByPreferredSourceIdDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'preferredSourceId', Sort.desc);
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterSortBy>
-  sortByPreferredSourceName() {
+      sortByPreferredSourceName() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'preferredSourceName', Sort.asc);
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterSortBy>
-  sortByPreferredSourceNameDesc() {
+      sortByPreferredSourceNameDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'preferredSourceName', Sort.desc);
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterSortBy>
-  sortByPreferredSourceType() {
+      sortByPreferredSourceType() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'preferredSourceType', Sort.asc);
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterSortBy>
-  sortByPreferredSourceTypeDesc() {
+      sortByPreferredSourceTypeDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'preferredSourceType', Sort.desc);
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterSortBy>
-  sortByPreferredTracker() {
+      sortByPreferredTracker() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'preferredTracker', Sort.asc);
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterSortBy>
-  sortByPreferredTrackerDesc() {
+      sortByPreferredTrackerDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'preferredTracker', Sort.desc);
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterSortBy>
-  sortByTrackerMediaId() {
+      sortByTrackerMediaId() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'trackerMediaId', Sort.asc);
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterSortBy>
-  sortByTrackerMediaIdDesc() {
+      sortByTrackerMediaIdDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'trackerMediaId', Sort.desc);
     });
@@ -2557,168 +2470,168 @@ extension MediaPreferenceQuerySortThenBy
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterSortBy>
-  thenByManualAiringTrackerId() {
+      thenByManualAiringTrackerId() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'manualAiringTrackerId', Sort.asc);
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterSortBy>
-  thenByManualAiringTrackerIdDesc() {
+      thenByManualAiringTrackerIdDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'manualAiringTrackerId', Sort.desc);
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterSortBy>
-  thenByManualOverrideId() {
+      thenByManualOverrideId() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'manualOverrideId', Sort.asc);
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterSortBy>
-  thenByManualOverrideIdDesc() {
+      thenByManualOverrideIdDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'manualOverrideId', Sort.desc);
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterSortBy>
-  thenByManualOverrideTitle() {
+      thenByManualOverrideTitle() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'manualOverrideTitle', Sort.asc);
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterSortBy>
-  thenByManualOverrideTitleDesc() {
+      thenByManualOverrideTitleDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'manualOverrideTitle', Sort.desc);
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterSortBy>
-  thenByMatchedMediaId() {
+      thenByMatchedMediaId() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'matchedMediaId', Sort.asc);
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterSortBy>
-  thenByMatchedMediaIdDesc() {
+      thenByMatchedMediaIdDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'matchedMediaId', Sort.desc);
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterSortBy>
-  thenByMatchedMediaTitle() {
+      thenByMatchedMediaTitle() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'matchedMediaTitle', Sort.asc);
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterSortBy>
-  thenByMatchedMediaTitleDesc() {
+      thenByMatchedMediaTitleDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'matchedMediaTitle', Sort.desc);
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterSortBy>
-  thenByMediaTitle() {
+      thenByMediaTitle() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'mediaTitle', Sort.asc);
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterSortBy>
-  thenByMediaTitleDesc() {
+      thenByMediaTitleDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'mediaTitle', Sort.desc);
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterSortBy>
-  thenByPreferredAiringTracker() {
+      thenByPreferredAiringTracker() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'preferredAiringTracker', Sort.asc);
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterSortBy>
-  thenByPreferredAiringTrackerDesc() {
+      thenByPreferredAiringTrackerDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'preferredAiringTracker', Sort.desc);
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterSortBy>
-  thenByPreferredSourceId() {
+      thenByPreferredSourceId() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'preferredSourceId', Sort.asc);
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterSortBy>
-  thenByPreferredSourceIdDesc() {
+      thenByPreferredSourceIdDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'preferredSourceId', Sort.desc);
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterSortBy>
-  thenByPreferredSourceName() {
+      thenByPreferredSourceName() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'preferredSourceName', Sort.asc);
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterSortBy>
-  thenByPreferredSourceNameDesc() {
+      thenByPreferredSourceNameDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'preferredSourceName', Sort.desc);
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterSortBy>
-  thenByPreferredSourceType() {
+      thenByPreferredSourceType() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'preferredSourceType', Sort.asc);
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterSortBy>
-  thenByPreferredSourceTypeDesc() {
+      thenByPreferredSourceTypeDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'preferredSourceType', Sort.desc);
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterSortBy>
-  thenByPreferredTracker() {
+      thenByPreferredTracker() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'preferredTracker', Sort.asc);
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterSortBy>
-  thenByPreferredTrackerDesc() {
+      thenByPreferredTrackerDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'preferredTracker', Sort.desc);
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterSortBy>
-  thenByTrackerMediaId() {
+      thenByTrackerMediaId() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'trackerMediaId', Sort.asc);
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QAfterSortBy>
-  thenByTrackerMediaIdDesc() {
+      thenByTrackerMediaIdDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'trackerMediaId', Sort.desc);
     });
@@ -2728,119 +2641,97 @@ extension MediaPreferenceQuerySortThenBy
 extension MediaPreferenceQueryWhereDistinct
     on QueryBuilder<MediaPreference, MediaPreference, QDistinct> {
   QueryBuilder<MediaPreference, MediaPreference, QDistinct>
-  distinctByManualAiringTrackerId({bool caseSensitive = true}) {
+      distinctByManualAiringTrackerId({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(
-        r'manualAiringTrackerId',
-        caseSensitive: caseSensitive,
-      );
+      return query.addDistinctBy(r'manualAiringTrackerId',
+          caseSensitive: caseSensitive);
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QDistinct>
-  distinctByManualOverrideId({bool caseSensitive = true}) {
+      distinctByManualOverrideId({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(
-        r'manualOverrideId',
-        caseSensitive: caseSensitive,
-      );
+      return query.addDistinctBy(r'manualOverrideId',
+          caseSensitive: caseSensitive);
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QDistinct>
-  distinctByManualOverrideTitle({bool caseSensitive = true}) {
+      distinctByManualOverrideTitle({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(
-        r'manualOverrideTitle',
-        caseSensitive: caseSensitive,
-      );
+      return query.addDistinctBy(r'manualOverrideTitle',
+          caseSensitive: caseSensitive);
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QDistinct>
-  distinctByMatchedMediaId({bool caseSensitive = true}) {
+      distinctByMatchedMediaId({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(
-        r'matchedMediaId',
-        caseSensitive: caseSensitive,
-      );
+      return query.addDistinctBy(r'matchedMediaId',
+          caseSensitive: caseSensitive);
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QDistinct>
-  distinctByMatchedMediaTitle({bool caseSensitive = true}) {
+      distinctByMatchedMediaTitle({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(
-        r'matchedMediaTitle',
-        caseSensitive: caseSensitive,
-      );
+      return query.addDistinctBy(r'matchedMediaTitle',
+          caseSensitive: caseSensitive);
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QDistinct>
-  distinctByMediaTitle({bool caseSensitive = true}) {
+      distinctByMediaTitle({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'mediaTitle', caseSensitive: caseSensitive);
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QDistinct>
-  distinctByPreferredAiringTracker({bool caseSensitive = true}) {
+      distinctByPreferredAiringTracker({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(
-        r'preferredAiringTracker',
-        caseSensitive: caseSensitive,
-      );
+      return query.addDistinctBy(r'preferredAiringTracker',
+          caseSensitive: caseSensitive);
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QDistinct>
-  distinctByPreferredSourceId({bool caseSensitive = true}) {
+      distinctByPreferredSourceId({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(
-        r'preferredSourceId',
-        caseSensitive: caseSensitive,
-      );
+      return query.addDistinctBy(r'preferredSourceId',
+          caseSensitive: caseSensitive);
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QDistinct>
-  distinctByPreferredSourceName({bool caseSensitive = true}) {
+      distinctByPreferredSourceName({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(
-        r'preferredSourceName',
-        caseSensitive: caseSensitive,
-      );
+      return query.addDistinctBy(r'preferredSourceName',
+          caseSensitive: caseSensitive);
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QDistinct>
-  distinctByPreferredSourceType({bool caseSensitive = true}) {
+      distinctByPreferredSourceType({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(
-        r'preferredSourceType',
-        caseSensitive: caseSensitive,
-      );
+      return query.addDistinctBy(r'preferredSourceType',
+          caseSensitive: caseSensitive);
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QDistinct>
-  distinctByPreferredTracker({bool caseSensitive = true}) {
+      distinctByPreferredTracker({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(
-        r'preferredTracker',
-        caseSensitive: caseSensitive,
-      );
+      return query.addDistinctBy(r'preferredTracker',
+          caseSensitive: caseSensitive);
     });
   }
 
   QueryBuilder<MediaPreference, MediaPreference, QDistinct>
-  distinctByTrackerMediaId({bool caseSensitive = true}) {
+      distinctByTrackerMediaId({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(
-        r'trackerMediaId',
-        caseSensitive: caseSensitive,
-      );
+      return query.addDistinctBy(r'trackerMediaId',
+          caseSensitive: caseSensitive);
     });
   }
 }
@@ -2854,35 +2745,35 @@ extension MediaPreferenceQueryProperty
   }
 
   QueryBuilder<MediaPreference, String?, QQueryOperations>
-  manualAiringTrackerIdProperty() {
+      manualAiringTrackerIdProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'manualAiringTrackerId');
     });
   }
 
   QueryBuilder<MediaPreference, String?, QQueryOperations>
-  manualOverrideIdProperty() {
+      manualOverrideIdProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'manualOverrideId');
     });
   }
 
   QueryBuilder<MediaPreference, String?, QQueryOperations>
-  manualOverrideTitleProperty() {
+      manualOverrideTitleProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'manualOverrideTitle');
     });
   }
 
   QueryBuilder<MediaPreference, String?, QQueryOperations>
-  matchedMediaIdProperty() {
+      matchedMediaIdProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'matchedMediaId');
     });
   }
 
   QueryBuilder<MediaPreference, String?, QQueryOperations>
-  matchedMediaTitleProperty() {
+      matchedMediaTitleProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'matchedMediaTitle');
     });
@@ -2895,42 +2786,42 @@ extension MediaPreferenceQueryProperty
   }
 
   QueryBuilder<MediaPreference, String?, QQueryOperations>
-  preferredAiringTrackerProperty() {
+      preferredAiringTrackerProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'preferredAiringTracker');
     });
   }
 
   QueryBuilder<MediaPreference, String, QQueryOperations>
-  preferredSourceIdProperty() {
+      preferredSourceIdProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'preferredSourceId');
     });
   }
 
   QueryBuilder<MediaPreference, String, QQueryOperations>
-  preferredSourceNameProperty() {
+      preferredSourceNameProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'preferredSourceName');
     });
   }
 
   QueryBuilder<MediaPreference, String, QQueryOperations>
-  preferredSourceTypeProperty() {
+      preferredSourceTypeProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'preferredSourceType');
     });
   }
 
   QueryBuilder<MediaPreference, String?, QQueryOperations>
-  preferredTrackerProperty() {
+      preferredTrackerProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'preferredTracker');
     });
   }
 
   QueryBuilder<MediaPreference, String?, QQueryOperations>
-  trackerMediaIdProperty() {
+      trackerMediaIdProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'trackerMediaId');
     });

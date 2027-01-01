@@ -7,7 +7,7 @@ part of 'app_notification_item.dart';
 // **************************************************************************
 
 // coverage:ignore-file
-// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types
+// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types, experimental_member_use
 
 extension GetAppNotificationItemCollection on Isar {
   IsarCollection<AppNotificationItem> get appNotificationItems =>
@@ -23,7 +23,11 @@ const AppNotificationItemSchema = CollectionSchema(
       name: r'actedAt',
       type: IsarType.dateTime,
     ),
-    r'body': PropertySchema(id: 1, name: r'body', type: IsarType.string),
+    r'body': PropertySchema(
+      id: 1,
+      name: r'body',
+      type: IsarType.string,
+    ),
     r'category': PropertySchema(
       id: 2,
       name: r'category',
@@ -55,7 +59,11 @@ const AppNotificationItemSchema = CollectionSchema(
       name: r'referenceId',
       type: IsarType.string,
     ),
-    r'route': PropertySchema(id: 8, name: r'route', type: IsarType.string),
+    r'route': PropertySchema(
+      id: 8,
+      name: r'route',
+      type: IsarType.string,
+    ),
     r'scheduledAt': PropertySchema(
       id: 9,
       name: r'scheduledAt',
@@ -67,10 +75,17 @@ const AppNotificationItemSchema = CollectionSchema(
       type: IsarType.string,
       enumMap: _AppNotificationItemstatusEnumValueMap,
     ),
-    r'title': PropertySchema(id: 11, name: r'title', type: IsarType.string),
-    r'uid': PropertySchema(id: 12, name: r'uid', type: IsarType.string),
+    r'title': PropertySchema(
+      id: 11,
+      name: r'title',
+      type: IsarType.string,
+    ),
+    r'uid': PropertySchema(
+      id: 12,
+      name: r'uid',
+      type: IsarType.string,
+    )
   },
-
   estimateSize: _appNotificationItemEstimateSize,
   serialize: _appNotificationItemSerialize,
   deserialize: _appNotificationItemDeserialize,
@@ -87,7 +102,7 @@ const AppNotificationItemSchema = CollectionSchema(
           name: r'uid',
           type: IndexType.hash,
           caseSensitive: true,
-        ),
+        )
       ],
     ),
     r'status': IndexSchema(
@@ -100,7 +115,7 @@ const AppNotificationItemSchema = CollectionSchema(
           name: r'status',
           type: IndexType.hash,
           caseSensitive: true,
-        ),
+        )
       ],
     ),
     r'createdAt': IndexSchema(
@@ -113,17 +128,16 @@ const AppNotificationItemSchema = CollectionSchema(
           name: r'createdAt',
           type: IndexType.value,
           caseSensitive: false,
-        ),
+        )
       ],
-    ),
+    )
   },
   links: {},
   embeddedSchemas: {},
-
   getId: _appNotificationItemGetId,
   getLinks: _appNotificationItemGetLinks,
   attach: _appNotificationItemAttach,
-  version: '3.3.0',
+  version: '3.4.1',
 );
 
 int _appNotificationItemEstimateSize(
@@ -188,10 +202,8 @@ AppNotificationItem _appNotificationItemDeserialize(
   final object = AppNotificationItem();
   object.actedAt = reader.readDateTimeOrNull(offsets[0]);
   object.body = reader.readString(offsets[1]);
-  object.category =
-      _AppNotificationItemcategoryValueEnumMap[reader.readStringOrNull(
-        offsets[2],
-      )] ??
+  object.category = _AppNotificationItemcategoryValueEnumMap[
+          reader.readStringOrNull(offsets[2])] ??
       AppNotificationCategory.airing;
   object.createdAt = reader.readDateTime(offsets[3]);
   object.deliveredAt = reader.readDateTimeOrNull(offsets[4]);
@@ -201,10 +213,8 @@ AppNotificationItem _appNotificationItemDeserialize(
   object.referenceId = reader.readStringOrNull(offsets[7]);
   object.route = reader.readStringOrNull(offsets[8]);
   object.scheduledAt = reader.readDateTimeOrNull(offsets[9]);
-  object.status =
-      _AppNotificationItemstatusValueEnumMap[reader.readStringOrNull(
-        offsets[10],
-      )] ??
+  object.status = _AppNotificationItemstatusValueEnumMap[
+          reader.readStringOrNull(offsets[10])] ??
       AppNotificationStatus.scheduled;
   object.title = reader.readString(offsets[11]);
   object.uid = reader.readString(offsets[12]);
@@ -223,11 +233,9 @@ P _appNotificationItemDeserializeProp<P>(
     case 1:
       return (reader.readString(offset)) as P;
     case 2:
-      return (_AppNotificationItemcategoryValueEnumMap[reader.readStringOrNull(
-                offset,
-              )] ??
-              AppNotificationCategory.airing)
-          as P;
+      return (_AppNotificationItemcategoryValueEnumMap[
+              reader.readStringOrNull(offset)] ??
+          AppNotificationCategory.airing) as P;
     case 3:
       return (reader.readDateTime(offset)) as P;
     case 4:
@@ -243,11 +251,9 @@ P _appNotificationItemDeserializeProp<P>(
     case 9:
       return (reader.readDateTimeOrNull(offset)) as P;
     case 10:
-      return (_AppNotificationItemstatusValueEnumMap[reader.readStringOrNull(
-                offset,
-              )] ??
-              AppNotificationStatus.scheduled)
-          as P;
+      return (_AppNotificationItemstatusValueEnumMap[
+              reader.readStringOrNull(offset)] ??
+          AppNotificationStatus.scheduled) as P;
     case 11:
       return (reader.readString(offset)) as P;
     case 12:
@@ -293,16 +299,12 @@ Id _appNotificationItemGetId(AppNotificationItem object) {
 }
 
 List<IsarLinkBase<dynamic>> _appNotificationItemGetLinks(
-  AppNotificationItem object,
-) {
+    AppNotificationItem object) {
   return [];
 }
 
 void _appNotificationItemAttach(
-  IsarCollection<dynamic> col,
-  Id id,
-  AppNotificationItem object,
-) {
+    IsarCollection<dynamic> col, Id id, AppNotificationItem object) {
   object.id = id;
 }
 
@@ -355,10 +357,8 @@ extension AppNotificationItemByIndex on IsarCollection<AppNotificationItem> {
     return putAllByIndex(r'uid', objects);
   }
 
-  List<Id> putAllByUidSync(
-    List<AppNotificationItem> objects, {
-    bool saveLinks = true,
-  }) {
+  List<Id> putAllByUidSync(List<AppNotificationItem> objects,
+      {bool saveLinks = true}) {
     return putAllByIndexSync(r'uid', objects, saveLinks: saveLinks);
   }
 }
@@ -372,7 +372,7 @@ extension AppNotificationItemQueryWhereSort
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterWhere>
-  anyCreatedAt() {
+      anyCreatedAt() {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
         const IndexWhereClause.any(indexName: r'createdAt'),
@@ -384,14 +384,17 @@ extension AppNotificationItemQueryWhereSort
 extension AppNotificationItemQueryWhere
     on QueryBuilder<AppNotificationItem, AppNotificationItem, QWhereClause> {
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterWhereClause>
-  idEqualTo(Id id) {
+      idEqualTo(Id id) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IdWhereClause.between(lower: id, upper: id));
+      return query.addWhereClause(IdWhereClause.between(
+        lower: id,
+        upper: id,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterWhereClause>
-  idNotEqualTo(Id id) {
+      idNotEqualTo(Id id) {
     return QueryBuilder.apply(this, (query) {
       if (query.whereSort == Sort.asc) {
         return query
@@ -414,7 +417,7 @@ extension AppNotificationItemQueryWhere
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterWhereClause>
-  idGreaterThan(Id id, {bool include = false}) {
+      idGreaterThan(Id id, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
         IdWhereClause.greaterThan(lower: id, includeLower: include),
@@ -423,7 +426,7 @@ extension AppNotificationItemQueryWhere
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterWhereClause>
-  idLessThan(Id id, {bool include = false}) {
+      idLessThan(Id id, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
         IdWhereClause.lessThan(upper: id, includeUpper: include),
@@ -432,360 +435,330 @@ extension AppNotificationItemQueryWhere
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterWhereClause>
-  idBetween(
+      idBetween(
     Id lowerId,
     Id upperId, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(
-        IdWhereClause.between(
-          lower: lowerId,
-          includeLower: includeLower,
-          upper: upperId,
-          includeUpper: includeUpper,
-        ),
-      );
+      return query.addWhereClause(IdWhereClause.between(
+        lower: lowerId,
+        includeLower: includeLower,
+        upper: upperId,
+        includeUpper: includeUpper,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterWhereClause>
-  uidEqualTo(String uid) {
+      uidEqualTo(String uid) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(
-        IndexWhereClause.equalTo(indexName: r'uid', value: [uid]),
-      );
+      return query.addWhereClause(IndexWhereClause.equalTo(
+        indexName: r'uid',
+        value: [uid],
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterWhereClause>
-  uidNotEqualTo(String uid) {
+      uidNotEqualTo(String uid) {
     return QueryBuilder.apply(this, (query) {
       if (query.whereSort == Sort.asc) {
         return query
-            .addWhereClause(
-              IndexWhereClause.between(
-                indexName: r'uid',
-                lower: [],
-                upper: [uid],
-                includeUpper: false,
-              ),
-            )
-            .addWhereClause(
-              IndexWhereClause.between(
-                indexName: r'uid',
-                lower: [uid],
-                includeLower: false,
-                upper: [],
-              ),
-            );
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'uid',
+              lower: [],
+              upper: [uid],
+              includeUpper: false,
+            ))
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'uid',
+              lower: [uid],
+              includeLower: false,
+              upper: [],
+            ));
       } else {
         return query
-            .addWhereClause(
-              IndexWhereClause.between(
-                indexName: r'uid',
-                lower: [uid],
-                includeLower: false,
-                upper: [],
-              ),
-            )
-            .addWhereClause(
-              IndexWhereClause.between(
-                indexName: r'uid',
-                lower: [],
-                upper: [uid],
-                includeUpper: false,
-              ),
-            );
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'uid',
+              lower: [uid],
+              includeLower: false,
+              upper: [],
+            ))
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'uid',
+              lower: [],
+              upper: [uid],
+              includeUpper: false,
+            ));
       }
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterWhereClause>
-  statusEqualTo(AppNotificationStatus status) {
+      statusEqualTo(AppNotificationStatus status) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(
-        IndexWhereClause.equalTo(indexName: r'status', value: [status]),
-      );
+      return query.addWhereClause(IndexWhereClause.equalTo(
+        indexName: r'status',
+        value: [status],
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterWhereClause>
-  statusNotEqualTo(AppNotificationStatus status) {
+      statusNotEqualTo(AppNotificationStatus status) {
     return QueryBuilder.apply(this, (query) {
       if (query.whereSort == Sort.asc) {
         return query
-            .addWhereClause(
-              IndexWhereClause.between(
-                indexName: r'status',
-                lower: [],
-                upper: [status],
-                includeUpper: false,
-              ),
-            )
-            .addWhereClause(
-              IndexWhereClause.between(
-                indexName: r'status',
-                lower: [status],
-                includeLower: false,
-                upper: [],
-              ),
-            );
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'status',
+              lower: [],
+              upper: [status],
+              includeUpper: false,
+            ))
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'status',
+              lower: [status],
+              includeLower: false,
+              upper: [],
+            ));
       } else {
         return query
-            .addWhereClause(
-              IndexWhereClause.between(
-                indexName: r'status',
-                lower: [status],
-                includeLower: false,
-                upper: [],
-              ),
-            )
-            .addWhereClause(
-              IndexWhereClause.between(
-                indexName: r'status',
-                lower: [],
-                upper: [status],
-                includeUpper: false,
-              ),
-            );
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'status',
+              lower: [status],
+              includeLower: false,
+              upper: [],
+            ))
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'status',
+              lower: [],
+              upper: [status],
+              includeUpper: false,
+            ));
       }
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterWhereClause>
-  createdAtEqualTo(DateTime createdAt) {
+      createdAtEqualTo(DateTime createdAt) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(
-        IndexWhereClause.equalTo(indexName: r'createdAt', value: [createdAt]),
-      );
+      return query.addWhereClause(IndexWhereClause.equalTo(
+        indexName: r'createdAt',
+        value: [createdAt],
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterWhereClause>
-  createdAtNotEqualTo(DateTime createdAt) {
+      createdAtNotEqualTo(DateTime createdAt) {
     return QueryBuilder.apply(this, (query) {
       if (query.whereSort == Sort.asc) {
         return query
-            .addWhereClause(
-              IndexWhereClause.between(
-                indexName: r'createdAt',
-                lower: [],
-                upper: [createdAt],
-                includeUpper: false,
-              ),
-            )
-            .addWhereClause(
-              IndexWhereClause.between(
-                indexName: r'createdAt',
-                lower: [createdAt],
-                includeLower: false,
-                upper: [],
-              ),
-            );
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'createdAt',
+              lower: [],
+              upper: [createdAt],
+              includeUpper: false,
+            ))
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'createdAt',
+              lower: [createdAt],
+              includeLower: false,
+              upper: [],
+            ));
       } else {
         return query
-            .addWhereClause(
-              IndexWhereClause.between(
-                indexName: r'createdAt',
-                lower: [createdAt],
-                includeLower: false,
-                upper: [],
-              ),
-            )
-            .addWhereClause(
-              IndexWhereClause.between(
-                indexName: r'createdAt',
-                lower: [],
-                upper: [createdAt],
-                includeUpper: false,
-              ),
-            );
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'createdAt',
+              lower: [createdAt],
+              includeLower: false,
+              upper: [],
+            ))
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'createdAt',
+              lower: [],
+              upper: [createdAt],
+              includeUpper: false,
+            ));
       }
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterWhereClause>
-  createdAtGreaterThan(DateTime createdAt, {bool include = false}) {
+      createdAtGreaterThan(
+    DateTime createdAt, {
+    bool include = false,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(
-        IndexWhereClause.between(
-          indexName: r'createdAt',
-          lower: [createdAt],
-          includeLower: include,
-          upper: [],
-        ),
-      );
+      return query.addWhereClause(IndexWhereClause.between(
+        indexName: r'createdAt',
+        lower: [createdAt],
+        includeLower: include,
+        upper: [],
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterWhereClause>
-  createdAtLessThan(DateTime createdAt, {bool include = false}) {
+      createdAtLessThan(
+    DateTime createdAt, {
+    bool include = false,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(
-        IndexWhereClause.between(
-          indexName: r'createdAt',
-          lower: [],
-          upper: [createdAt],
-          includeUpper: include,
-        ),
-      );
+      return query.addWhereClause(IndexWhereClause.between(
+        indexName: r'createdAt',
+        lower: [],
+        upper: [createdAt],
+        includeUpper: include,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterWhereClause>
-  createdAtBetween(
+      createdAtBetween(
     DateTime lowerCreatedAt,
     DateTime upperCreatedAt, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(
-        IndexWhereClause.between(
-          indexName: r'createdAt',
-          lower: [lowerCreatedAt],
-          includeLower: includeLower,
-          upper: [upperCreatedAt],
-          includeUpper: includeUpper,
-        ),
-      );
+      return query.addWhereClause(IndexWhereClause.between(
+        indexName: r'createdAt',
+        lower: [lowerCreatedAt],
+        includeLower: includeLower,
+        upper: [upperCreatedAt],
+        includeUpper: includeUpper,
+      ));
     });
   }
 }
 
-extension AppNotificationItemQueryFilter
-    on
-        QueryBuilder<
-          AppNotificationItem,
-          AppNotificationItem,
-          QFilterCondition
-        > {
+extension AppNotificationItemQueryFilter on QueryBuilder<AppNotificationItem,
+    AppNotificationItem, QFilterCondition> {
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  actedAtIsNull() {
+      actedAtIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        const FilterCondition.isNull(property: r'actedAt'),
-      );
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'actedAt',
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  actedAtIsNotNull() {
+      actedAtIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        const FilterCondition.isNotNull(property: r'actedAt'),
-      );
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'actedAt',
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  actedAtEqualTo(DateTime? value) {
+      actedAtEqualTo(DateTime? value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(property: r'actedAt', value: value),
-      );
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'actedAt',
+        value: value,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  actedAtGreaterThan(DateTime? value, {bool include = false}) {
+      actedAtGreaterThan(
+    DateTime? value, {
+    bool include = false,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(
-          include: include,
-          property: r'actedAt',
-          value: value,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'actedAt',
+        value: value,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  actedAtLessThan(DateTime? value, {bool include = false}) {
+      actedAtLessThan(
+    DateTime? value, {
+    bool include = false,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.lessThan(
-          include: include,
-          property: r'actedAt',
-          value: value,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'actedAt',
+        value: value,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  actedAtBetween(
+      actedAtBetween(
     DateTime? lower,
     DateTime? upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.between(
-          property: r'actedAt',
-          lower: lower,
-          includeLower: includeLower,
-          upper: upper,
-          includeUpper: includeUpper,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'actedAt',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  bodyEqualTo(String value, {bool caseSensitive = true}) {
+      bodyEqualTo(
+    String value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(
-          property: r'body',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'body',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  bodyGreaterThan(
+      bodyGreaterThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(
-          include: include,
-          property: r'body',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'body',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  bodyLessThan(
+      bodyLessThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.lessThan(
-          include: include,
-          property: r'body',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'body',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  bodyBetween(
+      bodyBetween(
     String lower,
     String upper, {
     bool includeLower = true,
@@ -793,140 +766,135 @@ extension AppNotificationItemQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.between(
-          property: r'body',
-          lower: lower,
-          includeLower: includeLower,
-          upper: upper,
-          includeUpper: includeUpper,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'body',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  bodyStartsWith(String value, {bool caseSensitive = true}) {
+      bodyStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.startsWith(
-          property: r'body',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'body',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  bodyEndsWith(String value, {bool caseSensitive = true}) {
+      bodyEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.endsWith(
-          property: r'body',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'body',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  bodyContains(String value, {bool caseSensitive = true}) {
+      bodyContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.contains(
-          property: r'body',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'body',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  bodyMatches(String pattern, {bool caseSensitive = true}) {
+      bodyMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.matches(
-          property: r'body',
-          wildcard: pattern,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'body',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  bodyIsEmpty() {
+      bodyIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(property: r'body', value: ''),
-      );
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'body',
+        value: '',
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  bodyIsNotEmpty() {
+      bodyIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(property: r'body', value: ''),
-      );
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'body',
+        value: '',
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  categoryEqualTo(AppNotificationCategory value, {bool caseSensitive = true}) {
+      categoryEqualTo(
+    AppNotificationCategory value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(
-          property: r'category',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'category',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  categoryGreaterThan(
+      categoryGreaterThan(
     AppNotificationCategory value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(
-          include: include,
-          property: r'category',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'category',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  categoryLessThan(
+      categoryLessThan(
     AppNotificationCategory value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.lessThan(
-          include: include,
-          property: r'category',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'category',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  categoryBetween(
+      categoryBetween(
     AppNotificationCategory lower,
     AppNotificationCategory upper, {
     bool includeLower = true,
@@ -934,341 +902,339 @@ extension AppNotificationItemQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.between(
-          property: r'category',
-          lower: lower,
-          includeLower: includeLower,
-          upper: upper,
-          includeUpper: includeUpper,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'category',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  categoryStartsWith(String value, {bool caseSensitive = true}) {
+      categoryStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.startsWith(
-          property: r'category',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'category',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  categoryEndsWith(String value, {bool caseSensitive = true}) {
+      categoryEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.endsWith(
-          property: r'category',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'category',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  categoryContains(String value, {bool caseSensitive = true}) {
+      categoryContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.contains(
-          property: r'category',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'category',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  categoryMatches(String pattern, {bool caseSensitive = true}) {
+      categoryMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.matches(
-          property: r'category',
-          wildcard: pattern,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'category',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  categoryIsEmpty() {
+      categoryIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(property: r'category', value: ''),
-      );
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'category',
+        value: '',
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  categoryIsNotEmpty() {
+      categoryIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(property: r'category', value: ''),
-      );
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'category',
+        value: '',
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  createdAtEqualTo(DateTime value) {
+      createdAtEqualTo(DateTime value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(property: r'createdAt', value: value),
-      );
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'createdAt',
+        value: value,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  createdAtGreaterThan(DateTime value, {bool include = false}) {
+      createdAtGreaterThan(
+    DateTime value, {
+    bool include = false,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(
-          include: include,
-          property: r'createdAt',
-          value: value,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'createdAt',
+        value: value,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  createdAtLessThan(DateTime value, {bool include = false}) {
+      createdAtLessThan(
+    DateTime value, {
+    bool include = false,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.lessThan(
-          include: include,
-          property: r'createdAt',
-          value: value,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'createdAt',
+        value: value,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  createdAtBetween(
+      createdAtBetween(
     DateTime lower,
     DateTime upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.between(
-          property: r'createdAt',
-          lower: lower,
-          includeLower: includeLower,
-          upper: upper,
-          includeUpper: includeUpper,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'createdAt',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  deliveredAtIsNull() {
+      deliveredAtIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        const FilterCondition.isNull(property: r'deliveredAt'),
-      );
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'deliveredAt',
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  deliveredAtIsNotNull() {
+      deliveredAtIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        const FilterCondition.isNotNull(property: r'deliveredAt'),
-      );
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'deliveredAt',
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  deliveredAtEqualTo(DateTime? value) {
+      deliveredAtEqualTo(DateTime? value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(property: r'deliveredAt', value: value),
-      );
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'deliveredAt',
+        value: value,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  deliveredAtGreaterThan(DateTime? value, {bool include = false}) {
+      deliveredAtGreaterThan(
+    DateTime? value, {
+    bool include = false,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(
-          include: include,
-          property: r'deliveredAt',
-          value: value,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'deliveredAt',
+        value: value,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  deliveredAtLessThan(DateTime? value, {bool include = false}) {
+      deliveredAtLessThan(
+    DateTime? value, {
+    bool include = false,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.lessThan(
-          include: include,
-          property: r'deliveredAt',
-          value: value,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'deliveredAt',
+        value: value,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  deliveredAtBetween(
+      deliveredAtBetween(
     DateTime? lower,
     DateTime? upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.between(
-          property: r'deliveredAt',
-          lower: lower,
-          includeLower: includeLower,
-          upper: upper,
-          includeUpper: includeUpper,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'deliveredAt',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  idEqualTo(Id value) {
+      idEqualTo(Id value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(property: r'id', value: value),
-      );
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'id',
+        value: value,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  idGreaterThan(Id value, {bool include = false}) {
+      idGreaterThan(
+    Id value, {
+    bool include = false,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(
-          include: include,
-          property: r'id',
-          value: value,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'id',
+        value: value,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  idLessThan(Id value, {bool include = false}) {
+      idLessThan(
+    Id value, {
+    bool include = false,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.lessThan(
-          include: include,
-          property: r'id',
-          value: value,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'id',
+        value: value,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  idBetween(
+      idBetween(
     Id lower,
     Id upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.between(
-          property: r'id',
-          lower: lower,
-          includeLower: includeLower,
-          upper: upper,
-          includeUpper: includeUpper,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'id',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  imageUrlIsNull() {
+      imageUrlIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        const FilterCondition.isNull(property: r'imageUrl'),
-      );
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'imageUrl',
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  imageUrlIsNotNull() {
+      imageUrlIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        const FilterCondition.isNotNull(property: r'imageUrl'),
-      );
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'imageUrl',
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  imageUrlEqualTo(String? value, {bool caseSensitive = true}) {
+      imageUrlEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(
-          property: r'imageUrl',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'imageUrl',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  imageUrlGreaterThan(
+      imageUrlGreaterThan(
     String? value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(
-          include: include,
-          property: r'imageUrl',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'imageUrl',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  imageUrlLessThan(
+      imageUrlLessThan(
     String? value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.lessThan(
-          include: include,
-          property: r'imageUrl',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'imageUrl',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  imageUrlBetween(
+      imageUrlBetween(
     String? lower,
     String? upper, {
     bool includeLower = true,
@@ -1276,231 +1242,227 @@ extension AppNotificationItemQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.between(
-          property: r'imageUrl',
-          lower: lower,
-          includeLower: includeLower,
-          upper: upper,
-          includeUpper: includeUpper,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'imageUrl',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  imageUrlStartsWith(String value, {bool caseSensitive = true}) {
+      imageUrlStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.startsWith(
-          property: r'imageUrl',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'imageUrl',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  imageUrlEndsWith(String value, {bool caseSensitive = true}) {
+      imageUrlEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.endsWith(
-          property: r'imageUrl',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'imageUrl',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  imageUrlContains(String value, {bool caseSensitive = true}) {
+      imageUrlContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.contains(
-          property: r'imageUrl',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'imageUrl',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  imageUrlMatches(String pattern, {bool caseSensitive = true}) {
+      imageUrlMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.matches(
-          property: r'imageUrl',
-          wildcard: pattern,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'imageUrl',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  imageUrlIsEmpty() {
+      imageUrlIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(property: r'imageUrl', value: ''),
-      );
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'imageUrl',
+        value: '',
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  imageUrlIsNotEmpty() {
+      imageUrlIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(property: r'imageUrl', value: ''),
-      );
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'imageUrl',
+        value: '',
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  osNotificationIdIsNull() {
+      osNotificationIdIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        const FilterCondition.isNull(property: r'osNotificationId'),
-      );
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'osNotificationId',
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  osNotificationIdIsNotNull() {
+      osNotificationIdIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        const FilterCondition.isNotNull(property: r'osNotificationId'),
-      );
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'osNotificationId',
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  osNotificationIdEqualTo(int? value) {
+      osNotificationIdEqualTo(int? value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(property: r'osNotificationId', value: value),
-      );
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'osNotificationId',
+        value: value,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  osNotificationIdGreaterThan(int? value, {bool include = false}) {
+      osNotificationIdGreaterThan(
+    int? value, {
+    bool include = false,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(
-          include: include,
-          property: r'osNotificationId',
-          value: value,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'osNotificationId',
+        value: value,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  osNotificationIdLessThan(int? value, {bool include = false}) {
+      osNotificationIdLessThan(
+    int? value, {
+    bool include = false,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.lessThan(
-          include: include,
-          property: r'osNotificationId',
-          value: value,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'osNotificationId',
+        value: value,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  osNotificationIdBetween(
+      osNotificationIdBetween(
     int? lower,
     int? upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.between(
-          property: r'osNotificationId',
-          lower: lower,
-          includeLower: includeLower,
-          upper: upper,
-          includeUpper: includeUpper,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'osNotificationId',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  referenceIdIsNull() {
+      referenceIdIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        const FilterCondition.isNull(property: r'referenceId'),
-      );
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'referenceId',
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  referenceIdIsNotNull() {
+      referenceIdIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        const FilterCondition.isNotNull(property: r'referenceId'),
-      );
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'referenceId',
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  referenceIdEqualTo(String? value, {bool caseSensitive = true}) {
+      referenceIdEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(
-          property: r'referenceId',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'referenceId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  referenceIdGreaterThan(
+      referenceIdGreaterThan(
     String? value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(
-          include: include,
-          property: r'referenceId',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'referenceId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  referenceIdLessThan(
+      referenceIdLessThan(
     String? value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.lessThan(
-          include: include,
-          property: r'referenceId',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'referenceId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  referenceIdBetween(
+      referenceIdBetween(
     String? lower,
     String? upper, {
     bool includeLower = true,
@@ -1508,158 +1470,153 @@ extension AppNotificationItemQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.between(
-          property: r'referenceId',
-          lower: lower,
-          includeLower: includeLower,
-          upper: upper,
-          includeUpper: includeUpper,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'referenceId',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  referenceIdStartsWith(String value, {bool caseSensitive = true}) {
+      referenceIdStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.startsWith(
-          property: r'referenceId',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'referenceId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  referenceIdEndsWith(String value, {bool caseSensitive = true}) {
+      referenceIdEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.endsWith(
-          property: r'referenceId',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'referenceId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  referenceIdContains(String value, {bool caseSensitive = true}) {
+      referenceIdContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.contains(
-          property: r'referenceId',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'referenceId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  referenceIdMatches(String pattern, {bool caseSensitive = true}) {
+      referenceIdMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.matches(
-          property: r'referenceId',
-          wildcard: pattern,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'referenceId',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  referenceIdIsEmpty() {
+      referenceIdIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(property: r'referenceId', value: ''),
-      );
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'referenceId',
+        value: '',
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  referenceIdIsNotEmpty() {
+      referenceIdIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(property: r'referenceId', value: ''),
-      );
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'referenceId',
+        value: '',
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  routeIsNull() {
+      routeIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        const FilterCondition.isNull(property: r'route'),
-      );
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'route',
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  routeIsNotNull() {
+      routeIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        const FilterCondition.isNotNull(property: r'route'),
-      );
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'route',
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  routeEqualTo(String? value, {bool caseSensitive = true}) {
+      routeEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(
-          property: r'route',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'route',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  routeGreaterThan(
+      routeGreaterThan(
     String? value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(
-          include: include,
-          property: r'route',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'route',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  routeLessThan(
+      routeLessThan(
     String? value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.lessThan(
-          include: include,
-          property: r'route',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'route',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  routeBetween(
+      routeBetween(
     String? lower,
     String? upper, {
     bool includeLower = true,
@@ -1667,213 +1624,209 @@ extension AppNotificationItemQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.between(
-          property: r'route',
-          lower: lower,
-          includeLower: includeLower,
-          upper: upper,
-          includeUpper: includeUpper,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'route',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  routeStartsWith(String value, {bool caseSensitive = true}) {
+      routeStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.startsWith(
-          property: r'route',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'route',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  routeEndsWith(String value, {bool caseSensitive = true}) {
+      routeEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.endsWith(
-          property: r'route',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'route',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  routeContains(String value, {bool caseSensitive = true}) {
+      routeContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.contains(
-          property: r'route',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'route',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  routeMatches(String pattern, {bool caseSensitive = true}) {
+      routeMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.matches(
-          property: r'route',
-          wildcard: pattern,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'route',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  routeIsEmpty() {
+      routeIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(property: r'route', value: ''),
-      );
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'route',
+        value: '',
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  routeIsNotEmpty() {
+      routeIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(property: r'route', value: ''),
-      );
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'route',
+        value: '',
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  scheduledAtIsNull() {
+      scheduledAtIsNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        const FilterCondition.isNull(property: r'scheduledAt'),
-      );
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'scheduledAt',
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  scheduledAtIsNotNull() {
+      scheduledAtIsNotNull() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        const FilterCondition.isNotNull(property: r'scheduledAt'),
-      );
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'scheduledAt',
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  scheduledAtEqualTo(DateTime? value) {
+      scheduledAtEqualTo(DateTime? value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(property: r'scheduledAt', value: value),
-      );
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'scheduledAt',
+        value: value,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  scheduledAtGreaterThan(DateTime? value, {bool include = false}) {
+      scheduledAtGreaterThan(
+    DateTime? value, {
+    bool include = false,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(
-          include: include,
-          property: r'scheduledAt',
-          value: value,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'scheduledAt',
+        value: value,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  scheduledAtLessThan(DateTime? value, {bool include = false}) {
+      scheduledAtLessThan(
+    DateTime? value, {
+    bool include = false,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.lessThan(
-          include: include,
-          property: r'scheduledAt',
-          value: value,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'scheduledAt',
+        value: value,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  scheduledAtBetween(
+      scheduledAtBetween(
     DateTime? lower,
     DateTime? upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.between(
-          property: r'scheduledAt',
-          lower: lower,
-          includeLower: includeLower,
-          upper: upper,
-          includeUpper: includeUpper,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'scheduledAt',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  statusEqualTo(AppNotificationStatus value, {bool caseSensitive = true}) {
+      statusEqualTo(
+    AppNotificationStatus value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(
-          property: r'status',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'status',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  statusGreaterThan(
+      statusGreaterThan(
     AppNotificationStatus value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(
-          include: include,
-          property: r'status',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'status',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  statusLessThan(
+      statusLessThan(
     AppNotificationStatus value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.lessThan(
-          include: include,
-          property: r'status',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'status',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  statusBetween(
+      statusBetween(
     AppNotificationStatus lower,
     AppNotificationStatus upper, {
     bool includeLower = true,
@@ -1881,140 +1834,135 @@ extension AppNotificationItemQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.between(
-          property: r'status',
-          lower: lower,
-          includeLower: includeLower,
-          upper: upper,
-          includeUpper: includeUpper,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'status',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  statusStartsWith(String value, {bool caseSensitive = true}) {
+      statusStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.startsWith(
-          property: r'status',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'status',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  statusEndsWith(String value, {bool caseSensitive = true}) {
+      statusEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.endsWith(
-          property: r'status',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'status',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  statusContains(String value, {bool caseSensitive = true}) {
+      statusContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.contains(
-          property: r'status',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'status',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  statusMatches(String pattern, {bool caseSensitive = true}) {
+      statusMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.matches(
-          property: r'status',
-          wildcard: pattern,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'status',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  statusIsEmpty() {
+      statusIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(property: r'status', value: ''),
-      );
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'status',
+        value: '',
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  statusIsNotEmpty() {
+      statusIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(property: r'status', value: ''),
-      );
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'status',
+        value: '',
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  titleEqualTo(String value, {bool caseSensitive = true}) {
+      titleEqualTo(
+    String value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(
-          property: r'title',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'title',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  titleGreaterThan(
+      titleGreaterThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(
-          include: include,
-          property: r'title',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'title',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  titleLessThan(
+      titleLessThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.lessThan(
-          include: include,
-          property: r'title',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'title',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  titleBetween(
+      titleBetween(
     String lower,
     String upper, {
     bool includeLower = true,
@@ -2022,136 +1970,135 @@ extension AppNotificationItemQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.between(
-          property: r'title',
-          lower: lower,
-          includeLower: includeLower,
-          upper: upper,
-          includeUpper: includeUpper,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'title',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  titleStartsWith(String value, {bool caseSensitive = true}) {
+      titleStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.startsWith(
-          property: r'title',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'title',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  titleEndsWith(String value, {bool caseSensitive = true}) {
+      titleEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.endsWith(
-          property: r'title',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'title',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  titleContains(String value, {bool caseSensitive = true}) {
+      titleContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.contains(
-          property: r'title',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'title',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  titleMatches(String pattern, {bool caseSensitive = true}) {
+      titleMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.matches(
-          property: r'title',
-          wildcard: pattern,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'title',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  titleIsEmpty() {
+      titleIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(property: r'title', value: ''),
-      );
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'title',
+        value: '',
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  titleIsNotEmpty() {
+      titleIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(property: r'title', value: ''),
-      );
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'title',
+        value: '',
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  uidEqualTo(String value, {bool caseSensitive = true}) {
+      uidEqualTo(
+    String value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(
-          property: r'uid',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'uid',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  uidGreaterThan(
+      uidGreaterThan(
     String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(
-          include: include,
-          property: r'uid',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'uid',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  uidLessThan(String value, {bool include = false, bool caseSensitive = true}) {
+      uidLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.lessThan(
-          include: include,
-          property: r'uid',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'uid',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  uidBetween(
+      uidBetween(
     String lower,
     String upper, {
     bool includeLower = true,
@@ -2159,285 +2106,273 @@ extension AppNotificationItemQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.between(
-          property: r'uid',
-          lower: lower,
-          includeLower: includeLower,
-          upper: upper,
-          includeUpper: includeUpper,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'uid',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  uidStartsWith(String value, {bool caseSensitive = true}) {
+      uidStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.startsWith(
-          property: r'uid',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'uid',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  uidEndsWith(String value, {bool caseSensitive = true}) {
+      uidEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.endsWith(
-          property: r'uid',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'uid',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  uidContains(String value, {bool caseSensitive = true}) {
+      uidContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.contains(
-          property: r'uid',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'uid',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  uidMatches(String pattern, {bool caseSensitive = true}) {
+      uidMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.matches(
-          property: r'uid',
-          wildcard: pattern,
-          caseSensitive: caseSensitive,
-        ),
-      );
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'uid',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  uidIsEmpty() {
+      uidIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(property: r'uid', value: ''),
-      );
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'uid',
+        value: '',
+      ));
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterFilterCondition>
-  uidIsNotEmpty() {
+      uidIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(property: r'uid', value: ''),
-      );
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'uid',
+        value: '',
+      ));
     });
   }
 }
 
-extension AppNotificationItemQueryObject
-    on
-        QueryBuilder<
-          AppNotificationItem,
-          AppNotificationItem,
-          QFilterCondition
-        > {}
+extension AppNotificationItemQueryObject on QueryBuilder<AppNotificationItem,
+    AppNotificationItem, QFilterCondition> {}
 
-extension AppNotificationItemQueryLinks
-    on
-        QueryBuilder<
-          AppNotificationItem,
-          AppNotificationItem,
-          QFilterCondition
-        > {}
+extension AppNotificationItemQueryLinks on QueryBuilder<AppNotificationItem,
+    AppNotificationItem, QFilterCondition> {}
 
 extension AppNotificationItemQuerySortBy
     on QueryBuilder<AppNotificationItem, AppNotificationItem, QSortBy> {
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterSortBy>
-  sortByActedAt() {
+      sortByActedAt() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'actedAt', Sort.asc);
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterSortBy>
-  sortByActedAtDesc() {
+      sortByActedAtDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'actedAt', Sort.desc);
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterSortBy>
-  sortByBody() {
+      sortByBody() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'body', Sort.asc);
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterSortBy>
-  sortByBodyDesc() {
+      sortByBodyDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'body', Sort.desc);
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterSortBy>
-  sortByCategory() {
+      sortByCategory() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'category', Sort.asc);
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterSortBy>
-  sortByCategoryDesc() {
+      sortByCategoryDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'category', Sort.desc);
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterSortBy>
-  sortByCreatedAt() {
+      sortByCreatedAt() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'createdAt', Sort.asc);
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterSortBy>
-  sortByCreatedAtDesc() {
+      sortByCreatedAtDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'createdAt', Sort.desc);
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterSortBy>
-  sortByDeliveredAt() {
+      sortByDeliveredAt() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'deliveredAt', Sort.asc);
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterSortBy>
-  sortByDeliveredAtDesc() {
+      sortByDeliveredAtDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'deliveredAt', Sort.desc);
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterSortBy>
-  sortByImageUrl() {
+      sortByImageUrl() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'imageUrl', Sort.asc);
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterSortBy>
-  sortByImageUrlDesc() {
+      sortByImageUrlDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'imageUrl', Sort.desc);
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterSortBy>
-  sortByOsNotificationId() {
+      sortByOsNotificationId() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'osNotificationId', Sort.asc);
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterSortBy>
-  sortByOsNotificationIdDesc() {
+      sortByOsNotificationIdDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'osNotificationId', Sort.desc);
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterSortBy>
-  sortByReferenceId() {
+      sortByReferenceId() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'referenceId', Sort.asc);
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterSortBy>
-  sortByReferenceIdDesc() {
+      sortByReferenceIdDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'referenceId', Sort.desc);
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterSortBy>
-  sortByRoute() {
+      sortByRoute() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'route', Sort.asc);
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterSortBy>
-  sortByRouteDesc() {
+      sortByRouteDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'route', Sort.desc);
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterSortBy>
-  sortByScheduledAt() {
+      sortByScheduledAt() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'scheduledAt', Sort.asc);
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterSortBy>
-  sortByScheduledAtDesc() {
+      sortByScheduledAtDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'scheduledAt', Sort.desc);
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterSortBy>
-  sortByStatus() {
+      sortByStatus() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'status', Sort.asc);
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterSortBy>
-  sortByStatusDesc() {
+      sortByStatusDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'status', Sort.desc);
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterSortBy>
-  sortByTitle() {
+      sortByTitle() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'title', Sort.asc);
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterSortBy>
-  sortByTitleDesc() {
+      sortByTitleDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'title', Sort.desc);
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterSortBy>
-  sortByUid() {
+      sortByUid() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'uid', Sort.asc);
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterSortBy>
-  sortByUidDesc() {
+      sortByUidDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'uid', Sort.desc);
     });
@@ -2447,196 +2382,196 @@ extension AppNotificationItemQuerySortBy
 extension AppNotificationItemQuerySortThenBy
     on QueryBuilder<AppNotificationItem, AppNotificationItem, QSortThenBy> {
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterSortBy>
-  thenByActedAt() {
+      thenByActedAt() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'actedAt', Sort.asc);
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterSortBy>
-  thenByActedAtDesc() {
+      thenByActedAtDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'actedAt', Sort.desc);
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterSortBy>
-  thenByBody() {
+      thenByBody() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'body', Sort.asc);
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterSortBy>
-  thenByBodyDesc() {
+      thenByBodyDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'body', Sort.desc);
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterSortBy>
-  thenByCategory() {
+      thenByCategory() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'category', Sort.asc);
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterSortBy>
-  thenByCategoryDesc() {
+      thenByCategoryDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'category', Sort.desc);
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterSortBy>
-  thenByCreatedAt() {
+      thenByCreatedAt() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'createdAt', Sort.asc);
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterSortBy>
-  thenByCreatedAtDesc() {
+      thenByCreatedAtDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'createdAt', Sort.desc);
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterSortBy>
-  thenByDeliveredAt() {
+      thenByDeliveredAt() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'deliveredAt', Sort.asc);
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterSortBy>
-  thenByDeliveredAtDesc() {
+      thenByDeliveredAtDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'deliveredAt', Sort.desc);
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterSortBy>
-  thenById() {
+      thenById() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'id', Sort.asc);
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterSortBy>
-  thenByIdDesc() {
+      thenByIdDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'id', Sort.desc);
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterSortBy>
-  thenByImageUrl() {
+      thenByImageUrl() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'imageUrl', Sort.asc);
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterSortBy>
-  thenByImageUrlDesc() {
+      thenByImageUrlDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'imageUrl', Sort.desc);
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterSortBy>
-  thenByOsNotificationId() {
+      thenByOsNotificationId() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'osNotificationId', Sort.asc);
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterSortBy>
-  thenByOsNotificationIdDesc() {
+      thenByOsNotificationIdDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'osNotificationId', Sort.desc);
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterSortBy>
-  thenByReferenceId() {
+      thenByReferenceId() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'referenceId', Sort.asc);
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterSortBy>
-  thenByReferenceIdDesc() {
+      thenByReferenceIdDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'referenceId', Sort.desc);
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterSortBy>
-  thenByRoute() {
+      thenByRoute() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'route', Sort.asc);
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterSortBy>
-  thenByRouteDesc() {
+      thenByRouteDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'route', Sort.desc);
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterSortBy>
-  thenByScheduledAt() {
+      thenByScheduledAt() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'scheduledAt', Sort.asc);
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterSortBy>
-  thenByScheduledAtDesc() {
+      thenByScheduledAtDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'scheduledAt', Sort.desc);
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterSortBy>
-  thenByStatus() {
+      thenByStatus() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'status', Sort.asc);
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterSortBy>
-  thenByStatusDesc() {
+      thenByStatusDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'status', Sort.desc);
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterSortBy>
-  thenByTitle() {
+      thenByTitle() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'title', Sort.asc);
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterSortBy>
-  thenByTitleDesc() {
+      thenByTitleDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'title', Sort.desc);
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterSortBy>
-  thenByUid() {
+      thenByUid() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'uid', Sort.asc);
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QAfterSortBy>
-  thenByUidDesc() {
+      thenByUidDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'uid', Sort.desc);
     });
@@ -2646,91 +2581,91 @@ extension AppNotificationItemQuerySortThenBy
 extension AppNotificationItemQueryWhereDistinct
     on QueryBuilder<AppNotificationItem, AppNotificationItem, QDistinct> {
   QueryBuilder<AppNotificationItem, AppNotificationItem, QDistinct>
-  distinctByActedAt() {
+      distinctByActedAt() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'actedAt');
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QDistinct>
-  distinctByBody({bool caseSensitive = true}) {
+      distinctByBody({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'body', caseSensitive: caseSensitive);
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QDistinct>
-  distinctByCategory({bool caseSensitive = true}) {
+      distinctByCategory({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'category', caseSensitive: caseSensitive);
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QDistinct>
-  distinctByCreatedAt() {
+      distinctByCreatedAt() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'createdAt');
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QDistinct>
-  distinctByDeliveredAt() {
+      distinctByDeliveredAt() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'deliveredAt');
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QDistinct>
-  distinctByImageUrl({bool caseSensitive = true}) {
+      distinctByImageUrl({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'imageUrl', caseSensitive: caseSensitive);
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QDistinct>
-  distinctByOsNotificationId() {
+      distinctByOsNotificationId() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'osNotificationId');
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QDistinct>
-  distinctByReferenceId({bool caseSensitive = true}) {
+      distinctByReferenceId({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'referenceId', caseSensitive: caseSensitive);
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QDistinct>
-  distinctByRoute({bool caseSensitive = true}) {
+      distinctByRoute({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'route', caseSensitive: caseSensitive);
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QDistinct>
-  distinctByScheduledAt() {
+      distinctByScheduledAt() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'scheduledAt');
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QDistinct>
-  distinctByStatus({bool caseSensitive = true}) {
+      distinctByStatus({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'status', caseSensitive: caseSensitive);
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QDistinct>
-  distinctByTitle({bool caseSensitive = true}) {
+      distinctByTitle({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'title', caseSensitive: caseSensitive);
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationItem, QDistinct>
-  distinctByUid({bool caseSensitive = true}) {
+      distinctByUid({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'uid', caseSensitive: caseSensitive);
     });
@@ -2746,7 +2681,7 @@ extension AppNotificationItemQueryProperty
   }
 
   QueryBuilder<AppNotificationItem, DateTime?, QQueryOperations>
-  actedAtProperty() {
+      actedAtProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'actedAt');
     });
@@ -2759,42 +2694,42 @@ extension AppNotificationItemQueryProperty
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationCategory, QQueryOperations>
-  categoryProperty() {
+      categoryProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'category');
     });
   }
 
   QueryBuilder<AppNotificationItem, DateTime, QQueryOperations>
-  createdAtProperty() {
+      createdAtProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'createdAt');
     });
   }
 
   QueryBuilder<AppNotificationItem, DateTime?, QQueryOperations>
-  deliveredAtProperty() {
+      deliveredAtProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'deliveredAt');
     });
   }
 
   QueryBuilder<AppNotificationItem, String?, QQueryOperations>
-  imageUrlProperty() {
+      imageUrlProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'imageUrl');
     });
   }
 
   QueryBuilder<AppNotificationItem, int?, QQueryOperations>
-  osNotificationIdProperty() {
+      osNotificationIdProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'osNotificationId');
     });
   }
 
   QueryBuilder<AppNotificationItem, String?, QQueryOperations>
-  referenceIdProperty() {
+      referenceIdProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'referenceId');
     });
@@ -2807,14 +2742,14 @@ extension AppNotificationItemQueryProperty
   }
 
   QueryBuilder<AppNotificationItem, DateTime?, QQueryOperations>
-  scheduledAtProperty() {
+      scheduledAtProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'scheduledAt');
     });
   }
 
   QueryBuilder<AppNotificationItem, AppNotificationStatus, QQueryOperations>
-  statusProperty() {
+      statusProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'status');
     });
