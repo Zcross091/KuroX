@@ -2081,7 +2081,7 @@ TORRENT_API lt_torrent_id lt_add_magnet(lt_session_t session,
         if (ec) { set_err(ec.message()); return -1; }
         
         if (sequential_download) {
-            h.set_sequential_download(true);
+            h.set_flags(lt::torrent_flags::sequential_download);
         }
         
         h.resume();
@@ -2130,7 +2130,7 @@ TORRENT_API lt_torrent_id lt_add_torrent_file(lt_session_t session,
         if (ec) { set_err(ec.message()); return -1; }
         
         if (sequential_download) {
-            h.set_sequential_download(true);
+            h.set_flags(lt::torrent_flags::sequential_download);
         }
         
         h.resume();
@@ -2193,7 +2193,13 @@ TORRENT_API void lt_set_sequential_download(lt_session_t session,
     std::lock_guard<std::mutex> lk(sw->mu);
     auto it = sw->handles.find(id);
     if (it != sw->handles.end() && it->second.is_valid())
-        try { it->second.set_sequential_download(sequential_download != 0); } catch (...) {}
+        try {
+            if (sequential_download != 0) {
+                it->second.set_flags(lt::torrent_flags::sequential_download);
+            } else {
+                it->second.unset_flags(lt::torrent_flags::sequential_download);
+            }
+        } catch (...) {}
 }
 
 // ── status queries ──────────────────────────────────────────────────────────────
