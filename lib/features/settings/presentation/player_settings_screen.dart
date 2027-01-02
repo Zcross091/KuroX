@@ -61,8 +61,8 @@ class PlayerSettingsScreen extends ConsumerWidget {
               SettingsSelectionTile(
                 title: 'Media Kit (MPV)',
                 subtitle:
-                    'Standalone player engine with advanced subtitle & shader support',
-                isSelected: playerPrefs.playerType == PlayerType.mediakit,
+                    'Unified player engine with advanced subtitle & shader support',
+                isSelected: true,
                 onSelect: () => prefsNotifier.changePlayer(PlayerType.mediakit),
                 customizeLabel: 'Settings',
                 customizeIcon: Icons.settings_outlined,
@@ -74,23 +74,6 @@ class PlayerSettingsScreen extends ConsumerWidget {
                   );
                 },
               ),
-              if (Platform.isAndroid)
-                SettingsSelectionTile(
-                  title: 'Video Player (ExoPlayer)',
-                  subtitle: 'Official Android native video rendering engine',
-                  isSelected: playerPrefs.playerType == PlayerType.videoPlayer,
-                  onSelect: () =>
-                      prefsNotifier.changePlayer(PlayerType.videoPlayer),
-                ),
-              if (Platform.isAndroid || Platform.isIOS)
-                SettingsSelectionTile(
-                  title: 'Better Player',
-                  subtitle:
-                      'Adaptive HLS/DASH mobile engine alternative to libmpv',
-                  isSelected: playerPrefs.playerType == PlayerType.betterPlayer,
-                  onSelect: () =>
-                      prefsNotifier.changePlayer(PlayerType.betterPlayer),
-                ),
             ],
           ),
           SettingsSection(

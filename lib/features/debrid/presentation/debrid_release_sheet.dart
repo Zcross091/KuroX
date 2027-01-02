@@ -145,13 +145,19 @@ class _DebridReleaseSheetState extends ConsumerState<DebridReleaseSheet> {
           Expanded(
             child: _isLoading
                 ? Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const CircularProgressIndicator(),
-                        const SizedBox(height: 12),
-                        Text(context.l10n.scrapingToshoAndNyaa),
-                      ],
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.all(24.0),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const CircularProgressIndicator(),
+                          const SizedBox(height: 12),
+                          Text(
+                            context.l10n.scrapingToshoAndNyaa,
+                            textAlign: TextAlign.center,
+                          ),
+                        ],
+                      ),
                     ),
                   )
                 : _error != null
@@ -167,7 +173,7 @@ class _DebridReleaseSheetState extends ConsumerState<DebridReleaseSheet> {
                       )
                     : _releases.isEmpty
                         ? Center(
-                            child: Padding(
+                            child: SingleChildScrollView(
                               padding: const EdgeInsets.all(24.0),
                               child: Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
@@ -180,6 +186,7 @@ class _DebridReleaseSheetState extends ConsumerState<DebridReleaseSheet> {
                                   const SizedBox(height: 12),
                                   Text(
                                     context.l10n.noTorrentReleasesFound,
+                                    textAlign: TextAlign.center,
                                   ),
                                 ],
                               ),
@@ -257,12 +264,15 @@ class _DebridReleaseSheetState extends ConsumerState<DebridReleaseSheet> {
                                                 color: Colors.greenAccent,
                                               ),
                                               const SizedBox(width: 2),
-                                              Text(
-                                                context.l10n.cachedZeroWait,
-                                                style: const TextStyle(
-                                                  fontSize: 10,
-                                                  fontWeight: FontWeight.bold,
-                                                  color: Colors.greenAccent,
+                                              Flexible(
+                                                child: Text(
+                                                  context.l10n.cachedZeroWait,
+                                                  overflow: TextOverflow.ellipsis,
+                                                  style: const TextStyle(
+                                                    fontSize: 10,
+                                                    fontWeight: FontWeight.bold,
+                                                    color: Colors.greenAccent,
+                                                  ),
                                                 ),
                                               ),
                                             ],

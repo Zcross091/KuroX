@@ -23,6 +23,8 @@ class AppLogger {
   static File? _logFile;
   static IOSink? _logSink;
   static bool _enabled = false;
+  static const int _maxRecentLines = 50;
+  static final List<String> _recentLines = <String>[];
 
   static final RegExp _ansiRegex = RegExp(r'\x1B\[[0-9;]*[mK]');
 
@@ -129,7 +131,12 @@ class AppLogger {
   static void _writeLine(String msg) {
     try {
       final clean = msg.replaceAll(_ansiRegex, '');
-      _logSink!.writeln('${DateTime.now().toIso8601String()} $clean');
+      final entry = '${DateTime.now().toIso8601String()} $clean';
+      _recentLines.add(entry);
+      if (_recentLines.length > _maxRecentLines) {
+        _recentLines.removeRange(0, _recentLines.length - _maxRecentLines);
+      }
+      _logSink?.writeln(entry);
     } catch (e) {
       debugPrint('Log write failed: $e');
     }
@@ -146,6 +153,19 @@ class AppLogger {
       return 'No logs available.';
     }
     return await _logFile!.readAsString();
+  }
+
+  /// Returns up to the most recent [count] log lines kept in memory.
+  static List<String> getRecentLines([int count = _maxRecentLines]) {
+    if (_recentLines.isEmpty) return const [];
+    final start = (_recentLines.length - count).clamp(0, _recentLines.length);
+    return List<String>.unmodifiable(_recentLines.sublist(start));
+  }
+
+  /// Returns up to the most recent [count] log lines joined as plain text.
+  static String getRecentLogsText([int count = _maxRecentLines]) {
+    final lines = getRecentLines(count);
+    return lines.isEmpty ? 'No recent logs captured.' : lines.join('\n');
   }
 }
 

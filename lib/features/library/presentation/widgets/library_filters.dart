@@ -39,6 +39,9 @@ class LibraryFiltersWidget extends ConsumerWidget {
                   child: ChoiceChip(
                     label: Text(
                       status.getLabelForMedia(viewState.mediaType),
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: isActive
                             ? theme.colorScheme.onSecondaryContainer
