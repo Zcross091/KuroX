@@ -60,7 +60,7 @@ class PrecacheService {
       if (servers.isEmpty) return;
 
       final server = servers.first;
-      final streams = await source.getSources(epId, server);
+      final streams = await source.getSources(epId, server, sequentialDownload: false);
 
       if (streams.isNotEmpty) {
         _cachedEpisodeStreams[epId] = PrecacheData(

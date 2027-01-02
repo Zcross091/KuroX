@@ -263,11 +263,15 @@ class PublicApiSource implements AnimeSource, SourceConfigurable {
   }
 
   @override
-  Future<List<VideoStream>> getSources(String episodeId, VideoServer server) async {
+  Future<List<VideoStream>> getSources(
+    String episodeId,
+    VideoServer server, {
+    bool sequentialDownload = false,
+  }) async {
     if (_isCartoonId(episodeId) || server.id.startsWith('raretoon') || server.id.startsWith('rt_')) {
-      return await _cartoon.getSources(episodeId, server);
+      return await _cartoon.getSources(episodeId, server, sequentialDownload: sequentialDownload);
     }
-    return await _anime.getSources(episodeId, server);
+    return await _anime.getSources(episodeId, server, sequentialDownload: sequentialDownload);
   }
 
   bool _isCartoonId(String id) {

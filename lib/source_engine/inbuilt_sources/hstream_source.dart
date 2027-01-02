@@ -370,7 +370,10 @@ class HstreamSource implements AnimeSource {
 
   @override
   Future<List<VideoStream>> getSources(
-      String episodeId, VideoServer server) async {
+    String episodeId,
+    VideoServer server, {
+    bool sequentialDownload = false,
+  }) async {
     final log = _log.child('getSources');
 
     await _ensureSession();

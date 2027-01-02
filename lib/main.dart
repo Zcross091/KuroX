@@ -23,6 +23,7 @@ import 'package:shonenx/core/network/doh/doh_resolver.dart';
 import 'package:shonenx/core/remote_config/ui/remote_config_listener.dart';
 import 'package:shonenx/core/theme/app_theme.dart';
 import 'package:shonenx/core/utils/app_logger.dart';
+import 'package:shonenx/core/utils/error_reporter.dart';
 import 'package:shonenx/features/discord/providers/discord_rpc_provider.dart';
 import 'package:shonenx/features/backup/providers/cloud_sync_provider.dart';
 import 'package:shonenx/features/sync/providers/google_drive_sync_provider.dart';
@@ -72,6 +73,7 @@ void main(List<String> args) async {
 
   PlatformDispatcher.instance.onError = (error, stack) {
     _log.e('PlatformDispatcherError: $error', error, stack);
+    ErrorReporter.reportCriticalError(error, stack, null, 'PlatformDispatcher');
     return true;
   };
 
@@ -172,6 +174,7 @@ class ShonenXApp extends ConsumerWidget {
         );
 
         return MaterialApp.router(
+          scaffoldMessengerKey: ErrorReporter.messengerKey,
           debugShowCheckedModeBanner: false,
           title: 'KuroX',
           locale: appLocale,

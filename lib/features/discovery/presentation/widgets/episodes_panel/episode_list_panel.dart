@@ -250,23 +250,26 @@ class _EpisodeListPanelState extends ConsumerState<EpisodeListPanel> {
       loading: () {
         final progressMsg = ref.watch(episodeMetadataProgressProvider).value;
         return Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const CircularProgressIndicator(),
-              if (progressMsg != null && progressMsg.isNotEmpty) ...[
-                const SizedBox(height: 16),
-                Text(
-                  progressMsg,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    fontWeight: FontWeight.w500,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24.0),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const CircularProgressIndicator(),
+                if (progressMsg != null && progressMsg.isNotEmpty) ...[
+                  const SizedBox(height: 16),
+                  Text(
+                    progressMsg,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
-                ),
+                ],
               ],
-            ],
+            ),
           ),
         );
       },

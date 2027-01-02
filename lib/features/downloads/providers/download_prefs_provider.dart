@@ -80,6 +80,7 @@ class DownloadPrefs {
   final DuplicateAction duplicateAction;
   final bool autoDeleteWatched;
   final RemuxerPreference remuxerPreference;
+  final bool sequentialDownload;
 
   const DownloadPrefs({
     required this.downloadPath,
@@ -92,6 +93,7 @@ class DownloadPrefs {
     this.duplicateAction = DuplicateAction.skip,
     this.autoDeleteWatched = false,
     this.remuxerPreference = RemuxerPreference.auto,
+    this.sequentialDownload = false,
   });
 
   DownloadPrefs copyWith({
@@ -105,6 +107,7 @@ class DownloadPrefs {
     DuplicateAction? duplicateAction,
     bool? autoDeleteWatched,
     RemuxerPreference? remuxerPreference,
+    bool? sequentialDownload,
   }) {
     return DownloadPrefs(
       downloadPath: downloadPath ?? this.downloadPath,
@@ -117,6 +120,7 @@ class DownloadPrefs {
       duplicateAction: duplicateAction ?? this.duplicateAction,
       autoDeleteWatched: autoDeleteWatched ?? this.autoDeleteWatched,
       remuxerPreference: remuxerPreference ?? this.remuxerPreference,
+      sequentialDownload: sequentialDownload ?? this.sequentialDownload,
     );
   }
 
@@ -132,6 +136,7 @@ class DownloadPrefs {
       duplicateAction: DuplicateAction.fromString(map['duplicateAction']),
       autoDeleteWatched: map['autoDeleteWatched'] ?? false,
       remuxerPreference: RemuxerPreference.fromString(map['remuxerPreference']),
+      sequentialDownload: map['sequentialDownload'] ?? false,
     );
   }
 
@@ -147,6 +152,7 @@ class DownloadPrefs {
       'duplicateAction': duplicateAction.name,
       'autoDeleteWatched': autoDeleteWatched,
       'remuxerPreference': remuxerPreference.name,
+      'sequentialDownload': sequentialDownload,
     };
   }
 }
@@ -185,6 +191,7 @@ class DownloadPrefsNotifier extends AsyncNotifier<DownloadPrefs> {
       duplicateAction: DuplicateAction.skip,
       autoDeleteWatched: false,
       remuxerPreference: RemuxerPreference.auto,
+      sequentialDownload: false,
     );
   }
 
@@ -245,6 +252,12 @@ class DownloadPrefsNotifier extends AsyncNotifier<DownloadPrefs> {
   Future<void> setRemuxerPreference(RemuxerPreference value) async {
     final prefs = ref.read(sharedPreferencesProvider);
     state = AsyncData(state.value!.copyWith(remuxerPreference: value));
+    await prefs.setString(_key, jsonEncode(state.value!.toMap()));
+  }
+
+  Future<void> setSequentialDownload(bool value) async {
+    final prefs = ref.read(sharedPreferencesProvider);
+    state = AsyncData(state.value!.copyWith(sequentialDownload: value));
     await prefs.setString(_key, jsonEncode(state.value!.toMap()));
   }
 
