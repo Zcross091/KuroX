@@ -87,18 +87,30 @@ class ErrorReporter {
         SnackBar(
           behavior: SnackBarBehavior.floating,
           duration: const Duration(seconds: 7),
-          content: Row(
+          content: Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 4,
             children: [
-              const Icon(Icons.error_outline_rounded, size: 18, color: Colors.white),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  message,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.error_outline_rounded, size: 18, color: Colors.white),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      message,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
               ),
               TextButton(
+                style: TextButton.styleFrom(
+                  visualDensity: VisualDensity.compact,
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                ),
                 onPressed: () {
                   unawaited(_copyReport(error, stackTrace, contextLabel));
                 },
@@ -146,6 +158,20 @@ class ErrorReporter {
         'body': truncatedBody,
       },
     );
-    await launchUrl(uri, mode: LaunchMode.externalApplication);
+    bool launched = false;
+    try {
+      launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (_) {
+      launched = false;
+    }
+    if (!launched) {
+      await Clipboard.setData(ClipboardData(text: report));
+      messengerKey.currentState?.showSnackBar(
+        const SnackBar(
+          behavior: SnackBarBehavior.floating,
+          content: Text('Could not open browser. Error log copied to clipboard.'),
+        ),
+      );
+    }
   }
 }
